@@ -54,6 +54,7 @@ canvas{display:block;position:fixed;inset:0}
 #pm .big{width:100%}
 </style>
 <button id="pauseB" aria-label="Pausa">II</button>
+<div id="kbl"></div>
 <div id="pm"><div class="box"><h2>Pausa</h2><p id="pmP"></p>
   <button class="big" id="pmC">CONTINUAR</button>
   <button class="big alt" id="pmR">Reiniciar partido</button>
@@ -151,6 +152,13 @@ canvas{display:block;position:fixed;inset:0}
 #ov .fr button.sel{background:var(--a);color:#10223a;border-color:var(--a)}
 #fdesc{font-size:13px;min-height:2.4em;opacity:.85}
 .scr{display:none}
+#keyl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 12px}
+.kr{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.kr .sm{min-height:30px;padding:0 10px;font-size:13px;min-width:74px}
+#optp{max-height:calc(100vh - 40px);overflow-y:auto}
+body.kb #jz,body.kb #joy,body.kb .btn{display:none!important}
+#kbl{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font-size:12px;font-weight:600;background:rgba(10,14,32,.7);padding:3px 10px;border-radius:10px;max-width:46vw;display:none}
+body.kb #kbl.show{display:block}
 .mm{display:flex;flex-direction:column;gap:9px;margin-top:10px;max-width:380px}
 .mmb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;border-radius:16px;padding:8px 18px;cursor:pointer;color:#1a1a2e;font:800 22px "Baloo 2",sans-serif;line-height:1.1;min-height:52px}
 .mmb small{display:block!important;margin:0!important;font-size:13px!important;font-weight:600;opacity:.8!important}
@@ -217,7 +225,7 @@ canvas{display:block;position:fixed;inset:0}
   </div>
   <div class="scr" data-s="play"><div class="row"><button class="big" id="go">EMPEZAR</button><button class="sm bk">Volver</button></div></div>
   <div class="scr" data-s="over"><div class="row" id="mainb"><button class="big" id="again">OTRA VEZ</button><button class="sm" id="tomenu">Menú</button></div></div>
-  <small>Mejor con el celular horizontal · PC: WASD, Espacio salto, J golpe, Shift dash</small>
+  <small>Mejor con el celular horizontal · <span class="kbhint"></span></small>
  </div>
  <div class="colB">
   <div id="optp" class="panel">
@@ -226,6 +234,10 @@ canvas{display:block;position:fixed;inset:0}
     <div class="cr"><b>Vibración</b><div class="fr" style="margin:0"><button data-o="vib" data-v="1">Sí</button><button data-o="vib" data-v="0">No</button></div></div>
     <div class="cr"><b>Gráficos</b><div class="fr" style="margin:0"><button data-o="q" data-v="auto">Automático</button><button data-o="q" data-v="alta">Altos</button><button data-o="q" data-v="baja">Ligeros</button></div></div>
     <p style="font-size:13px;opacity:.8">"Ligeros" baja la resolución y simplifica las sombras: úsalo si el juego va lento o el celular se calienta.</p>
+    <h2 style="margin-top:8px">Teclado (computador)</h2>
+    <p style="font-size:13px;opacity:.8;margin:0 0 4px">Toca una tecla de la lista y luego presiona la nueva. Si ya estaba usada, se intercambian.</p>
+    <div id="keyl"></div>
+    <div class="row"><button class="sm" id="keyr">Restablecer teclas</button></div>
     <div class="row"><button class="sm bk">Volver</button></div>
   </div>
   <ul id="ovL" class="panel">
@@ -777,7 +789,7 @@ function tutText(){const L=tut.L;
   if(L.id==='aim'&&tut.tgt)return L.txt+' Objetivo: '+tut.tgt[2]+'.';
   return L.txt}
 function updTut(){if(!tut)return;$('tutT').textContent=tut.L.name+' · '+Math.min(tut.count,tut.L.goal)+'/'+tut.L.goal;
-  $('tutpr').innerHTML=Array.from({length:tut.L.goal},(_,i)=>`<i class="${i<tut.count?'ok':''}"></i>`).join('');$('tutX').textContent=tutText()}
+  $('tutpr').innerHTML=Array.from({length:tut.L.goal},(_,i)=>`<i class="${i<tut.count?'ok':''}"></i>`).join('');$('tutX').textContent=document.body.classList.contains('kb')?kbText(tutText()):tutText()}
 function buildLessons(){$('lesl').innerHTML=LES.map((l,i)=>`<button data-l="${i}" class="${tutDone[l.id]?'done':''}">${l.name}<small>${l.sub}</small></button>`).join('')}
 $('lesl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)tutStart(+b.dataset.l)});
 
@@ -966,7 +978,9 @@ function applyView(v,dt){
   const p=ALL[v.ci];if(p){selM.visible=arrow.visible=true;selM.position.set(p.g.position.x,.03,p.g.position.z);arrow.position.set(p.g.position.x,p.g.position.y+2.35+Math.abs(Math.sin(gt*5))*.15,p.g.position.z)}
 }
 let gMeter=.5;
-function setHint(t){if(t===lastHint)return;lastHint=t;const h=$('hint');h.textContent=t;h.style.display=t?'block':'none'}
+function kbText(t){return t.replace(/ARRASTRA GOLPE/g,'usa '+kName(KEYS.aup)+kName(KEYS.aleft)+kName(KEYS.adown)+kName(KEYS.aright)).replace(/arrastra para apuntar/g,'apunta con '+kName(KEYS.aup)+kName(KEYS.aleft)+kName(KEYS.adown)+kName(KEYS.aright)).replace(/GOLPE/g,kName(KEYS.hit)).replace(/DASH/g,kName(KEYS.dash))}
+function setHint(t){if(document.body.classList.contains('kb')&&t)t=kbText(t);
+  if(t===lastHint)return;lastHint=t;const h=$('hint');h.textContent=t;h.style.display=t?'block':'none'}
 
 // ================= RENDER Y CÁMARA =================
 const UIc={};function setUI(id,prop,val){const k=id+'.'+prop;if(UIc[k]===val)return;UIc[k]=val;$(id).style[prop]=val}
@@ -979,7 +993,7 @@ function render(dt){
   bsh.position.set(ball.position.x,.025,ball.position.z);const kk=clamp(1.4-ball.position.y*.12,.5,1.4);bsh.scale.set(kk,kk,1);
   const lastB=bHist[(bHn+15)%16];const spd=lastB.distanceTo(ball.position)/Math.max(dt,.001);bHist[bHn].copy(ball.position);bHn=(bHn+1)%16;
   trail.forEach((m,i)=>{const hp=bHist[(bHn+16-1-(i+1)*2)%16];m.visible=spd>11&&S==='play';if(m.visible)m.position.copy(hp)});
-  updFx(dt);applyLooks();const ovOn=$('ov').style.display!=='none';setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
+  updFx(dt);applyLooks();const ovOn=$('ov').style.display!=='none';$('kbl').classList.toggle('show',!ovOn&&mode!=='menu');setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
   applyView(mode==='guest'?gS.v:(LH()?viewFor(LH()):null),dt);
   setUI('repl','display',S==='replay'?'block':'none');
   {const on=(mode==='host'||mode==='guest')&&pingMs!=null;setUI('lat','display',on?'block':'none');if(on){setTxt('lat',pingMs+' ms');setUI('lat','color',pingMs<100?'#7dff9a':pingMs<200?'#ffe14d':'#ff8a7a')}}
@@ -1081,7 +1095,7 @@ function scr(n){SCR=n;document.querySelectorAll('.scr').forEach(e=>e.style.displ
   const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
   $('opts').style.display=n==='play'?'flex':'none';
   if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',play:'Contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega'}[n]||''}
-  if(n==='tutorial')buildLessons();if(n==='custom')custUI();if(n==='options')optUI();
+  if(n==='tutorial')buildLessons();if(n==='custom')custUI();if(n==='options'){optUI();rebind=null;keysUI()}
   if(n==='online'&&!lobby)nstat('Partida rápida, o crea una sala y pasa el código.')}
 function panel(id){const m={ovL:'home',netp:'online',tutp:'tutorial',custp:'custom',stats:'over',optp:'options'};scr(m[id]||'home')}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>scr(b.dataset.go)));
@@ -1304,13 +1318,36 @@ press('bJump',()=>send('j'));press('bDash',()=>send('d'));
 document.querySelectorAll('.kinds button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();send('k',b.dataset.k)}));
 document.querySelectorAll('#fbar [data-f]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();send('f',b.dataset.f)}));
 document.querySelectorAll('#fbar [data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();send('s',+b.dataset.s)}));
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.target&&e.target.tagName==='INPUT')return;keys[k]=true;
-  if(k===' '){send('j');e.preventDefault()}if((k==='j'||k==='k')&&!e.repeat){aimV.used=false;aimV.x=aimV.y=0;send('hd',mode==='guest'?gMeter:undefined)}
-  if((k==='shift'||k==='l')&&!e.repeat)send('d');if(k==='1')send('k','fuerte');if(k==='2')send('k','suave');if(k==='3')send('k','globo');
-  if(k==='enter'&&$('ov').style.display!=='none'&&mode==='menu')startCPU();
-  if(!joyOn){inp.x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);inp.z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)}});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='j'||k==='k')send('hu');
-  if(!joyOn){inp.x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);inp.z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)}});
+// ---- TECLADO (computador), teclas configurables ----
+const KDEF={up:'w',down:'s',left:'a',right:'d',hit:'j',jump:' ',dash:'shift',aup:'arrowup',adown:'arrowdown',aleft:'arrowleft',aright:'arrowright',s1:'1',s2:'2',s3:'3',pause:'escape'};
+const KLAB={up:'Moverse adelante',down:'Moverse atrás',left:'Moverse a la izquierda',right:'Moverse a la derecha',hit:'GOLPE (mantener = cargar)',jump:'Salto / bloqueo',dash:'Dash',
+  aup:'Apuntar/colocar ↑ (rápida, fondo)',adown:'Apuntar/colocar ↓ (pipe, corto)',aleft:'Apuntar/colocar ←',aright:'Apuntar/colocar →',s1:'Saque fuerte',s2:'Saque pasito',s3:'Saque globo',pause:'Pausa'};
+let KEYS={...KDEF};try{Object.assign(KEYS,JSON.parse(localStorage.getItem('v3d_keys')||'{}'))}catch(e){}
+const kName=k=>({' ':'Espacio',arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→',escape:'Esc',shift:'Shift',control:'Ctrl',alt:'Alt',enter:'Enter',tab:'Tab',backspace:'Borrar'})[k]||(k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1));
+const KD={};let rebind=null;
+const actOf=k=>{for(const a in KEYS)if(KEYS[a]===k)return a;return null};
+function kbMode(on){document.body.classList.toggle('kb',on)}
+function keyAxes(){if(!joyOn){inp.x=(KD.right?1:0)-(KD.left?1:0);inp.z=(KD.down?1:0)-(KD.up?1:0)}
+  const ax=(KD.aright?1:0)-(KD.aleft?1:0),ay=(KD.adown?1:0)-(KD.aup?1:0);if(ax||ay){aimV.x=ax;aimV.y=ay;aimV.used=true}}
+function keysUI(){$('keyl').innerHTML=Object.keys(KDEF).map(a=>`<div class="kr"><span>${KLAB[a]}</span><button class="sm kb2${rebind===a?' on':''}" data-k="${a}">${rebind===a?'Presiona una tecla…':esc(kName(KEYS[a]))}</button></div>`).join('');
+  const t=`${kName(KEYS.up)}${kName(KEYS.left)}${kName(KEYS.down)}${kName(KEYS.right)} moverse · ${kName(KEYS.hit)} golpe · ${kName(KEYS.jump)} salto · ${kName(KEYS.dash)} dash · ${kName(KEYS.aup)}${kName(KEYS.aleft)}${kName(KEYS.adown)}${kName(KEYS.aright)} apuntar/colocar · ${kName(KEYS.pause)} pausa`;
+  $('kbl').textContent=t;document.querySelectorAll('.kbhint').forEach(e=>e.textContent='PC: '+t)}
+$('keyl').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;rebind=b.dataset.k;keysUI()});
+$('keyr').addEventListener('click',()=>{KEYS={...KDEF};rebind=null;try{localStorage.removeItem('v3d_keys')}catch(e){}keysUI()});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
+  if(rebind){e.preventDefault();const old=KEYS[rebind],other=actOf(k);if(other&&other!==rebind)KEYS[other]=old;KEYS[rebind]=k;rebind=null;try{localStorage.setItem('v3d_keys',JSON.stringify(KEYS))}catch(err){}keysUI();return}
+  if(k==='enter'&&$('ov').style.display!=='none'&&mode==='menu'&&SCR==='play'){startCPU();return}
+  const a=actOf(k);if(!a)return;e.preventDefault();kbMode(true);
+  if(e.repeat&&a!=='up'&&a!=='down'&&a!=='left'&&a!=='right')return;KD[a]=true;
+  if(a==='hit'){const held=KD.aup||KD.adown||KD.aleft||KD.aright;if(!held){aimV.used=false;aimV.x=aimV.y=0}else keyAxes();send('hd',mode==='guest'&&gS.v&&gS.v.sv!=null?gMeter:undefined)}
+  else if(a==='jump')send('j');else if(a==='dash')send('d');
+  else if(a==='s1')send('k','fuerte');else if(a==='s2')send('k','suave');else if(a==='s3')send('k','globo');
+  else if(a==='pause'){if($('pm').style.display==='grid')$('pmC').click();else if($('pauseB').style.display==='block')$('pauseB').click()}
+  keyAxes()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase(),a=actOf(k);if(!a)return;KD[a]=false;if(a==='hit')send('hu');keyAxes()});
+addEventListener('blur',()=>{for(const a in KD){if(KD[a]&&a==='hit')send('hu');KD[a]=false}keyAxes()});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kbMode(false)},{passive:true});
+keysUI();
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
 // arranque: escena de fondo en el menú
