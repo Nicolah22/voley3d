@@ -1,6 +1,6 @@
 // ================= SONIDO (todo generado por código, sin archivos) =================
 let MUS=true;try{MUS=localStorage.getItem('v3d_mus')!=='0'}catch(e){}
-let sMaster=null,sNoise=null,sAmb=null,sAmbG=null,sMusG=null,sMusT=0,sMusStep=0,sMusOn=false;
+let sRain=null,sRainG=null,sMaster=null,sNoise=null,sAmb=null,sAmbG=null,sMusG=null,sMusT=0,sMusStep=0,sMusOn=false;
 function sInit(){if(!ac||sMaster)return!!sMaster;
   sMaster=ac.createGain();sMaster.gain.value=.9;sMaster.connect(ac.destination);
   const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;sNoise=n;
@@ -42,6 +42,9 @@ const MCH=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],MBASS=[131,1
 function sTick(){if(!ac||!sInit())return;const t=sNow(),inMatch=mode!=='menu'&&!tut;
   if(SND&&inMatch&&!sAmb){sAmbG=ac.createGain();sAmbG.gain.value=0;sAmbG.gain.linearRampToValueAtTime(.035,t+1.5);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type='bandpass';f.frequency.value=650;f.Q.value=.6;s.connect(f).connect(sAmbG).connect(sMaster);s.start();sAmb=s}
   else if(sAmb&&(!SND||!inMatch)){const s=sAmb;sAmbG.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{try{s.stop()}catch(e){}},500);sAmb=null}
+  const rainOn=SND&&inMatch&&(WXK==='lluvia'||WXK==='viento');
+  if(rainOn&&!sRain){sRainG=ac.createGain();sRainG.gain.value=0;sRainG.gain.linearRampToValueAtTime(WXK==='lluvia'?.06:.04,t+1.2);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type=WXK==='lluvia'?'highpass':'lowpass';f.frequency.value=WXK==='lluvia'?2500:500;s.connect(f).connect(sRainG).connect(sMaster);s.start();sRain=s}
+  else if(sRain&&!rainOn){const s=sRain;sRainG.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{try{s.stop()}catch(e){}},500);sRain=null}
   const musOn=SND&&MUS&&mode==='menu';
   if(musOn!==sMusOn){sMusOn=musOn;sMusG.gain.cancelScheduledValues(t);sMusG.gain.setValueAtTime(sMusG.gain.value,t);sMusG.gain.linearRampToValueAtTime(musOn?.5:0,t+.6);if(musOn&&sMusT<t)sMusT=t+.1}
   if(!sMusOn)return;const sp=60/116/2;// corcheas a 116 bpm

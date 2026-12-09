@@ -53,7 +53,7 @@ function applyArena(){const pl=GAME==='playa',a=ARN[arenaKey(GAME)]||(pl?'playa'
   floorM.material.color.set(T_.fl);courtM.material.color.set(T_.ct);lineM.color.set(T_.ln);
   if(T_.bg.isTexture)scene.background=T_.bg;else{BGC.set(T_.bg);scene.background=BGC}
   scene.fog.color.set(T_.fg||T_.bg);scene.fog.near=T_.fn;scene.fog.far=T_.ff;sun.intensity=T_.sun;sun.color.set(T_.sc);if(HEMI)HEMI.intensity=T_.he;
-  AR_W.forEach(w=>w.material.color.set(T_.w));if(T_.sea&&SEA)SEA.material.color.set(T_.sea)}
+  AR_W.forEach(w=>w.material.color.set(T_.w));if(T_.sea&&SEA)SEA.material.color.set(T_.sea);applyWx()}
 function setArena(a){ARN[arenaKey(GAME)]=a;try{localStorage.setItem('v3d_arn',JSON.stringify(ARN))}catch(e){}applyArena();arenaUI()}
 function arenaUI(){const g=typeof menuGame!=='undefined'?menuGame:GAME,el=$('arenas');if(!el)return;
   const ak=arenaKey(g);el.innerHTML='<span>Escenario</span>'+ARENAS[ak].map(([k,n])=>`<button data-a="${k}" class="${ARN[ak]===k?'sel':''}">${n}</button>`).join('')}

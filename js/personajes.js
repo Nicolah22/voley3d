@@ -2,10 +2,12 @@
 const SKIN=['#ffe6d2','#f8cba6','#e2a77a','#b97a4e','#7a4a2c'];
 const HSTY=['Corto','Pinchos','Cola','Esponjado','Largo','Coletas','Moño','Lobo','Rastas','Lados rapados','Mohicano','Raya al lado','Calvo','Cresta alta','Trenzas','Bob','Chongos','Melena','Rapado','Súper puntas','Coleta alta'],ESTY=['Redondos','Brillantes','Serios','Puntitos'],ASTY=['Nada','Lazo','Gorra','Audífonos','Orejitas','Corbatín','Gafas de sol','Lentes','Diadema','Sombrero','Corona','Gorro de lana','Cinta deportiva','Cuernitos','Halo','Flor','Antenitas','Gorro de fiesta','Visera','Bufanda','Muñequeras','Capa','Gorro de osito','Venda en los ojos','Banda ninja','Parche','Máscara de zorro','Gafas en la frente'];
 const BSTY=['Sin barba','Barba completa','Bigote','Chivo','Barba de 3 días','Patillas largas'];
-const ACC_BODY=[19,20,21];
+const ACC_FACE=[6,7,23,25],ACC_BODY=[5,19,20,21],ACC_HEAD=ASTY.map((_,i)=>i).filter(i=>i&&!ACC_FACE.includes(i)&&!ACC_BODY.includes(i));
+// un accesorio guardado en el espacio equivocado (versiones viejas) se pasa a su espacio
+function normAcc(L){const a=L.acc||0;if(ACC_FACE.includes(a)){if(!L.accF){L.accF=a;L.accFC=L.accFC||L.accC}L.acc=0}else if(ACC_BODY.includes(a)){if(!L.accB){L.accB=a;L.accBC=L.accBC||L.accC}L.acc=0}return L}
 const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro'];
 const TOPS=['Camiseta','Sin mangas','Manga larga','Buzo con capucha'],BOTS=['Short','Pantalón','Falda','Bermuda'];
-const LDEF={beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0};
+const LDEF={accF:0,accB:0,accFC:'#1b1b1b',accBC:'#e0413a',beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0};
 // sombreado tipo caricatura (3 tonos) y contorno negro
 const TG=(()=>{const t=new THREE.DataTexture(new Uint8Array([100,100,100,145,145,145,180,180,180]),3,1,THREE.RGBFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})();
 const tmat=c=>new THREE.MeshToonMaterial({color:c,gradientMap:TG});
@@ -14,7 +16,7 @@ const FW=256,FH=212;
 function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   const g=new THREE.Group();
   const jC=document.createElement('canvas');jC.width=128;jC.height=64;const jT=new THREE.CanvasTexture(jC);
-  const sm=tmat(SKIN[def.skin]),jm=tmat(0xffffff),hm=tmat(def.hair),am=tmat(def.accC),dk=tmat(def.shC),wh=tmat(def.shoeC),ink=tmat(0x1a1a2a);jm.map=jT;
+  const sm=tmat(SKIN[def.skin]),jm=tmat(0xffffff),hm=tmat(def.hair),am=tmat(def.accC),amF=tmat(def.accFC||'#1b1b1b'),amB=tmat(def.accBC||def.accC),dk=tmat(def.shC),wh=tmat(def.shoeC),ink=tmat(0x1a1a2a);jm.map=jT;
   const add=(geo,m,x,y,z,ol,par,sc,rot)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);if(sc)me.scale.set(sc[0],sc[1],sc[2]);if(rot)me.rotation.set(rot[0],rot[1],rot[2]);me.castShadow=true;(par||g).add(me);
     if(ol){const o=new THREE.Mesh(geo,OLM);o.scale.setScalar(1+.028/ol);me.add(o)}return me};
   const S=(r,a=14,b=10)=>new THREE.SphereGeometry(r,a,b);
@@ -107,17 +109,18 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   [-1,1].forEach(k=>add(S(.07,10,8),hm,k*.055,.985,.475,.07,bd[2],[1.2,.45,.5],[0,0,k*.3]));
   add(new THREE.ConeGeometry(.07,.16,10),hm,0,.86,.42,.07,bd[3],0,[Math.PI-.35,0,0]);
   [-1,1].forEach(k=>add(lockG,hm,k*.5,1.06,.06,.12,bd[5],[.6,1.6,.8]));
+  ACC_FACE.forEach(i=>ag[i].traverse(m=>{if(m.material===am)m.material=amF}));ACC_BODY.forEach(i=>ag[i].traverse(m=>{if(m.material===am)m.material=amB}));wb.forEach(m=>m.material=amB);
   // número en la espalda y nombre
   const numC=document.createElement('canvas');numC.width=numC.height=64;const numT=new THREE.CanvasTexture(numC);
   const np=new THREE.Mesh(new THREE.PlaneGeometry(.24,.24),new THREE.MeshBasicMaterial({map:numT,transparent:true}));np.position.set(0,.58,-.215);np.rotation.y=Math.PI;g.add(np);
   const tagC=document.createElement('canvas');tagC.width=256;tagC.height=64;const tagT=new THREE.CanvasTexture(tagC);
   const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagT,transparent:true,depthTest:false}));tag.scale.set(1.5,.375,1);tag.position.set(0,2.8,0);tag.visible=false;g.add(tag);
   g.rotation.order='YXZ';scene.add(g);
-  const p={team,g,hl,hr:hh,body,head,hg,ag,fg,arms,wb,legs,shorts,skirt,berm,hood,jm,capeM,bd,jC,jT,jk:'',dk,wh,hm,sm,am,def,look:def,faceC,faceT,fk:'',blinkAt:rnd(1,4),numC,numT,tagC,tagT,tag,pos:V(),base:V(),y:0,vy:0,tgt:null,react:0,jumpAt:0,face:team?0:Math.PI,hitT:0,dashT:0,recT:0,dashCd:0,dashV:V(),pose:'idle',lastPose:'idle',diveOK:true};
+  const p={team,g,hl,hr:hh,body,head,hg,ag,fg,arms,wb,legs,shorts,skirt,berm,hood,jm,capeM,bd,amF,amB,jC,jT,jk:'',dk,wh,hm,sm,am,def,look:def,faceC,faceT,fk:'',blinkAt:rnd(1,4),numC,numT,tagC,tagT,tag,pos:V(),base:V(),y:0,vy:0,tgt:null,react:0,jumpAt:0,face:team?0:Math.PI,hitT:0,dashT:0,recT:0,dashCd:0,dashV:V(),pose:'idle',lastPose:'idle',diveOK:true};
   p.jBase='#'+jersey.toString(16).padStart(6,'0');setLook(p,def);return p;
 }
-function setLook(p,L){L=Object.assign({},LDEF,L);p.look=L;p.hm.color.set(L.hair);p.sm.color.set(SKIN[L.skin]||SKIN[1]);p.am.color.set(L.accC);p.dk.color.set(L.shC);p.wh.color.set(L.shoeC);p.fg.forEach((q,i)=>q.visible=i===(L.shoe||0));if(p.jBase)drawJersey(p,p.jBase);
-  p.hg.forEach((q,i)=>q.visible=i===(L.style||0));p.ag.forEach((q,i)=>q.visible=i===(L.acc||0));p.wb.forEach(m=>m.visible=L.acc===20);if(p.capeM)p.capeM.color.set(L.accC);
+function setLook(p,L){L=normAcc(Object.assign({},LDEF,L));p.look=L;p.hm.color.set(L.hair);p.sm.color.set(SKIN[L.skin]||SKIN[1]);p.am.color.set(L.accC);p.dk.color.set(L.shC);p.wh.color.set(L.shoeC);p.fg.forEach((q,i)=>q.visible=i===(L.shoe||0));if(p.jBase)drawJersey(p,p.jBase);
+  p.hg.forEach((q,i)=>q.visible=i===(L.style||0));p.ag.forEach((q,i)=>q.visible=i&&(i===L.acc||i===L.accF||i===L.accB));p.wb.forEach(m=>m.visible=L.accB===20);p.amF.color.set(L.accFC);p.amB.color.set(L.accBC);if(p.capeM)p.capeM.color.set(L.accBC);
   p.bd.forEach((q,i)=>q.visible=i===(L.beard||0));
   const tp=L.top||0,bt=L.bot||0;p.arms.forEach(a=>{a.userData.sl.visible=tp!==1;a.material=tp>=2?p.jm:p.sm});p.hood.visible=tp===3;
   p.shorts.visible=bt<=1;p.skirt.visible=bt===2;p.berm.visible=bt===3;p.legs.forEach(l=>l.material=bt===1?p.dk:p.sm);p.fk=''}
@@ -204,7 +207,8 @@ const FORM=['Y','Y'];
 for(let i=0;i<4;i++)for(let t=0;t<2;t++){const p=makeP(t,t?0xff8a7a:0x8fd3f5,PRE[t][i]);p.slot=i;p.num0=[[3,10,6,9],[8,11,2,5]][t][i];T[t].push(p)}
 const TA=[[...T[0]],[...T[1]]];
 // ---- apariencia ----
-let CUS={name:'Jugador',jersey:'#8fd3f5',hair:'#6b3b1f',style:0,num:7,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a',beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0};try{Object.assign(CUS,JSON.parse(localStorage.getItem('v3d_cus')||'{}'))}catch(e){}
+let CUS={name:'Jugador',jersey:'#8fd3f5',hair:'#6b3b1f',style:0,num:7,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a',accF:0,accFC:'#1b1b1b',accB:0,accBC:'#e0413a',ball:0,beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0};try{Object.assign(CUS,JSON.parse(localStorage.getItem('v3d_cus')||'{}'))}catch(e){}
+normAcc(CUS);
 const EYEC=['#3f7be0','#8b5cf6','#3fbf7f','#e0413a','#f2a33c','#6b3b1f','#1b1b1b','#ff7ab6'],ACCC=['#e0413a','#ff7ab6','#ffd23f','#3a6df0','#3fbf7f','#ffffff','#2b2b3a','#c77dff'];
 const PATC=['#ffffff','#1b1b1b','#ffd23f','#e0413a','#3a6df0','#3fbf7f','#ff7ab6','#8b5cf6'],SHC=['#2b2b3a','#ffffff','#3a6df0','#e0413a','#3fbf7f','#ffd23f','#8b5cf6','#ff7ab6'],SHOC=['#f4f4f4','#1b1b1b','#e0413a','#3a6df0','#ffd23f','#3fbf7f','#ff9a3c','#ff7ab6'];
 const JERS=['#8fd3f5','#7cf29a','#ffd23f','#c77dff','#ff9a3c','#ffffff','#3a6df0','#2b2b3a'],HAIRS=['#1b1b1b','#6b3b1f','#f2c94c','#e0413a','#3fbf7f','#8b5cf6','#f4f4f4','#ff7ab6'];

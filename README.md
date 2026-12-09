@@ -28,7 +28,9 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `js/vista.js` | Cámara y HUD por frame |
 | `js/render.js` | Bucle principal (`loop`) |
 | `js/menu.js` | Pantallas del menú, opciones, pausa |
-| `js/torneo.js` | Torneo de 3 rondas y entrenamiento libre (usa el motor del tutorial) |
+| `js/balones.js` | Balones personalizados (texturas, miniaturas); en el partido se usa el del que saca |
+| `js/ambiente.js` | Clima (lluvia, viento) y comentarista |
+| `js/torneo.js` | Torneo de 3 rondas (solo o con amigos en línea) y entrenamiento libre (usa el motor del tutorial) |
 | `js/personalizar.js` | Pantalla Personalizar: pestañas, tarjetas con foto, podio |
 | `js/online.js` | Multijugador: sala, código, partida rápida, snapshots, reconexión |
 | `js/entrada.js` | Teclado y controles configurables |

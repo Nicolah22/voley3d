@@ -13,13 +13,14 @@
 <title>Voley 3D prototipo</title>
 <meta name="claude:search" content="Juego de voleibol 3D 3 contra 3 para el navegador del celular, con personajes chibi. Se juega contra la CPU o 1 contra 1 en línea con código de sala: mover con joystick, recibir con timing, colocar eligiendo rematador, rematar cargando y apuntando, finta, bloqueo, dash y saque con minijuego. Estilo arcade parecido a juegos de voley casuales, con repeticiones y efectos.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=2612091212">
+<link rel="stylesheet" href="css/main.css?v=2612091239">
 </head>
 <body>
 <div id="wf"></div>
 <div id="hud"><span class="t" id="la">TÚ</span><span class="a" id="sa">0</span><span>–</span><span class="b" id="sb">0</span><span class="t" id="lb">CPU</span><span class="t" id="setl" style="display:none;border-left:1px solid rgba(255,255,255,.3);padding-left:10px"></span></div>
 <div id="flash"></div>
 <div id="hint"></div>
+<div id="windI"></div><div id="com"></div>
 <div id="lat" style="position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:5;font-size:12px;font-weight:700;background:rgba(10,14,32,.7);padding:2px 8px;border-radius:8px;display:none"></div>
 <button id="pauseB" aria-label="Pausa">II</button>
 <div id="kbl"></div>
@@ -68,6 +69,7 @@
   <div id="rEditM"><div class="box"><h2>Editar partida</h2>
     <div class="fr"><span>Modo</span><button data-eg="sala">Cancha 3 vs 3</button><button data-eg="grande">Cancha grande 3 vs 3</button><button data-eg="cuatro">4 vs 4</button><button data-eg="playa">Playa 2 vs 2</button></div>
     <div class="fr"><span>Partido</span><button data-em="1-15">1 set</button><button data-em="3-15">3 sets a 15</button><button data-em="3-25">3 sets a 25</button></div>
+    <div class="fr"><span>Tipo</span><button data-ety="0">Partido normal</button><button data-ety="1">Torneo vs CPU</button></div>
     <div class="fr"><span>Saque</span><button data-esv="turnos">Por turnos</button><button data-esv="real">Rotación real</button></div>
     <p id="rEditN" style="margin:0;font-size:13px;min-height:1.2em"></p>
     <div class="row"><button class="big" id="rEditOk">GUARDAR</button><button class="sm" id="rEditX">Cancelar</button></div></div></div>
@@ -108,8 +110,10 @@
     <div class="fr" id="opts"><span>CPU</span><button data-d="facil">Fácil</button><button data-d="normal" class="sel">Normal</button><button data-d="dificil">Difícil</button></div>
     <div class="fr" id="opts2"><span>Partido</span><button data-m="1-15">1 set</button><button data-m="3-15" class="sel">3 sets a 15</button><button data-m="3-25">3 sets a 25</button></div>
     <div class="fr" id="opts3"><span>Saque</span><button data-sv="turnos">Por turnos</button><button data-sv="real">Rotación real</button></div>
+    <div class="fr" id="owx"><span>Clima</span><button data-wx="sol">☀️ Despejado</button><button data-wx="lluvia">🌧️ Lluvia</button><button data-wx="viento">🌬️ Viento</button><button data-wx="azar">🎲 Al azar</button></div>
   </div>
   <div class="scr" data-s="play"><div class="row"><button class="big" id="go">EMPEZAR</button><button class="sm bk">Volver</button></div></div>
+  <div class="scr" data-s="create"><div class="fr" id="otype"><span>Tipo</span><button data-ty="0" class="sel">Partido normal</button><button data-ty="1">Torneo vs CPU (todos en tu equipo)</button></div></div>
   <div class="scr" data-s="create"><div class="row"><button class="big" id="mkGo">CREAR PARTIDA</button><button class="sm" id="mkBack">Volver</button></div></div>
   <div class="scr" data-s="over"><div class="row" id="mainb"><button class="big" id="again">OTRA VEZ</button><button class="big alt" id="toroom">VOLVER A LA SALA</button><button class="sm" id="tomenu">Menú</button></div></div>
   <small>Mejor con el celular horizontal · <span class="kbhint"></span></small>
@@ -122,6 +126,7 @@
     <div class="cr"><b>Sonido</b><div class="fr" style="margin:0"><button data-o="snd" data-v="1">Sí</button><button data-o="snd" data-v="0">No</button></div></div>
     <div class="cr"><b>Música</b><div class="fr" style="margin:0"><button data-o="mus" data-v="1">Sí</button><button data-o="mus" data-v="0">No</button></div></div>
     <div class="cr"><b>Cámara</b><div class="fr" style="margin:0"><button data-o="cam" data-v="1">Sigue al jugador</button><button data-o="cam" data-v="0">Fija</button></div></div>
+    <div class="cr"><b>Comentarista</b><div class="fr" style="margin:0"><button data-o="com" data-v="texto">Texto</button><button data-o="com" data-v="voz">Texto y voz</button><button data-o="com" data-v="no">No</button></div></div>
     <div class="cr"><b>Vibración</b><div class="fr" style="margin:0"><button data-o="vib" data-v="1">Sí</button><button data-o="vib" data-v="0">No</button></div></div>
     <div class="cr"><b>Gráficos</b><div class="fr" style="margin:0"><button data-o="q" data-v="auto">Automático</button><button data-o="q" data-v="alta">Altos</button><button data-o="q" data-v="baja">Ligeros</button></div></div>
     <p style="font-size:13px;opacity:.8">"Ligeros" baja la resolución y simplifica las sombras: úsalo si el juego va lento o el celular se calienta.</p>
@@ -169,28 +174,30 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/core.js?v=2612091212"></script>
-<script src="js/escena.js?v=2612091212"></script>
-<script src="js/personajes.js?v=2612091212"></script>
-<script src="js/publico.js?v=2612091212"></script>
-<script src="js/escenarios.js?v=2612091212"></script>
-<script src="js/balon-efectos.js?v=2612091212"></script>
-<script src="js/estado.js?v=2612091212"></script>
-<script src="js/fx.js?v=2612091212"></script>
-<script src="js/sonido.js?v=2612091212"></script>
-<script src="js/reglas.js?v=2612091212"></script>
-<script src="js/controles.js?v=2612091212"></script>
-<script src="js/tutorial.js?v=2612091212"></script>
-<script src="js/movimiento.js?v=2612091212"></script>
-<script src="js/repeticion.js?v=2612091212"></script>
-<script src="js/simulacion.js?v=2612091212"></script>
-<script src="js/vista.js?v=2612091212"></script>
-<script src="js/render.js?v=2612091212"></script>
-<script src="js/menu.js?v=2612091212"></script>
-<script src="js/personalizar.js?v=2612091212"></script>
-<script src="js/torneo.js?v=2612091212"></script>
-<script src="js/online.js?v=2612091212"></script>
-<script src="js/entrada.js?v=2612091212"></script>
-<script src="js/main.js?v=2612091212"></script>
+<script src="js/core.js?v=2612091239"></script>
+<script src="js/escena.js?v=2612091239"></script>
+<script src="js/personajes.js?v=2612091239"></script>
+<script src="js/publico.js?v=2612091239"></script>
+<script src="js/ambiente.js?v=2612091239"></script>
+<script src="js/escenarios.js?v=2612091239"></script>
+<script src="js/balon-efectos.js?v=2612091239"></script>
+<script src="js/balones.js?v=2612091239"></script>
+<script src="js/estado.js?v=2612091239"></script>
+<script src="js/fx.js?v=2612091239"></script>
+<script src="js/sonido.js?v=2612091239"></script>
+<script src="js/reglas.js?v=2612091239"></script>
+<script src="js/controles.js?v=2612091239"></script>
+<script src="js/tutorial.js?v=2612091239"></script>
+<script src="js/movimiento.js?v=2612091239"></script>
+<script src="js/repeticion.js?v=2612091239"></script>
+<script src="js/simulacion.js?v=2612091239"></script>
+<script src="js/vista.js?v=2612091239"></script>
+<script src="js/render.js?v=2612091239"></script>
+<script src="js/menu.js?v=2612091239"></script>
+<script src="js/personalizar.js?v=2612091239"></script>
+<script src="js/torneo.js?v=2612091239"></script>
+<script src="js/online.js?v=2612091239"></script>
+<script src="js/entrada.js?v=2612091239"></script>
+<script src="js/main.js?v=2612091239"></script>
 </body>
 </html>
