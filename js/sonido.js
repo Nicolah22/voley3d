@@ -26,6 +26,7 @@ function snd(k,a){if(!SND||!ac||!sInit())return;const t=sNow()+.005;try{
   else if(k==='net'){sNz(t,.35,.3,'lowpass',600,150,4);sOsc('sawtooth',70,50,t,.25,.08)}
   else if(k==='dash'){sNz(t,.22,.18,'bandpass',400,1800,2)}
   else if(k==='land'){sNz(t,.05,.12,'lowpass',300,0)}
+  else if(k==='meteor'){sNz(t,.5,.4,'bandpass',300,3200,1.2);sOsc('sine',70,28,t,.6,.6);sOsc('sawtooth',140,40,t,.35,.12);sCrowd(t+.1,.22,1.6,false)}
   else if(k==='whi')sWhistle(t,a||.28);
   else if(k==='pt'){sWhistle(t,.32);const mine=a===LT;sCrowd(t+.25,a==null?.12:.16,1.5,false);
     (mine?[523,659,784]:[392,330]).forEach((f,i)=>sOsc('triangle',f,0,t+.35+i*.09,.18,.12))}

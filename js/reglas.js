@@ -16,6 +16,7 @@ function setupServe(team){
   server=sh?sh.p:T[team][0];server.pos.set(server.base.x,0,team?-9.8:9.8);server.tgt=server.pos.clone();
   pause=sh?0:2.4;
 }
+function specAdd(p,v){if(!isH(p)||tut)return;const h=p.hum,was=(h.spec||0)>=1;h.spec=Math.min(1,(h.spec||0)+v);if(!was&&h.spec>=1){sayH('⚡ ¡ESPECIAL LISTO! Toca ⚡',h);fx('s','sel')}}
 function touch(p,pose){lastTeam=p.team;lastP=p;cool=.22;p.hitT=.3;p.lastPose=pose||'recv';if(isH(p))fx('v',pose==='swing'?45:18,p.hum.id);
   fx('p',B.p.x,B.p.y,B.p.z,5,'w',2.2);fx('s',pose==='set'?'set':pose==='swing'?'tap':'rec')}
 function sendOver(from){
@@ -83,6 +84,7 @@ function cross(side,xc,yc){
     for(const p of T[side]){if(!(p.y>.35&&Math.abs(p.pos.z)<1.6&&p.y+2.25>yc))continue;let tol=.95,c=isH(p)?.82:dif(side).blk;
       if(isH(p)){const ix=lx(side,p.hum.inp.x),dir=lx(side,B.to.x-xc);if(Math.abs(ix)>.35){if(Math.sign(ix)===Math.sign(dir)){tol=1.35;c=.95}else{tol=.7;c=.35}}}
       if(Math.abs(p.pos.x-xc)<tol){bl=p;ch=c;break}}
+    if(bl&&B.special)ch*=.35;
     if(bl&&Math.random()<ch){
       const as=1-side,asg=as?-1:1;bl.hitT=.3;bl.lastPose='block';let ts;
       if(lastPow>.6){ts=as;launch(V(xc,yc,asg*.25),V(clamp(xc+rnd(-1,1),-4.4,4.4),R,asg*rnd(.4,1.8)),yc+.05,.38);say('¡BLOQUEO! Para abajo');fx('k',.3)}
@@ -99,7 +101,7 @@ function landed(){
   if(tut){fx('p',x,.12,z,8,'s',2.4);tutLanded(inb,side);return}
   const w=B.dead?1-lastTeam:inb?1-side:1-lastTeam;
   score[w]++;
-  {const lp=lastP;if(w===lastTeam){if((lastKind==='spike'||lastKind==='tip')&&lp)STAT[lp.idx].k++;else if(lastKind==='block'&&blockP)STAT[blockP.idx].b++;else if(lastKind==='serve'&&lp)STAT[lp.idx].a++}
+  {const lp=lastP;if(w===lastTeam){if((lastKind==='spike'||lastKind==='tip')&&lp){STAT[lp.idx].k++;specAdd(lp,.34)}else if(lastKind==='block'&&blockP){STAT[blockP.idx].b++;specAdd(blockP,.4)}else if(lastKind==='serve'&&lp){STAT[lp.idx].a++;specAdd(lp,.34)}}
    else if(lp&&lp.team===lastTeam)STAT[lp.idx].e++;}
   if(teamHas(w))fx('v',[30,40,30],100+w);
   fx('p',x,.12,z,inb?12:6,'s',2.6);fx('r',x,.04,z,'w',1,1.1);
@@ -146,10 +148,11 @@ function receive(p){
   let shank=false,perf=false;
   let dev=.35+q*1.3+(lastKind==='spike'?.3+lastPow*.9:0)+(lastKind==='serve'&&lastServe==='fuerte'?.6:0)+(Math.random()<.2?1.1:0);
   if(sfx)dev+=.5;
-  if(hum){perf=gt-h.recvT<.45;if(perf){dev=.15;STAT[p.idx].rp++;if(!tut)sayH('¡Recepción perfecta! Colocada limpia',h);fx('p',B.p.x,B.p.y,B.p.z,10,'c',3)}
-    else{dev+=.9;if((lastKind==='spike'&&lastPow>.6||sfx)&&Math.random()<.3)shank=true}
+  const met=B.special;if(met)dev+=1.3;
+  if(hum){perf=gt-h.recvT<.45;if(perf){dev=.15;STAT[p.idx].rp++;specAdd(p,.2);if(!tut)sayH('¡Recepción perfecta! Colocada limpia',h);fx('p',B.p.x,B.p.y,B.p.z,10,'c',3)}
+    else{dev+=.9;if((lastKind==='spike'&&lastPow>.6||sfx)&&Math.random()<(met?.65:.3))shank=true}
     if(tut)tutRecv(perf,h.recvT>(B.lt||0),p.dashT>0||p.recT>0)}
-  const bad=Math.random()<err||shank;roles.passQ=bad?1:clamp((dev-.15)/1.8,0,1);
+  const bad=Math.random()<err+(met&&!hum?.45:0)||shank;roles.passQ=bad?1:clamp((dev-.15)/1.8,0,1);
   const spot=bad?V(rnd(-3.5,3.5),2,sg*rnd(2.5,5.5)):V(clamp(lx(side,F.pass[0])+rnd(-1,1)*dev,-4,4),2,sg*clamp(F.pass[1]+rnd(-.2,1)*dev,1,7));
   launch(B.p.clone(),spot,bad?3.6:4.3,1.15);touches=1;lastKind='pass';
   if(bad&&hasT)say('Pase malo: el ataque será difícil',side);else if(!bad&&hasT&&roles.passQ>.55)say('Pase impreciso',side);
@@ -207,6 +210,8 @@ function spike(h,pw){
   const p=h.p,t=h.team,sg=t?-1:1,tg=aimTarget(h);
   touch(p,'swing');h.savedPow=0;h.attackPow=0;h.charging=false;
   if(pw<.2){const to=V(clamp(tg.x,-4,4),R,-sg*rnd(1.2,2.6));launch(B.p.clone(),to,Math.max(B.p.y,NET)+.7,.85);lastKind='tip';lastPow=0;say('Finta');fx('p',B.p.x,B.p.y,B.p.z,6,'c',2)}
+  else if(h.specArm){h.specArm=false;h.spec=0;const to=V(clamp(tg.x,-4.2,4.2),R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*.55);B.special=true;lastKind='spike';lastPow=1;
+    say('☄️ ¡REMATE METEORO!');spikeFx(1);const b=B.p;fx('r',b.x,b.y,b.z,'o',0,2.6);fx('p',b.x,b.y,b.z,26,'o',6);fx('k',.6);fx('s','meteor');if(isH(p))fx('v',[60,30,90],h.id)}
   else{const to=V(tg.x,R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*(1.25-.5*pw));lastKind='spike';lastPow=pw;
     say(pw>.75?'¡REMATE FUERTE!':pw<.35?'Remate suave':'¡REMATE!');spikeFx(pw)}
   touches=3;sendOver(t);if(tut)tutEv('spike',{pw,tip:pw<.2});

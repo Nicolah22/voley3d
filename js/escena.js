@@ -42,6 +42,6 @@ function setGame(gm){GAME=gm;const pl=gm==='playa',N=pl?2:3;
   for(let t=0;t<2;t++){T[t]=TA[t].slice(0,N);TA[t].forEach((p,i)=>{const out=i>=N;p.out=out;p.g.visible=!out;if(out){p.pos.set(0,0,t?-30:30);p.g.position.copy(p.pos)}})}
   ARENA.forEach(o=>o.visible=!pl);BEACH.forEach(o=>o.visible=pl);atkL.forEach(m=>m.visible=!pl);
   floorM.material.color.set(pl?0xcfa76a:0x29a3c7);courtM.material.color.set(pl?0xe2c084:0xf2873a);lineM.color.set(pl?0x2f6fd6:0xffffff);
-  scene.background.set(pl?0x8fd6ff:0x141a33);scene.fog.color.set(pl?0x8fd6ff:0x141a33);scene.fog.near=pl?45:32;scene.fog.far=pl?120:62;sun.intensity=pl?.9:.85;
+  scene.fog.color.set(pl?0x8fd6ff:0x141a33);scene.fog.near=pl?45:32;scene.fog.far=pl?120:62;sun.intensity=pl?.9:.85;
   zoneKey='';
 }

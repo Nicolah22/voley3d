@@ -169,7 +169,7 @@ function drawTag(p,txt,col){const c=p.tagC.getContext('2d');c.clearRect(0,0,256,
   c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,128,33);p.tagT.needsUpdate=true}
 let looksKey='';
 let gLooks=null;
-function jerseys(c0,c1){const j0=c0?c0.jersey:'#8fd3f5';let j1=c1?c1.jersey:'#ff8a7a';if(j1===j0)j1=j0==='#ff8a7a'?'#7cf29a':'#ff8a7a';if(!c1&&['#ff9a3c','#ffd23f','#ff8a7a'].includes(j0))j1='#7cf29a';return [j0,j1]}
+function jerseys(c0,c1){const j0=c0?c0.jersey:'#8fd3f5';let j1=c1?c1.jersey:'#ff8a7a';if(j1===j0)j1=j0==='#ff8a7a'?'#7cf29a':'#ff8a7a';if(!c1&&['#ff9a3c','#ffd23f','#ff8a7a'].includes(j0))j1='#7cf29a';const tr=typeof torRival==='function'&&torRival();if(tr&&!c1)j1=tr.col===j0?'#2b2b3a':tr.col;return [j0,j1]}
 function looksDesc(){
   if(mode==='guest')return gLooks;
   if(mode==='menu'&&!(lobby&&lobby.role==='host'))return {j:jerseys(CUS,null),pc:{[(TA[0][menuSlot]||TA[0][1]).idx]:CUS}};

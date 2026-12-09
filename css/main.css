@@ -226,3 +226,18 @@ body.cv #jz,body.cv #joy,body.cv .btn,body.cv #hint,body.cv #kbl,body.cv #hud,bo
   .czTag{bottom:52px}.czBot{left:auto;right:12px;top:max(14px,env(safe-area-inset-top));bottom:auto}.czBot button{font-size:13px;padding:6px 10px}#czOk{font-size:15px;padding:6px 14px}}
 @media (max-height:480px) and (min-width:760px){.czTabs{gap:5px;margin-top:8px;grid-template-columns:repeat(2,46px)}.czTabs button{width:46px;height:40px;font-size:19px}.czT h2{font-size:26px}}
 body.winS #jz,body.winS #joy,body.winS .btn,body.winS #hint,body.winS #pauseB,body.winS #kbl,body.winS #srv,body.winS #fbar,body.winS #chg{visibility:hidden}
+#bSp{width:54px;height:54px;right:calc(max(22px,env(safe-area-inset-right)) + 96px);bottom:calc(max(26px,env(safe-area-inset-bottom)) + 150px);font-size:24px;color:#fff;
+  background:conic-gradient(#ffb21c var(--p,0%),rgba(30,36,80,.75) 0);border:3px solid rgba(255,255,255,.35);opacity:.8}
+#bSp.full{opacity:1;border-color:#fff;animation:spPulse .8s ease-in-out infinite alternate}
+#bSp.arm{background:radial-gradient(#fff3b0,#ff6a1a);box-shadow:0 0 18px 6px #ff8a1a;animation:none}
+@keyframes spPulse{from{box-shadow:0 0 4px 1px #ffb21c}to{box-shadow:0 0 18px 6px #ffd23f;transform:scale(1.08)}}
+body.winS #bSp,body.cv #bSp{visibility:hidden}
+.mm{display:grid;grid-template-columns:1fr 1fr}.mm .mmb.y,.mm .mm2{grid-column:1/-1}.mm .mmb{font-size:19px}
+.mmb.o{background:#ffb84d;box-shadow:0 5px 0 #b3651a}.mmb.p{background:#c9a6ff;box-shadow:0 5px 0 #6a3fb3}
+.trb{display:flex;flex-direction:column;gap:0}.trl{width:4px;height:12px;background:rgba(255,255,255,.3);margin-left:30px}
+.trn{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18)}
+.trn b{display:block;font-size:16px}.trn small{display:block;font-size:12px;opacity:.8}.trn i{margin-left:auto;font-style:normal;font-size:20px}
+.tre{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:var(--rc,#ffd23f);flex:none}
+.trn.cur{border-color:#fff;background:rgba(255,255,255,.14);box-shadow:0 0 0 3px var(--rc)}.trn.ok i{color:#7dff9a}.trn.lock{opacity:.55}
+.trn.trophy .tre{background:linear-gradient(#ffe14d,#ffb21c)}.trn.trophy.ok{opacity:1;border-color:#ffd23f;box-shadow:0 0 18px #ffd23f}
+#tut .tsc{font-weight:800;color:#ffd23f}

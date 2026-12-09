@@ -42,6 +42,7 @@
 <div id="srv"><div id="meter"><div id="my"></div><div id="mg"></div><div id="mx"></div><div id="needle"></div></div>
 <div class="kinds"><button data-k="fuerte" class="sel">FUERTE</button><button data-k="suave">PASITO</button><button data-k="globo">GLOBO</button></div></div>
 <button class="btn" id="bDash">DASH</button>
+<button class="btn" id="bSp" aria-label="Golpe especial">⚡</button>
 <button class="btn" id="bJump">SALTO</button>
 <button class="btn" id="bHit">GOLPE</button>
 
@@ -86,6 +87,8 @@
   <div class="scr" data-s="home">
     <div class="mm">
       <button class="mmb y" data-go="play"><b>Jugar</b><small>Contra la CPU, cancha o playa</small></button>
+      <button class="mmb o" data-go="tour"><b>🏆 Torneo</b><small>3 rondas hasta la final</small></button>
+      <button class="mmb p" data-go="train"><b>🎯 Entrenar</b><small>Práctica libre con puntaje</small></button>
       <button class="mmb a" id="onl" data-go="online"><b>En línea</b><small>Con amigos o partida rápida</small></button>
       <button class="mmb g" id="tutb" data-go="tutorial"><b>Tutorial</b><small>Aprende cada jugada</small></button>
       <div class="mm2"><button class="sm" id="cusb" data-go="custom">Personalizar</button><button class="sm" data-go="options">Opciones</button><button class="sm" data-go="help">Cómo jugar</button></div>
@@ -93,6 +96,7 @@
   </div>
   <div class="scr" data-s="play create">
     <div class="fr" id="modes"><span>Modo</span><button data-g="sala" class="sel">Cancha 3 vs 3</button><button data-g="playa">Playa 2 vs 2</button></div>
+    <div class="fr" id="arenas"></div>
   </div>
   <div class="scr" data-s="play">
     <div id="forms" class="fr"><span>Formación</span><button data-f="Y" class="sel">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button></div>
@@ -107,7 +111,9 @@
   <div class="scr" data-s="create"><div class="row"><button class="big" id="mkGo">CREAR PARTIDA</button><button class="sm" id="mkBack">Volver</button></div></div>
   <div class="scr" data-s="over"><div class="row" id="mainb"><button class="big" id="again">OTRA VEZ</button><button class="big alt" id="toroom">VOLVER A LA SALA</button><button class="sm" id="tomenu">Menú</button></div></div>
   <small>Mejor con el celular horizontal · <span class="kbhint"></span></small>
- </div>
+   <div class="scr" data-s="tour"><div class="row"><button class="big" id="trGo">JUGAR</button><button class="sm" id="trNew">Nuevo torneo</button><button class="sm" id="trBack">Volver</button></div></div>
+  <div class="scr" data-s="train"><div class="row"><button class="sm bk">Volver</button></div></div>
+</div>
  <div class="colB">
   <div id="optp" class="panel">
     <h2>Opciones</h2>
@@ -142,6 +148,8 @@
     <div class="row"><input id="code" maxlength="6" placeholder="CÓDIGO" autocomplete="off"><button class="sm" id="jn">Unirse</button><button class="sm bk">Volver</button></div>
     <p id="nstat"></p>
   </div>
+  <div id="tourp" class="panel"></div>
+  <div id="trainp" class="panel"><h2>Entrenamiento libre · 60 segundos</h2><p style="font-size:13px;opacity:.85;margin:0 0 6px">Haz todos los puntos que puedas. Si encadenas aciertos, la racha multiplica los puntos.</p><div class="les" id="trl"></div></div>
   <div id="tutp" class="panel">
     <h2>Tutorial · ¿qué quieres practicar?</h2>
     <div class="les" id="lesl"></div>
@@ -163,6 +171,7 @@
 <script src="js/escena.js"></script>
 <script src="js/personajes.js"></script>
 <script src="js/publico.js"></script>
+<script src="js/escenarios.js"></script>
 <script src="js/balon-efectos.js"></script>
 <script src="js/estado.js"></script>
 <script src="js/fx.js"></script>
@@ -177,6 +186,7 @@
 <script src="js/render.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/personalizar.js"></script>
+<script src="js/torneo.js"></script>
 <script src="js/online.js"></script>
 <script src="js/entrada.js"></script>
 <script src="js/main.js"></script>

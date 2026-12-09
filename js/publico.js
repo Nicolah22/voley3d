@@ -32,5 +32,5 @@ const CROWD=[];let crowdHype=0;
  // paredes laterales más afuera para que quepan las gradas
  ARENA.forEach(o=>{if(o.isMesh&&o.geometry.parameters&&o.geometry.parameters.width===4&&Math.abs(o.position.x)===18)o.position.x=Math.sign(o.position.x)*20});
 }
-function crowdEv(k){if(k==='pt')crowdHype=Math.max(crowdHype,.75);else if(k==='hl')crowdHype=Math.max(crowdHype,1.3);else if(k==='blk'||k==='spk')crowdHype=Math.max(crowdHype,.3);else if(k==='win'||k==='lose')crowdHype=1.4}
-function updCrowd(dt){if(GAME==='playa')return;crowdHype=Math.max(0,crowdHype-dt*.45);const t=performance.now()/1000;CROWD.forEach(c=>c.upd(dt,t))}
+function crowdEv(k){if(k==='pt')crowdHype=Math.max(crowdHype,.75);else if(k==='hl')crowdHype=Math.max(crowdHype,1.3);else if(k==='meteor')crowdHype=1.5;else if(k==='blk'||k==='spk')crowdHype=Math.max(crowdHype,.3);else if(k==='win'||k==='lose')crowdHype=1.4}
+function updCrowd(dt){if(!crowdOn)return;crowdHype=Math.max(0,crowdHype-dt*.45);const t=performance.now()/1000;CROWD.forEach(c=>c.upd(dt,t))}

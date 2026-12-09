@@ -13,6 +13,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `js/core.js` | Constantes base, utilidades |
 | `js/escena.js` | Renderer, cámara, luces, cancha, red |
 | `js/publico.js` | Gradas y público animado de la cancha |
+| `js/escenarios.js` | Escenarios: coliseo, gimnasio, noche, azotea, playa y atardecer |
 | `js/personajes.js` | Personajes chibi: cuerpo, brazos, cara, peinados, ropa, accesorios, celebraciones |
 | `js/balon-efectos.js` | Balón, trayectorias (`launch`, `clearPeak`), sombra |
 | `js/estado.js` | Estado de la partida, humanos (`HU`, `lobby`), equipos |
@@ -27,6 +28,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `js/vista.js` | Cámara y HUD por frame |
 | `js/render.js` | Bucle principal (`loop`) |
 | `js/menu.js` | Pantallas del menú, opciones, pausa |
+| `js/torneo.js` | Torneo de 3 rondas y entrenamiento libre (usa el motor del tutorial) |
 | `js/personalizar.js` | Pantalla Personalizar: pestañas, tarjetas con foto, podio |
 | `js/online.js` | Multijugador: sala, código, partida rápida, snapshots, reconexión |
 | `js/entrada.js` | Teclado y controles configurables |
@@ -35,5 +37,6 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 ## Dónde tocar
 - **Sonidos** → `js/sonido.js` (se disparan con `fx('s', nombre)`)
 - **Balance de golpes / IA** → `reglas.js`
+- **Golpe especial (meteoro)** → `specAdd` y `spike` en `reglas.js`
 - **Red / lag** → `online.js`
 - **Botones y pantallas** → `index.html` + `menu.js` + `css/main.css`

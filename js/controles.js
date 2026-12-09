@@ -21,6 +21,7 @@ function hitUp(h){
 }
 function note(h,m){if(h.local)nstat(m);else{const gu=GUESTS.find(x=>x.h===h);if(gu&&gu.c&&gu.c.open)gu.c.send({t:'note',m})}}
 function act(h,k,v){if(!h)return;
+  if(k==='sp'){if((h.spec||0)>=1&&!h.specArm&&(st==='play'||st==='serve')){h.specArm=true;sayH('⚡ Tu próximo remate será METEORO',h);fx('s','sel')}return}
   if(k==='j')h.jumpBuf=.12;else if(k==='d')h.dashBuf=.15;else if(k==='hd')hitDown(h,v);else if(k==='hu')hitUp(h);
   else if(k==='k'){if(GZ[v]!=null)h.serveKind=v}
   else if(k==='team'){if(mode==='menu'&&(v===0||v===1)&&v!==h.team&&humansOf(v).length>=(menuGame==='playa'?2:3)){note(h,'El equipo '+(v?'rojo':'azul')+' ya está lleno')}
