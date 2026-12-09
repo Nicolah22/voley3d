@@ -201,6 +201,76 @@ body.kb #kbl.show{display:block}
 #tut .row{margin-top:4px}#tut .sm{min-height:30px;font-size:12px;padding:1px 10px}
 </style>
 <div id="tut"><b id="tutT"></b><div id="tutpr"></div><p id="tutX"></p><div class="row"><button class="sm" id="tutQ">Salir</button><button class="sm" id="tutL">Otra lección</button></div></div>
+<style>
+#room{position:fixed;inset:0;z-index:11;display:none;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  background:linear-gradient(160deg,#4fb3e8 0%,#6d8ff0 45%,#c56fd6 100%);overflow:auto;touch-action:pan-y}
+.rhead{display:flex;align-items:center;gap:12px}
+.rback{width:56px;height:40px;border:0;border-radius:8px;background:#ff7a3c;color:#fff;font:800 22px "Baloo 2",sans-serif;box-shadow:0 4px 0 #a84516;transform:skewX(-10deg);cursor:pointer;flex:none}
+.rhead h1{margin:0;font:800 italic clamp(22px,4vw,38px)/1 "Baloo 2",sans-serif;color:#fff;text-shadow:0 3px 0 #2b3a8a,0 0 1px #2b3a8a;letter-spacing:.5px;text-transform:uppercase}
+.rbody{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;flex:1;min-height:0}
+@media (max-width:640px){.rbody{grid-template-columns:minmax(0,1fr)}}
+.rleft{background:#1e2650;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),0 6px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.rlh{display:flex;justify-content:space-between;align-items:center;background:#121836;padding:8px 14px;font:800 italic 20px "Baloo 2",sans-serif}
+.rlh b{font-size:20px}
+#rList{padding:8px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.rteam{font:800 13px "Baloo 2",sans-serif;opacity:.85;margin:4px 2px 0;display:flex;align-items:center;gap:6px}
+.rp{display:flex;align-items:center;gap:10px;background:#2c3670;border-radius:6px;padding:4px 10px 4px 4px;min-height:46px}
+.rp.me{background:#e2b93a;color:#1a1a2e}
+.rav{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:800 16px "Baloo 2",sans-serif;color:#1a1a2e;flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);position:relative}
+.rav i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:13px;color:#ffd23f;text-shadow:0 1px 0 #7a5a00}
+.rn{font:800 italic 18px "Baloo 2",sans-serif;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpos{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.25);white-space:nowrap}
+.rp.me .rpos{background:rgba(0,0,0,.15)}
+.rok{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;font-size:20px;font-weight:800;background:rgba(0,0,0,.25);color:rgba(255,255,255,.25);flex:none}
+.rok.on{color:#3fe07a;background:#16203f}
+.rp.empty{background:transparent;border:2px dashed rgba(255,255,255,.18);color:rgba(255,255,255,.5);font-weight:700;font-size:14px;justify-content:center}
+.rright{display:flex;flex-direction:column;gap:8px;min-height:0}
+.rbox{background:#1e2650;border-radius:10px;padding:8px 12px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.rcode{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rcode small{display:block;font-weight:700;font-size:13px}
+.rcode b{font:800 italic 30px/1 "Baloo 2",sans-serif;color:#c77dff;letter-spacing:3px}
+.rcopy{width:44px;height:44px;border-radius:8px;border:2px solid #fff;background:#3a6df0;color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.rme .fr{margin-top:4px}.rme .fr span{min-width:68px}
+.rme b.t{font-size:14px}
+#rNote{margin:0;font-size:13.5px;font-weight:600;min-height:1.2em;color:#fff}
+.rready{display:flex;justify-content:space-between;align-items:center;background:#0e1226;border-radius:999px;padding:4px 16px;font:800 italic 17px "Baloo 2",sans-serif}
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rb{border:0;font:800 italic 22px "Baloo 2",sans-serif;padding:8px 6px;border-radius:6px;cursor:pointer;transform:skewX(-8deg);min-height:50px;text-transform:uppercase}
+.rb.blue{background:#2f6fd6;color:#fff;box-shadow:0 5px 0 #173d80}.rb.yel{background:#ffe14d;color:#2b3a8a;box-shadow:0 5px 0 #b3901a}.rb.grn{background:#3fe07a;color:#0d3b1f;box-shadow:0 5px 0 #1b7a3d}
+.rb:disabled{opacity:.45;cursor:default}
+#rEditM{position:fixed;inset:0;z-index:12;display:none;place-items:center;background:rgba(8,10,24,.7)}
+#rEditM .box{background:#1e2650;border:2px solid var(--y);border-radius:16px;padding:14px 18px;display:flex;flex-direction:column;gap:6px;min-width:min(420px,92vw)}
+#rEditM h2{margin:0;color:var(--y)}
+#room .fr button.sel,#rEditM .fr button.sel{background:var(--a);color:#10223a;border-color:var(--a)}
+.rright{overflow:auto}
+@media (max-height:520px){.rbox{padding:5px 10px}.rme .fr{margin-top:2px}.rme .fr button{min-height:28px;font-size:12px;padding:0 8px}.rme .fr span{font-size:12px;min-width:58px}
+  .rcode small{font-size:12px}.rready{font-size:15px;padding:2px 14px}.rright{gap:5px}#room{gap:6px}#rShare{min-height:30px;font-size:12px}.rcopy{width:38px;height:38px}
+  .rhead h1{font-size:22px}.rp{min-height:38px}.rav{width:32px;height:32px}.rn{font-size:15px}.rcode b{font-size:24px}.rb{font-size:18px;min-height:42px}.rlh{padding:5px 12px;font-size:17px}}
+</style>
+<div id="room">
+  <div class="rhead"><button class="rback" id="rBack" aria-label="Salir de la sala">◀</button><h1 id="rTitle">Partida personalizada</h1></div>
+  <div class="rbody">
+    <div class="rleft"><div class="rlh"><span>Jugadores</span><b id="rCount">1/6</b></div><div id="rList"></div></div>
+    <div class="rright">
+      <div class="rbox"><div class="rcode"><div><small id="rMode"></small><small>Código de la sala</small><b id="rCode">····</b></div>
+        <button class="rcopy" id="rCopy" aria-label="Copiar código"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></button></div>
+        <div class="row" style="margin-top:4px"><button class="sm" id="rShare">Compartir invitación</button><span id="rPing" style="font-size:12.5px;font-weight:700"></span></div></div>
+      <div class="rbox rme"><b class="t">Tu jugador</b>
+        <div class="fr"><span>Equipo</span><button id="tmA"><i class="dot a" style="display:inline-block;vertical-align:-1px;margin-right:5px"></i>Azul</button><button id="tmB"><i class="dot b" style="display:inline-block;vertical-align:-1px;margin-right:5px"></i>Rojo</button></div>
+        <div class="fr" id="rPos"><span>Posición</span><button data-rs="0"></button><button data-rs="1"></button><button data-rs="2"></button></div>
+        <div class="fr" id="rForm"><span>Formación</span><button data-rf="Y">Y</button><button data-rf="IY">Y inv.</button><button data-rf="T">T</button><button data-rf="IT">T inv.</button></div>
+      </div>
+      <p id="rNote"></p>
+      <div class="rready"><span>Jugadores listos</span><b id="rReady">1/1</b></div>
+      <div class="rbtns"><button class="rb blue" id="rEdit">Editar</button><button class="rb yel" id="rPlay">Jugar</button></div>
+    </div>
+  </div>
+  <div id="rEditM"><div class="box"><h2>Editar partida</h2>
+    <div class="fr"><span>Modo</span><button data-eg="sala">Cancha 3 vs 3</button><button data-eg="playa">Playa 2 vs 2</button></div>
+    <div class="fr"><span>Partido</span><button data-em="1-15">1 set</button><button data-em="3-15">3 sets a 15</button><button data-em="3-25">3 sets a 25</button></div>
+    <p id="rEditN" style="margin:0;font-size:13px;min-height:1.2em"></p>
+    <div class="row"><button class="big" id="rEditOk">GUARDAR</button><button class="sm" id="rEditX">Cancelar</button></div></div></div>
+</div>
 <div id="ov"><div class="card">
  <div class="colA">
   <h1 id="ovT">Voley 3D</h1>
@@ -213,18 +283,21 @@ body.kb #kbl.show{display:block}
       <div class="mm2"><button class="sm" id="cusb" data-go="custom">Personalizar</button><button class="sm" data-go="options">Opciones</button><button class="sm" data-go="help">Cómo jugar</button></div>
     </div>
   </div>
-  <div class="scr" data-s="play online">
+  <div class="scr" data-s="play create">
     <div class="fr" id="modes"><span>Modo</span><button data-g="sala" class="sel">Cancha 3 vs 3</button><button data-g="playa">Playa 2 vs 2</button></div>
+  </div>
+  <div class="scr" data-s="play">
     <div id="forms" class="fr"><span>Formación</span><button data-f="Y" class="sel">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button></div>
     <div id="slots" class="fr"><span>Posición</span><button data-s="0"></button><button data-s="1" class="sel"></button><button data-s="2"></button></div>
     <p id="fdesc"></p>
   </div>
-  <div class="scr" data-s="play online">
+  <div class="scr" data-s="play create">
     <div class="fr" id="opts"><span>CPU</span><button data-d="facil">Fácil</button><button data-d="normal" class="sel">Normal</button><button data-d="dificil">Difícil</button></div>
     <div class="fr" id="opts2"><span>Partido</span><button data-m="1-15">1 set</button><button data-m="3-15" class="sel">3 sets a 15</button><button data-m="3-25">3 sets a 25</button></div>
   </div>
   <div class="scr" data-s="play"><div class="row"><button class="big" id="go">EMPEZAR</button><button class="sm bk">Volver</button></div></div>
-  <div class="scr" data-s="over"><div class="row" id="mainb"><button class="big" id="again">OTRA VEZ</button><button class="sm" id="tomenu">Menú</button></div></div>
+  <div class="scr" data-s="create"><div class="row"><button class="big" id="mkGo">CREAR PARTIDA</button><button class="sm" id="mkBack">Volver</button></div></div>
+  <div class="scr" data-s="over"><div class="row" id="mainb"><button class="big" id="again">OTRA VEZ</button><button class="big alt" id="toroom">VOLVER A LA SALA</button><button class="sm" id="tomenu">Menú</button></div></div>
   <small>Mejor con el celular horizontal · <span class="kbhint"></span></small>
  </div>
  <div class="colB">
@@ -255,14 +328,8 @@ body.kb #kbl.show{display:block}
   <div id="netp" class="panel">
     <h2>En línea · hasta 3 vs 3 (2 vs 2 en playa)</h2>
     <div class="fr" id="pteam"><span>Quiero jugar en</span><button data-t="-1" class="sel">Cualquiera</button><button data-t="0">Azul</button><button data-t="1">Rojo</button></div>
-    <div class="row" id="joinrow"><button class="big" id="qm">PARTIDA RÁPIDA</button><button class="sm" id="mk">Crear sala</button><input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button class="sm" id="jn">Unirse</button><button class="sm bk">Volver</button></div>
-    <div id="lobby">
-      <div class="row"><span id="bigc"></span><button class="sm" id="cp">Copiar</button><button class="sm" id="sh">Compartir</button></div>
-      <div class="row" style="margin-top:4px"><b style="font-size:14px">Cambiar de equipo:</b><button class="sm" id="tmA"><i class="dot a" style="display:inline-block;vertical-align:-1px;margin-right:5px"></i>Azul</button><button class="sm" id="tmB"><i class="dot b" style="display:inline-block;vertical-align:-1px;margin-right:5px"></i>Rojo</button></div>
-      <div class="pls" id="pls"></div>
-      <p id="png"></p>
-      <div class="row"><button class="big" id="start" disabled>EMPEZAR</button><button class="sm" id="leave">Salir</button></div>
-    </div>
+    <div class="row" id="joinrow"><button class="big" id="qm">PARTIDA RÁPIDA</button><button class="big alt" id="mk">CREAR PARTIDA</button></div>
+    <div class="row"><input id="code" maxlength="6" placeholder="CÓDIGO" autocomplete="off"><button class="sm" id="jn">Unirse</button><button class="sm bk">Volver</button></div>
     <p id="nstat"></p>
   </div>
   <div id="tutp" class="panel">
@@ -280,6 +347,11 @@ body.kb #kbl.show{display:block}
     <div class="row"><button class="sm bk">Listo</button></div>
   </div>
   <div id="stats" class="panel"></div>
+  <div id="createp" class="panel"><h2>Crear partida</h2><ul>
+    <li>Elige el <b>modo</b> (cancha 3 vs 3 o playa 2 vs 2) y <b>cómo serán los sets</b>.</li>
+    <li>Al tocar <b>CREAR PARTIDA</b> se abre tu sala con el código para invitar.</li>
+    <li>En la sala cada uno elige equipo y posición y marca <b>LISTO</b>. Los lugares vacíos los juega la IA.</li>
+    <li>Puedes cambiar la configuración después con <b>EDITAR</b>.</li></ul></div>
  </div>
 </div></div>
 
@@ -746,6 +818,7 @@ function act(h,k,v){if(!h)return;
   else if(k==='team'){if(mode==='menu'&&(v===0||v===1)&&v!==h.team&&humansOf(v).length>=(menuGame==='playa'?2:3)){note(h,'El equipo '+(v?'rojo':'azul')+' ya está lleno')}
    else if(mode==='menu'&&(v===0||v===1)&&v!==h.team){h.team=v;const used=humansOf(v).filter(x=>x!==h).map(x=>x.slot);h.slot=[1,0,2].find(s=>!used.includes(s)&&(menuGame!=='playa'||s<2));note(h,'Ahora estás en el equipo '+(v?'rojo':'azul'));lobbyChanged()}}
   else if(k==='cu'){h.cus=v;looksKey='';lobbyChanged()}
+  else if(k==='ready'){if(mode==='menu'){h.ready=!!v;lobbyChanged()}}
   else if(k==='f'&&mode==='menu'){if(FORMS[v]&&v!=='P'&&isCap(h)){h.form=v;lobbyChanged()}}
   else if(k==='s'&&mode==='menu'){if([0,1,2].includes(v)&&(menuGame!=='playa'||v<2)){const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o)o.slot=h.slot;h.slot=v;lobbyChanged()}}
   else if(k==='f'){if(st==='serve'&&FORMS[v]&&GAME==='sala'&&v!=='P'&&isCap(h)){h.form=v;setForm(h.team,v);T[h.team].forEach(p=>{if(p!==server){p.pos.copy(p.base);p.tgt=p.base.clone()}})}}
@@ -1069,7 +1142,7 @@ function showOver(won,sc,ss,mn,sd){
   $('ovP').textContent=mn>1?`Sets ${ss[LT]}–${ss[1-LT]} · último set ${sc[LT]}–${sc[1-LT]}`:`Marcador final ${sc[LT]} – ${sc[1-LT]}`;
   if(sd){$('stats').innerHTML=`<p style="margin:0 0 4px;font-weight:800">${$('ovP').textContent}</p>`+statsHTML(sd)}else $('stats').innerHTML='';
   $('ov').style.display='grid';scr('over');
-  $('again').style.display=mode==='guest'?'none':'';$('again').textContent=mode==='host'?'REVANCHA':'OTRA VEZ';
+  $('again').style.display=mode==='guest'?'none':'';$('again').textContent=mode==='host'?'REVANCHA':'OTRA VEZ';$('toroom').style.display=lobby?'':'none';
   if(mode==='guest')$('stats').insertAdjacentHTML('beforeend','<p style="margin-top:6px">Esperando la revancha del anfitrión…</p>');
 }
 function initAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
@@ -1082,19 +1155,24 @@ function startCPU(){initAudio();if(Q.get('pts'))fmt.pts=+Q.get('pts');mode='cpu'
 function startHostMatch(){mode='host';setGame(menuGame);const pl=GAME==='playa',me=LH();LT=me.team;MYHID=me.id;me.cus=CUS;
   HU.forEach(h=>{if(pl)h.slot=Math.min(h.slot,1)});
   for(let t=0;t<2;t++){const cap=humansOf(t)[0];setForm(t,pl?'P':(cap?(cap.form==='P'?'Y':cap.form):['Y','IY','T','IT'][Math.random()*4|0]))}
-  srvRot=[0,0];resetMatch();panel('ovL');$('lb').textContent=teamHas(1-LT)?'RIVAL':'CPU';setupServe(0);hideMenu();looksKey='';
+  srvRot=[0,0];resetMatch();showRoom(false);HU.forEach(x=>{if(!x.local)x.ready=false});$('lb').textContent=teamHas(1-LT)?'RIVAL':'CPU';setupServe(0);hideMenu();looksKey='';
   GUESTS.forEach(gu=>{if(gu.c&&gu.c.open)gu.c.send({t:'go',g:GAME})})}
 $('go').addEventListener('click',startCPU);
 $('again').addEventListener('click',()=>{if(mode==='host'){startHostMatch();return}if(mode==='cpu')startCPU()});
 $('tomenu').addEventListener('click',toMenu);
+$('toroom').addEventListener('click',()=>{if(!lobby){toMenu();return}
+  if(lobby.role==='host'){mode='menu';st='menu';B.on=false;
+    GUESTS.slice().forEach(gu=>{if(!gu.h.active||!gu.c){GUESTS.splice(GUESTS.indexOf(gu),1);const i=HU.indexOf(gu.h);if(i>=0)HU.splice(i,1)}});netAll({t:'room'});lobbyChanged()}
+  else{mode='menu';GB.on=false}
+  showRoom(true)});
 function toMenu(){if(lobby||mode==='host'||mode==='guest')leaveLobby();if(tut){tutExit(false)}mode='menu';st='menu';HU.length=0;B.on=false;paused=false;$('pm').style.display='none';
   $('ov').style.display='grid';menuPreview();scr('home')}
 
-const SCRP={home:'homeart',help:'ovL',play:'ovL',online:'netp',tutorial:'tutp',custom:'custp',options:'optp',over:'stats'};let SCR='home';
+const SCRP={home:'homeart',help:'ovL',play:'ovL',online:'netp',create:'createp',tutorial:'tutp',custom:'custp',options:'optp',over:'stats'};let SCR='home';
 function scr(n){SCR=n;document.querySelectorAll('.scr').forEach(e=>e.style.display=e.dataset.s.split(' ').includes(n)?'block':'none');
-  const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
-  $('opts').style.display=n==='play'?'flex':'none';
-  if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',play:'Contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega'}[n]||''}
+  const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart','createp'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
+  $('opts').style.display=n==='play'?'flex':'none';if(n==='create'){$('forms').style.display='none'}
+  if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',create:'Configura tu partida',play:'Contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega'}[n]||''}
   if(n==='tutorial')buildLessons();if(n==='custom')custUI();if(n==='options'){optUI();rebind=null;keysUI()}
   if(n==='online'&&!lobby)nstat('Partida rápida, o crea una sala y pasa el código.')}
 function panel(id){const m={ovL:'home',netp:'online',tutp:'tutorial',custp:'custom',stats:'over',optp:'options'};scr(m[id]||'home')}
@@ -1153,49 +1231,72 @@ $('pmQ').addEventListener('click',toMenu);
 let peer=null,conn=null,uconn=null;const gS={c:null,st:'menu',sc:[0,0],ss:[0,0],sn:1,mn:1,v:null};
 let prefTeam=-1;
 const GUESTS=[];let nextHid=1,pingMs=null,joinTimer=0,lastCode='';
-function nstat(t){$('nstat').textContent=t}
+function nstat(t){$('nstat').textContent=t;$('rNote').textContent=t}
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
 function peerOpts(){const ps=Q.get('ps');const o={config:ICE,debug:0};if(ps){const [host,port]=ps.split(':');Object.assign(o,{host,port:+port,path:'/',secure:false})}return o}
 function keepAlive(){if(peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAlive()});setInterval(keepAlive,3000);
-function newCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.random()*a.length|0];return s}
+function newCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.random()*a.length|0];return s}
 function netOK(){if(!window.Peer){nstat('No se pudo cargar el modo en línea. Ábrelo desde nicolah22.github.io/voley3d');return false}return true}
 function netAll(m){GUESTS.forEach(gu=>{if(gu.c&&gu.c.open)try{gu.c.send(m)}catch(e){}})}
 const maxPer=()=>menuGame==='playa'?2:3;
-// ---- sala de espera ----
-let LOBPS=[];
-function lobbyList(){return HU.filter(h=>h.active).map(h=>({id:h.id,n:h.cus&&h.cus.name||'Jugador',t:h.team,s:h.slot,f:h.form,cap:isCap(h)?1:0}))}
-function lobbyChanged(){if(!lobby||lobby.role!=='host'){return}LOBPS=lobbyList();netAll({t:'lob',ps:LOBPS,g:menuGame,code:lobby.code,qm:lobby.qm?1:0});renderLobby();looksKey=''}
-function renderLobby(){if(!lobby)return;const me=LOBPS.find(p=>p.id===MYHID),F=FORMS[menuGame==='playa'?'P':'Y'];
-  $('pls').innerHTML=[0,1].map(t=>{const ps=LOBPS.filter(p=>p.t===t);
-    return `<div class="tmh"><i class="dot ${t?'b':'a'}"></i>${t?'Equipo rojo':'Equipo azul'} <small>${ps.length}/${maxPer()}${ps.length<maxPer()?' · el resto lo juega la IA':''}</small></div>`+
-      ps.map(p=>`<div class="pl"><span>${p.id===MYHID?'<b style="color:var(--y)">Tú</b> · ':''}${esc(p.n)}${p.id===0?' · anfitrión':''}</span><b class="ok">${(FORMS[menuGame==='playa'?'P':(LOBPS.find(q=>q.t===t&&q.cap)||p).f]||F).pos[p.s]||''}</b></div>`).join('')}).join('');
-  $('tmA').classList.toggle('on',!!me&&me.t===0);$('tmB').classList.toggle('on',!!me&&me.t===1);
-  const n=LOBPS.length;
-  if(lobby.role==='host'){$('start').style.display='';$('start').disabled=n<2;$('cp').style.display=$('sh').style.display=lobby.qm?'none':'';
-    nstat(lobby.qm?(n<2?'Buscando rival… deja esta pantalla abierta.':'¡Rival encontrado!'):(n<2?'Sala lista. Pásales el código y deja esta pantalla abierta.':`${n} jugadores. Cuando estén listos toca EMPEZAR.`))}
-  else{$('start').style.display='none';$('cp').style.display=$('sh').style.display='none';if(!/equipo (rojo|azul)/.test($('nstat').textContent))nstat(conn&&conn.open?'Conectado. Elige equipo y posición; el anfitrión empieza el partido.':'Conectando…')}
-  $('png').textContent=conn&&conn.open&&pingMs!=null?`Tu señal: ${pingMs} ms · ${pingMs<80?'excelente':pingMs<160?'buena':pingMs<300?'regular':'mala'}`:'';
+// ---- sala de espera (pantalla completa) ----
+let LOBPS=[],LOBG={g:'sala',fm:[3,15]};
+function lobbyList(){return HU.filter(h=>h.active).map(h=>({id:h.id,n:h.cus&&h.cus.name||'Jugador',t:h.team,s:h.slot,f:h.form,cap:isCap(h)?1:0,rd:h.local||h.ready?1:0,j:h.cus&&h.cus.jersey||'',nu:h.cus?h.cus.num:'',hs:h.local?1:0}))}
+function lobbyChanged(){if(!lobby||lobby.role!=='host'){return}LOBPS=lobbyList();LOBG={g:menuGame,fm:[fmt.n,fmt.pts]};
+  netAll({t:'lob',ps:LOBPS,g:menuGame,fm:LOBG.fm,code:lobby.code,qm:lobby.qm?1:0});renderLobby();looksKey=''}
+const fmtTxt=fm=>fm[0]===1?'1 set a '+fm[1]:'3 sets a '+fm[1];
+function renderLobby(){if(!lobby)return;const me=LOBPS.find(p=>p.id===MYHID),pl=LOBG.g==='playa',mx=pl?2:3,F=FORMS[pl?'P':'Y'];
+  $('rTitle').textContent=lobby.qm?'Partida rápida':'Partida personalizada';
+  $('rMode').textContent=(pl?'Playa 2 vs 2':'Cancha 3 vs 3')+' · '+fmtTxt(LOBG.fm);
+  $('rCode').textContent=lobby.qm?'—':(lobby.code||'····');$('rCopy').style.visibility=$('rShare').style.visibility=lobby.qm?'hidden':'visible';
+  $('rCount').textContent=LOBPS.length+'/'+mx*2;
+  $('rList').innerHTML=[0,1].map(t=>{const ps=LOBPS.filter(p=>p.t===t),capF=(ps.find(q=>q.cap)||{}).f;
+    const rows=ps.map(p=>`<div class="rp ${p.id===MYHID?'me':''}"><div class="rav" style="background:${p.j||(t?'#ff8a7a':'#8fd3f5')}">${p.hs?'<i>♛</i>':''}${esc(p.nu)}</div><span class="rn">${esc(p.n)}${p.id===MYHID?' (tú)':''}</span><span class="rpos">${(pl?F:FORMS[capF||'Y']||F).pos[p.s]||''}</span><span class="rok ${p.rd?'on':''}">✓</span></div>`);
+    for(let i=ps.length;i<mx;i++)rows.push('<div class="rp empty">Lugar libre · lo juega la IA</div>');
+    return `<div class="rteam"><i class="dot ${t?'b':'a'}"></i>${t?'Equipo rojo':'Equipo azul'}</div>`+rows.join('')}).join('');
+  $('tmA').classList.toggle('sel',!!me&&me.t===0);$('tmB').classList.toggle('sel',!!me&&me.t===1);
+  document.querySelectorAll('#rPos [data-rs]').forEach(b=>{const l=(pl?F:FORMS[(LOBPS.find(q=>me&&q.t===me.t&&q.cap)||{}).f||'Y']||F).pos[+b.dataset.rs];b.textContent=l||'';b.style.display=l?'':'none';b.classList.toggle('sel',!!me&&me.s===+b.dataset.rs)});
+  $('rForm').style.display=!pl&&me&&me.cap?'flex':'none';document.querySelectorAll('#rForm [data-rf]').forEach(b=>b.classList.toggle('sel',!!me&&me.f===b.dataset.rf));
+  const n=LOBPS.length,rd=LOBPS.filter(p=>p.rd).length;$('rReady').textContent=rd+'/'+n;
+  if(lobby.role==='host'){$('rEdit').style.display=lobby.qm?'none':'';$('rPlay').textContent='Jugar';$('rPlay').className='rb yel';$('rPlay').disabled=n<2||rd<n;
+    if(!/equipo (rojo|azul)|lleno/.test($('rNote').textContent)||n<2)nstat(lobby.qm?(n<2?'Buscando rival… deja esta pantalla abierta.':'¡Rival encontrado!'):(n<2?'Sala lista. Comparte el código y espera a que entren.':rd<n?'Esperando a que todos marquen LISTO.':'¡Todos listos! Toca JUGAR.'))}
+  else{$('rEdit').style.display='none';const r=me&&me.rd;$('rPlay').disabled=!(conn&&conn.open);$('rPlay').textContent=r?'Listo ✓':'Listo';$('rPlay').className='rb '+(r?'grn':'yel');
+    if(!/equipo (rojo|azul)|lleno/.test($('rNote').textContent))nstat(conn&&conn.open?(r?'Esperando a que el anfitrión toque JUGAR.':'Elige equipo y posición, y toca LISTO.'):'Conectando…')}
+  $('rPing').textContent=conn&&conn.open&&pingMs!=null?`Señal ${pingMs} ms`:'';
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function showLobby(role,code,qm){lobby={role,code,qm:!!qm};$('pteam').style.display='none';lastCode=qm?'':code||lastCode;$('joinrow').style.display='none';$('lobby').style.display='block';$('fdesc').style.display='none';
-  $('bigc').textContent=qm?'Partida rápida':(code||'····');renderLobby()}
+function showRoom(on){$('room').style.display=on?'flex':'none';if(on){$('ov').style.display='none';renderLobby()}}
+function showLobby(role,code,qm){lobby={role,code,qm:!!qm};lastCode=qm?'':code||lastCode;LOBG={g:menuGame,fm:[fmt.n,fmt.pts]};showRoom(true)}
 function leaveLobby(){lobby=null;pingMs=null;LOBPS=[];GUESTS.forEach(gu=>{try{gu.c&&gu.c.close()}catch(e){}});GUESTS.length=0;
   try{uconn&&uconn.close()}catch(e){}uconn=null;try{conn&&conn.close()}catch(e){}conn=null;try{peer&&peer.destroy()}catch(e){}peer=null;
-  if(mode!=='cpu'){mode='menu';HU.length=0}MYHID=0;LT=0;
-  $('lobby').style.display='none';$('joinrow').style.display='';$('pteam').style.display='';$('fdesc').style.display='';nstat('');menuPreview()}
+  if(mode!=='cpu'){mode='menu';HU.length=0}MYHID=0;LT=0;showRoom(false);$('ov').style.display='grid';scr('online');nstat('');menuPreview()}
 setInterval(()=>{const ts=performance.now();if(conn&&conn.open)conn.send({t:'ping',ts});},1500);
 function roomLink(){return location.origin+location.pathname+'?sala='+lobby.code}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
   const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok}
-$('cp').addEventListener('click',async()=>{if(!lobby)return;const ok=await copyText(lobby.code);$('cp').textContent=ok?'¡Copiado!':'Cópialo a mano';setTimeout(()=>$('cp').textContent='Copiar',1800)});
-$('sh').addEventListener('click',async()=>{if(!lobby)return;const url=roomLink(),text='¡Juguemos Voley 3D! Código de sala: '+lobby.code;
+$('rCopy').addEventListener('click',async()=>{if(!lobby||lobby.qm)return;const ok=await copyText(lobby.code);nstat(ok?'Código copiado: '+lobby.code:'Cópialo a mano: '+lobby.code)});
+$('rShare').addEventListener('click',async()=>{if(!lobby||lobby.qm)return;const url=roomLink(),text='¡Juguemos Voley 3D! Código de sala: '+lobby.code;
   if(navigator.share){try{await navigator.share({title:'Voley 3D',text,url})}catch(e){}return}
-  const ok=await copyText(text+' '+url);$('sh').textContent=ok?'¡Link copiado!':'No se pudo';setTimeout(()=>$('sh').textContent='Compartir',1800)});
-$('leave').addEventListener('click',leaveLobby);
-$('start').addEventListener('click',()=>{if(lobby&&lobby.role==='host'&&LOBPS.length>1){initAudio();startHostMatch()}});
+  const ok=await copyText(text+' '+url);nstat(ok?'Invitación copiada, pégala en el chat':'No se pudo copiar')});
+$('rBack').addEventListener('click',leaveLobby);
+$('rPlay').addEventListener('click',()=>{if(!lobby)return;
+  if(lobby.role==='host'){if(LOBPS.length>1&&LOBPS.every(p=>p.rd)){initAudio();startHostMatch()}}
+  else{const me=LOBPS.find(p=>p.id===MYHID);lobbyAct('ready',!(me&&me.rd))}});
 $('tmA').addEventListener('click',()=>lobbyAct('team',0));$('tmB').addEventListener('click',()=>lobbyAct('team',1));
+document.querySelectorAll('#rPos [data-rs]').forEach(b=>b.addEventListener('click',()=>{menuSlot=+b.dataset.rs;lobbyAct('s',+b.dataset.rs)}));
+document.querySelectorAll('#rForm [data-rf]').forEach(b=>b.addEventListener('click',()=>{menuForm=b.dataset.rf;lobbyAct('f',b.dataset.rf)}));
+// editar (solo anfitrión)
+let edG='sala',edM='3-15';
+function edUI(){document.querySelectorAll('[data-eg]').forEach(b=>b.classList.toggle('sel',b.dataset.eg===edG));document.querySelectorAll('[data-em]').forEach(b=>b.classList.toggle('sel',b.dataset.em===edM))}
+$('rEdit').addEventListener('click',()=>{edG=menuGame;edM=fmt.n+'-'+fmt.pts;$('rEditN').textContent='';edUI();$('rEditM').style.display='grid'});
+document.querySelectorAll('[data-eg]').forEach(b=>b.addEventListener('click',()=>{edG=b.dataset.eg;edUI()}));
+document.querySelectorAll('[data-em]').forEach(b=>b.addEventListener('click',()=>{edM=b.dataset.em;edUI()}));
+$('rEditX').addEventListener('click',()=>$('rEditM').style.display='none');
+$('rEditOk').addEventListener('click',()=>{if(edG==='playa'&&(humansOf(0).length>2||humansOf(1).length>2)){$('rEditN').textContent='Para playa máximo 2 por equipo: que alguien cambie de equipo o salga.';return}
+  const [n,p]=edM.split('-').map(Number);fmt={n,pts:p};document.querySelectorAll('#opts2 [data-m]').forEach(x=>x.classList.toggle('sel',x.dataset.m===edM));
+  if(edG!==menuGame)pickGame(edG);$('rEditM').style.display='none';lobbyChanged()});
 document.querySelectorAll('#pteam [data-t]').forEach(b=>b.addEventListener('click',()=>{prefTeam=+b.dataset.t;document.querySelectorAll('#pteam [data-t]').forEach(x=>x.classList.toggle('sel',x===b))}));
 function lobbyAct(k,v){if(!lobby)return;if(lobby.role==='host'){const me=LH();if(me)act(me,k,v)}else if(conn&&conn.open)conn.send({t:'b',k,v})}
 addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}},{passive:true});
@@ -1205,7 +1306,7 @@ function hostSetup(code,qm,onFail){st='menu';B.on=false;if(peer)try{peer.destroy
   const me=mkH(prefTeam===1?1:0,true,0);me.cus=CUS;me.slot=Math.min(menuSlot,menuGame==='playa'?1:2);me.form=menuForm;me.cid=MYCID;HU.push(me);
   showLobby('host',qm?null:code,qm);
   peer=new Peer((qm?'vly3d-qm-':'vly3d-')+code,peerOpts());
-  peer.on('open',()=>{if(!qm)$('bigc').textContent=code;lobby.code=code;lobbyChanged()});
+  peer.on('open',()=>{lobby.code=code;lobbyChanged()});
   peer.on('disconnected',()=>{nstat('Reconectando la sala…');setTimeout(keepAlive,500)});
   peer.on('connection',c=>{const md=c.metadata||{};
     if(md.ch==='u'){const gu=GUESTS.find(x=>x.cid===md.cid);if(gu){gu.u=c;c.on('data',d=>hostData(gu,d))}else c.close();return}
@@ -1259,18 +1360,19 @@ function guestData(d){if(!d||!d.t)return;lastRx=performance.now();
   if(d.t==='note'){nstat(d.m);return}
   if(d.t==='pong'){pingMs=Math.round(performance.now()-d.ts);if(st==='menu'||mode!=='guest')renderLobby();return}
   if(d.t==='hi'){MYHID=d.hid;LT=d.team;return}
-  if(d.t==='lob'){LOBPS=d.ps;const me=d.ps.find(p=>p.id===MYHID);if(me)LT=me.t;if(d.g&&d.g!==menuGame){fromHost=true;pickGame(d.g);fromHost=false}if(lobby&&d.code&&!lobby.qm)lobby.code=d.code;renderLobby();return}
+  if(d.t==='lob'){LOBPS=d.ps;LOBG={g:d.g||'sala',fm:d.fm||[3,15]};const me=d.ps.find(p=>p.id===MYHID);if(me)LT=me.t;if(d.g&&d.g!==menuGame){fromHost=true;pickGame(d.g);fromHost=false}if(lobby&&d.code&&!lobby.qm)lobby.code=d.code;renderLobby();return}
   if(d.t==='lk'){gLooks=d.d;looksKey='';return}
   if(d.t==='s'){if(d.n<=gSnapN)return;gSnapN=d.n;if(d.gm&&d.gm!==GAME)setGame(d.gm);gS.c=d.c;gS.st=d.st;gS.sc=d.sc;gS.ss=d.ss||[0,0];gS.sn=d.sn||1;gS.mn=d.mn||1;gS.v=d.v;if(d.v)LT=d.v.tm;
     if(d.bt){const b=d.bt,same=GB.on&&Math.abs(GB.from.x-b[0])<.01&&Math.abs(GB.from.z-b[2])<.01&&Math.abs(GB.T-b[7])<.01,tt=b[8]+(pingMs||60)/2000;
       if(!same){GB.from.set(b[0],b[1],b[2]);GB.to.set(b[3],b[4],b[5]);GB.h=b[6];GB.T=b[7];GB.t=tt;GB.wob=b[9]||0;GB.wf=b[10]||0}else if(Math.abs(GB.t-tt)>.12)GB.t=tt;GB.on=true}else GB.on=false;return}
   if(d.t==='fx'){d.a.forEach(runFx);return}
-  if(d.t==='go'){setGame(d.g||'sala');mode='guest';gSnapN=0;$('lb').textContent='RIVAL';hideMenu();return}
+  if(d.t==='go'){setGame(d.g||'sala');mode='guest';gSnapN=0;$('lb').textContent='RIVAL';hideMenu();showRoom(false);return}
+  if(d.t==='room'){mode='menu';gS.st='menu';GB.on=false;showRoom(true);return}
   if(d.t==='over'){showOver(d.w===LT,d.sc,d.ss||[0,0],d.mn||1,d.sd)}
 }
 function guestLost(){const inGame=mode==='guest';conn=null;pingMs=null;try{uconn&&uconn.close()}catch(e){}uconn=null;gSnapN=0;GB.on=false;
-  if(inGame){mode='menu';st='menu';$('ovT').textContent='Se cortó la conexión';$('ovP').textContent='Puedes volver al mismo partido: tu jugador lo maneja la IA mientras tanto.';
-    $('ov').style.display='grid';scr('online');$('lobby').style.display='none';$('joinrow').style.display='';
+  if(inGame){mode='menu';st='menu';showRoom(false);$('ovT').textContent='Se cortó la conexión';$('ovP').textContent='Puedes volver al mismo partido: tu jugador lo maneja la IA mientras tanto.';
+    $('ov').style.display='grid';scr('online');
     if(lastCode){$('code').value=lastCode;nstat('Toca Unirse para volver al partido con el código '+lastCode+'.')}lobby=null}
   else if(lobby){nstat('Se cortó la conexión con la sala. Toca Salir e intenta de nuevo.')}}
 
@@ -1279,8 +1381,10 @@ setInterval(()=>{const now=performance.now();
   if(mode==='host'||(lobby&&lobby.role==='host'))GUESTS.slice().forEach(gu=>{if(gu.c&&gu.h.active&&gu.seen&&now-gu.seen>(mode==='host'?5000:9000)){const c=gu.c;try{c.close()}catch(e){}hostLeft(c)}});
   if(mode==='guest'&&lastRx&&now-lastRx>6000){lastRx=0;try{conn&&conn.close()}catch(e){}guestLost()}},1000);
 // ---- botones ----
-$('mk').addEventListener('click',()=>{if(!netOK())return;hostSetup(newCode(),false)});
-$('jn').addEventListener('click',()=>{if(!netOK())return;const code=$('code').value.trim().toUpperCase();if(code.length!==4){nstat('El código tiene 4 letras.');return}
+$('mk').addEventListener('click',()=>{if(!netOK())return;scr('create')});
+$('mkGo').addEventListener('click',()=>{if(!netOK())return;initAudio();hostSetup(newCode(),false)});
+$('mkBack').addEventListener('click',()=>scr('online'));
+$('jn').addEventListener('click',()=>{if(!netOK())return;const code=$('code').value.trim().toUpperCase();if(code.length<4){nstat('Escribe el código de la sala.');return}
   initAudio();showLobby('guest',code,false);lastCode=code;nstat('Conectando…');guestJoin('vly3d-'+code,'la sala '+code)});
 // partida rápida: salas públicas conocidas vly3d-qm-0..7; te unes a una que espere o abres la tuya
 $('qm').addEventListener('click',()=>{if(!netOK())return;initAudio();quickTry(0)});
@@ -1290,7 +1394,7 @@ function quickTry(i){if(i>=8){leaveLobby();panel('netp');nstat('No hay partidas 
     if(peer)try{peer.destroy()}catch(e){}HU.length=0;showLobby('guest',null,true);guestJoin('vly3d-qm-'+i,'rival',()=>quickTry(i+1))});
 }
 // link compartido: ?sala=CODIGO
-if(Q.get('sala')){scr('online');$('code').value=Q.get('sala').toUpperCase().slice(0,4);setTimeout(()=>{if(window.Peer)$('jn').click()},600)}
+if(Q.get('sala')){scr('online');$('code').value=Q.get('sala').toUpperCase().slice(0,6);setTimeout(()=>{if(window.Peer)$('jn').click()},600)}
 
 // ================= ENTRADA LOCAL =================
 const inp={x:0,z:0},aimV={x:0,y:0,used:false},keys={};let joyOn=false;
