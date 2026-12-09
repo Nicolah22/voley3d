@@ -100,15 +100,15 @@ function celebrate(p,k,t,face){const g=p.g,bx=g.position.x,bz=g.position.z,s=Mat
   if(k===0){y=Math.abs(s(t*7))*.35;L=[-.42,.7+.12*s(t*14),.12];R=[.42,.7+.12*s(t*14),.12]}
   else if(k===1){y=Math.abs(s(t*4.5))*.6;const w=s(t*12)*.1;L=[-.34+w,1.85,.05];R=[.34-w,1.85,.05]}
   else if(k===3){const b=s(t*6);y=Math.abs(b)*.08;rz=b*.22;ry=face+s(t*3)*.45;L=[-.42,.95+.45*b,.2];R=[.42,.95-.45*b,.2]}
-  else if(k===4){const b=Math.max(0,s(t*5));y=0;rx=-.08;L=[-.5,1.12+b*.08,.05];R=[.5,1.12+b*.08,.05];g.scale.setScalar(1+b*.05)}
+  else if(k===4){const b=Math.max(0,s(t*5));y=0;rx=-.08;L=[-.5,1.12+b*.08,.05];R=[.5,1.12+b*.08,.05];gsc(g,1+b*.05)}
   else if(k===5){y=Math.abs(s(t*3))*.3;ry=face+t*9;L=[-.6,.95,0];R=[.6,.95,0]}
-  if(k!==4)g.scale.setScalar(1);
+  if(k!==4)gsc(g,1);
   if(k===2){const ph=(t%1.5)/1.5,j=ph<.7?ph/.7:1,a=j<1?-j*Math.PI*2:0,c=.75;y=j<1?s(j*Math.PI)*1.3:0;
     L=[-.3,j<1?1.0:.75,.25];R=[.3,j<1?1.0:.75,.25];g.rotation.set(a,ry,0);
     _cv.set(0,c*Math.cos(a),c*Math.sin(a)).applyAxisAngle(_up,ry);g.position.set(bx,y+c-_cv.y,bz);g.position.x-=_cv.x;g.position.z-=_cv.z;g.userData.cx=bx;g.userData.cz=bz}
   else{const cx=g.userData.cx!=null?g.userData.cx:bx,cz=g.userData.cz!=null?g.userData.cz:bz;g.userData.cx=g.userData.cz=null;g.position.set(cx,y,cz);g.rotation.set(rx,ry,rz)}
   p.hl.position.set(...L);p.hr.position.set(...R)}
-function sadPose(p,face){p.g.rotation.set(.22,face,0);p.g.position.y=0;p.g.scale.setScalar(1);p.hl.position.set(-.33,.5,.15);p.hr.position.set(.33,.5,.15)}
+function sadPose(p,face){p.g.rotation.set(.22,face,0);p.g.position.y=0;gsc(p.g,1);p.hl.position.set(-.33,.5,.15);p.hr.position.set(.33,.5,.15)}
 // ---- cara: ojos grandes, cachetes y expresiones ----
 function drawFace(p,ex){const c=p.faceC.getContext('2d'),L=p.look,W=FW,H=FH,ol='#241a30';c.clearRect(0,0,W,H);c.lineCap=c.lineJoin='round';
   c.fillStyle='rgba(255,120,150,.42)';[.16,.84].forEach(x=>{c.beginPath();c.ellipse(W*x,H*.75,24,13,0,0,7);c.fill()});
@@ -140,8 +140,8 @@ function updFaces(){const now=performance.now()/1000,S=mode==='guest'?gS.st:st,s
     if(now>p.blinkAt){if(now>p.blinkAt+.13)p.blinkAt=now+rnd(2,5);else if(ex==='n'||ex==='f')ex='b'}
     if(ex!==p.fk){p.fk=ex;drawFace(p,ex)}updArms(p)})}
 const T=[[],[]];
-const PRE=[[{hair:'#6b3b1f',style:0,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a',cel:1},{hair:'#1b1b1b',style:4,skin:2,eye:1,eyeC:'#8b5cf6',acc:1,accC:'#ff7ab6',pat:1,cel:3,shoe:2,shoeC:'#ff7ab6'},{hair:'#f2c94c',style:9,skin:0,eye:2,eyeC:'#3fbf7f',acc:3,accC:'#2b2b3a',cel:4,shoe:1,shoeC:'#1b1b1b'}],
- [{hair:'#3fbf7f',style:5,skin:0,eye:1,eyeC:'#e0413a',acc:0,accC:'#ffffff',pat:2,cel:0},{hair:'#8b5cf6',style:2,skin:3,eye:0,eyeC:'#f2a33c',acc:5,accC:'#e0413a',cel:5,pat:4,patC:'#1b1b1b'},{hair:'#2b2b2b',style:8,skin:3,eye:3,eyeC:'#1b1b1b',acc:6,accC:'#ffffff',cel:2,shoe:3}]];
+const PRE=[[{hair:'#6b3b1f',style:0,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a',cel:1},{hair:'#1b1b1b',style:4,skin:2,eye:1,eyeC:'#8b5cf6',acc:1,accC:'#ff7ab6',pat:1,cel:3,shoe:2,shoeC:'#ff7ab6'},{hair:'#f2c94c',style:9,skin:0,eye:2,eyeC:'#3fbf7f',acc:3,accC:'#2b2b3a',cel:4,shoe:1,shoeC:'#1b1b1b'},{hair:'#e0413a',style:7,skin:2,eye:0,eyeC:'#6b3b1f',acc:7,accC:'#1b1b1b',cel:5,pat:6}],
+ [{hair:'#3fbf7f',style:5,skin:0,eye:1,eyeC:'#e0413a',acc:0,accC:'#ffffff',pat:2,cel:0},{hair:'#8b5cf6',style:2,skin:3,eye:0,eyeC:'#f2a33c',acc:5,accC:'#e0413a',cel:5,pat:4,patC:'#1b1b1b'},{hair:'#2b2b2b',style:8,skin:3,eye:3,eyeC:'#1b1b1b',acc:6,accC:'#ffffff',cel:2,shoe:3},{hair:'#f4f4f4',style:13,skin:1,eye:1,eyeC:'#3f7be0',acc:2,accC:'#3a6df0',cel:1,shoe:1}]];
 // formaciones en coordenadas locales de cada equipo (x a la derecha del jugador, d = distancia a la red)
 const FORMS={
  Y:{name:'Y',desc:'1 colocador adelante en el centro; 2 atrás reciben y rematan.',bases:[[-2.4,5.5],[2.4,5.5],[0,1.9]],pos:['Atrás izq.','Atrás der.','Colocador'],
@@ -152,10 +152,14 @@ const FORMS={
     zone:(x,d)=>d<3?2:x<0?0:1,pass:[0,1.8],lines:[[-4.5,3,4.5,3],[0,3,0,9]],t1:[[0,3],[4.5,3],[4.5,9],[0,9]],t2:[[-4.5,0],[4.5,0],[4.5,3],[-4.5,3]]},
  P:{name:'Playa',desc:'2 contra 2: cada uno cuida su mitad; el que no recibe coloca.',bases:[[-2.1,5],[2.1,5]],pos:['Izquierda','Derecha'],
     zone:(x,d)=>x<0?0:1,pass:[0,1.9],lines:[[0,0,0,9]],t1:[[0,0],[4.5,0],[4.5,9],[0,9]],t2:[[0,0],[4.5,0],[4.5,9],[0,9]]},
+ C:{name:'Cuadrado',desc:'2 adelante bloquean y colocan; 2 atrás reciben y rematan.',bases:[[-2.3,5.8],[2.3,5.8],[-2.1,1.8],[2.1,1.8]],pos:['Atrás izq.','Atrás der.','Adelante izq.','Adelante der.'],
+    zone:(x,d)=>d<3.3?(x<0?2:3):(x<0?0:1),pass:[.6,1.8],lines:[[0,0,0,9],[-4.5,3.3,4.5,3.3]],tz:[[[0,3.3],[-4.5,3.3],[-4.5,9],[0,9]],[[0,3.3],[4.5,3.3],[4.5,9],[0,9]],[[0,0],[-4.5,0],[-4.5,3.3],[0,3.3]],[[0,0],[4.5,0],[4.5,3.3],[0,3.3]]]},
+ D:{name:'Diamante',desc:'1 al fondo, 2 a los lados y 1 colocador en la red.',bases:[[0,7.1],[-3,4.4],[3,4.4],[0,1.7]],pos:['Fondo','Izquierda','Derecha','Colocador'],
+    zone:(x,d)=>d>6?0:d<3?3:x<0?1:2,pass:[0,1.9],lines:[[-4.5,6,4.5,6],[-4.5,3,4.5,3],[0,3,0,6]],tz:[[[-4.5,6],[4.5,6],[4.5,9],[-4.5,9]],[[0,3],[-4.5,3],[-4.5,6],[0,6]],[[0,3],[4.5,3],[4.5,6],[0,6]],[[-4.5,0],[4.5,0],[4.5,3],[-4.5,3]]]},
  IT:{name:'T invertida',desc:'2 adelante bloquean; 1 atrás recibe toda la franja del fondo.',bases:[[-2.3,1.6],[2.3,1.6],[0,7.2]],pos:['Adelante izq.','Adelante der.','Fondo'],
     zone:(x,d)=>d>5.5?2:x<0?0:1,pass:[-1.3,1.8],lines:[[-4.5,5.5,4.5,5.5],[0,5.5,0,0]],t1:[[0,0],[4.5,0],[4.5,5.5],[0,5.5]],t2:[[-4.5,5.5],[4.5,5.5],[4.5,9],[-4.5,9]]}};
 const FORM=['Y','Y'];
-for(let i=0;i<3;i++)for(let t=0;t<2;t++){const p=makeP(t,t?0xff8a7a:0x8fd3f5,PRE[t][i]);p.slot=i;p.num0=[[3,10,6],[8,11,2]][t][i];T[t].push(p)}
+for(let i=0;i<4;i++)for(let t=0;t<2;t++){const p=makeP(t,t?0xff8a7a:0x8fd3f5,PRE[t][i]);p.slot=i;p.num0=[[3,10,6,9],[8,11,2,5]][t][i];T[t].push(p)}
 const TA=[[...T[0]],[...T[1]]];
 // ---- apariencia ----
 let CUS={name:'Jugador',jersey:'#8fd3f5',hair:'#6b3b1f',style:0,num:7,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a',pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0};try{Object.assign(CUS,JSON.parse(localStorage.getItem('v3d_cus')||'{}'))}catch(e){}
@@ -193,7 +197,7 @@ function drawZones(t,f,slot){
   const key=t+'|'+f+'|'+slot;if(key===zoneKey)return;zoneKey=key;if(zoneG)scene.remove(zoneG);zoneG=new THREE.Group();
   const F=FORMS[f],m=t?-1:1;
   F.lines.forEach(([a,b,c,d])=>{const x1=m*a,z1=m*b,x2=m*c,z2=m*d,l=Math.hypot(x2-x1,z2-z1),g=new THREE.Group(),me=new THREE.Mesh(new THREE.PlaneGeometry(.07,l),zm);me.rotation.x=-Math.PI/2;g.add(me);g.rotation.y=Math.atan2(-(x2-x1),-(z2-z1));g.position.set((x1+x2)/2,.025,(z1+z2)/2);zoneG.add(g)});
-  const tp=slot===2?F.t2:slot===1?F.t1:F.t1.map(([x,z])=>[-x,z]);const sh=new THREE.Shape();
+  const tp=F.tz?F.tz[Math.min(slot,F.tz.length-1)]:slot===2?F.t2:slot===1?F.t1:F.t1.map(([x,z])=>[-x,z]);const sh=new THREE.Shape();
   tp.forEach(([x,z],i)=>{const X=m*x,Z=-(m*z);i?sh.lineTo(X,Z):sh.moveTo(X,Z)});sh.closePath();
   const zt=new THREE.Mesh(new THREE.ShapeGeometry(sh),ztm);zt.rotation.x=-Math.PI/2;zt.position.y=.022;zoneG.add(zt);scene.add(zoneG);
 }

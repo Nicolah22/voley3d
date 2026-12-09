@@ -1,5 +1,5 @@
 // ================= ESTADO =================
-const NAMES=[['Andrés','Bruno','Camilo'],['Diego','Esteban','Felipe']];
+const NAMES=[['Andrés','Bruno','Camilo','Daniel'],['Diego','Esteban','Felipe','Gabriel']];
 const STAT=[0,1,2,3,4,5].map(()=>({k:0,b:0,a:0,rp:0,e:0}));let blockP=null;
 let fmt={n:3,pts:15},sets=[0,0],setNo=1,firstSrv=0;
 const setTarget=()=>fmt.n===3&&setNo===3?15:fmt.pts,setsNeed=()=>fmt.n===3?2:1;
@@ -21,7 +21,7 @@ const B={from:V(),to:V(),h:0,T:1,t:0,on:false,dead:false,land:null,landS:1,p:V()
 
 function posAt(s,o){o.lerpVectors(B.from,B.to,s);o.y=B.from.y+(B.to.y-B.from.y)*s+4*B.h*s*(1-s);if(B.wob&&s<1)o.x+=B.wob*Math.sin(Math.PI*B.wf*s)*Math.sin(Math.PI*s);return o}
 function launch(f,t,peak,dur){
-  B.from.copy(f);B.to.copy(t);B.h=Math.max(.05,peak-Math.max(f.y,t.y));B.T=dur;B.t=0;B.on=true;B.wob=0;B.wf=0;B.special=false;B.lt=gt;B.p.copy(f);B.prev.copy(f);
+  B.from.copy(f);B.to.copy(t);B.h=Math.max(.05,peak-Math.max(f.y,t.y));B.T=dur*DK;B.t=0;B.on=true;B.wob=0;B.wf=0;B.special=false;B.lt=gt;B.p.copy(f);B.prev.copy(f);
   const v=V();B.land=null;B.landS=1;for(let s=.3;s<4;s+=.004){posAt(s,v);if(v.y<=R){B.land={x:v.x,z:v.z};B.landS=s;break}}
 }
 function clearPeak(f,t,cap=Math.abs(f.z)>2.5?1.8:.55){const s0=f.z/(f.z-t.z);if(!(s0>0&&s0<1))return Math.max(f.y,t.y)+.15;
@@ -29,4 +29,4 @@ function clearPeak(f,t,cap=Math.abs(f.z)>2.5?1.8:.55){const s0=f.z/(f.z-t.z);if(
 const hd=p=>Math.hypot(p.pos.x-B.p.x,p.pos.z-B.p.z);
 const hand=p=>V(p.pos.x,p.y+2.0,p.pos.z+(p.team?.25:-.25));
 const nearest=(arr,v)=>arr.reduce((a,p)=>Math.hypot(p.pos.x-v.x,p.pos.z-v.z)<Math.hypot(a.pos.x-v.x,a.pos.z-v.z)?p:a);
-const reach=p=>p.dashT>0||p.recT>.2?1.45:1.05;
+const reach=p=>(p.dashT>0||p.recT>.2?1.45:1.05)/CS;

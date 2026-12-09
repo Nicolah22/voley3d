@@ -38,7 +38,7 @@ const pAdd=(k,m)=>{m.visible=false;scene.add(m);PROPS[k].push(m);return m};
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.2,6),rm);l.position.set(a*.9,1.1,b*.9);tk.add(l)});tk.position.set(-17,0,-12);pAdd('azotea',tk);
  [[16,10],[17,-8]].forEach(([x,z])=>{const ac=new THREE.Mesh(new THREE.BoxGeometry(2,1.2,1.6),rm);ac.position.set(x,.6,z);pAdd('azotea',ac)});}
 let crowdOn=true;
-function applyArena(){const pl=GAME==='playa',a=ARN[GAME]||(pl?'playa':'coliseo');
+function applyArena(){const pl=GAME==='playa',a=ARN[arenaKey(GAME)]||(pl?'playa':'coliseo');
   Object.entries(PROPS).forEach(([k,l])=>l.forEach(m=>m.visible=!pl&&k===a));
   const show=(l,v)=>l.forEach(o=>o.visible=v);
   show(AR_W,!pl&&(a==='coliseo'||a==='gimnasio'));show(AR_ADS,!pl&&a!=='azotea');show(AR_DOTS,!pl&&a==='coliseo');show(AR_STANDS,!pl&&(a==='coliseo'||a==='gimnasio'));show(AR_BAN,!pl&&a==='coliseo');
@@ -54,7 +54,7 @@ function applyArena(){const pl=GAME==='playa',a=ARN[GAME]||(pl?'playa':'coliseo'
   if(T_.bg.isTexture)scene.background=T_.bg;else{BGC.set(T_.bg);scene.background=BGC}
   scene.fog.color.set(T_.fg||T_.bg);scene.fog.near=T_.fn;scene.fog.far=T_.ff;sun.intensity=T_.sun;sun.color.set(T_.sc);if(HEMI)HEMI.intensity=T_.he;
   AR_W.forEach(w=>w.material.color.set(T_.w));if(T_.sea&&SEA)SEA.material.color.set(T_.sea)}
-function setArena(a){ARN[GAME]=a;try{localStorage.setItem('v3d_arn',JSON.stringify(ARN))}catch(e){}applyArena();arenaUI()}
+function setArena(a){ARN[arenaKey(GAME)]=a;try{localStorage.setItem('v3d_arn',JSON.stringify(ARN))}catch(e){}applyArena();arenaUI()}
 function arenaUI(){const g=typeof menuGame!=='undefined'?menuGame:GAME,el=$('arenas');if(!el)return;
-  el.innerHTML='<span>Escenario</span>'+ARENAS[g].map(([k,n])=>`<button data-a="${k}" class="${ARN[g]===k?'sel':''}">${n}</button>`).join('')}
+  const ak=arenaKey(g);el.innerHTML='<span>Escenario</span>'+ARENAS[ak].map(([k,n])=>`<button data-a="${k}" class="${ARN[ak]===k?'sel':''}">${n}</button>`).join('')}
 {const _sg=setGame;setGame=function(gm){_sg(gm);applyArena()}}

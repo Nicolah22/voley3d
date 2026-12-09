@@ -19,10 +19,10 @@ function updP(p,dt){
   p.dashCd=Math.max(0,p.dashCd-dt);
   if(p.dashT>0){p.dashT-=dt;mv.copy(p.dashV);if(p.dashT<=0)p.recT=.45}
   else if(p.recT>0){p.recT-=dt}
-  else if(hum){if(!(st==='serve'&&server===p)){mv.set(h.inp.x,0,h.inp.z);const l=mv.length();if(l>1)mv.multiplyScalar(1/l);mv.multiplyScalar(6.2*(p.y>0?.6:1))}}
+  else if(hum){if(!(st==='serve'&&server===p)){mv.set(h.inp.x,0,h.inp.z);const l=mv.length();if(l>1)mv.multiplyScalar(1/l);mv.multiplyScalar(6.2*VK*(p.y>0?.6:1))}}
   else if(p.tgt){
     if(p.react>0)p.react-=dt;
-    else{const dx=p.tgt.x-p.pos.x,dz=p.tgt.z-p.pos.z,l=Math.hypot(dx,dz),sp=teamHas(p.team)?6.2:dif(p.team).spd;if(l>.04){const k=Math.min(sp,l/dt)/l;mv.set(dx*k,0,dz*k)}
+    else{const dx=p.tgt.x-p.pos.x,dz=p.tgt.z-p.pos.z,l=Math.hypot(dx,dz),sp=(teamHas(p.team)?6.2:dif(p.team).spd)*VK;if(l>.04){const k=Math.min(sp,l/dt)/l;mv.set(dx*k,0,dz*k)}
       if(p===roles.resp&&p.diveOK&&B.on&&st==='play'&&touches<2&&p.y===0&&!p.dashCd&&l>1.0&&l<2.3){const tl=touches===0?B.landS*B.T-B.t:B.T-B.t;if(tl<.38&&tl>.12)startDash(p,dx,dz)}}
   }
   p.pos.addScaledVector(mv,dt);

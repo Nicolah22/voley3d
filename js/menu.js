@@ -27,14 +27,14 @@ function initAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioCont
   try{const el=document.documentElement,r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 function hideMenu(){$('ov').style.display='none'}
 function startCPU(){initAudio();if(Q.get('pts'))fmt.pts=+Q.get('pts');mode='cpu';LT=0;setGame(menuGame);const pl=GAME==='playa';
-  MYHID=0;HU.length=0;const me=mkH(0,true,0);me.cus=CUS;me.form=pl?'P':menuForm;me.slot=Math.min(menuSlot,T[0].length-1);HU.push(me);
-  setForm(0,me.form);const cf=pl?'P':['Y','IY','T','IT'][Math.random()*4|0];setForm(1,cf);resetMatch();panel('ovL');$('lb').textContent='CPU';
+  MYHID=0;HU.length=0;const me=mkH(0,true,0);me.cus=CUS;me.form=pl?'P':FL(GAME).includes(menuForm)?menuForm:FL(GAME)[0];me.slot=Math.min(menuSlot,T[0].length-1);HU.push(me);
+  setForm(0,me.form);const cf=pickF(GAME);setForm(1,cf);resetMatch();panel('ovL');$('lb').textContent='CPU';
   setupServe(0);hideMenu();if(!pl)say('CPU juega en '+FORMS[cf].name,0);else say('¡Playa 2 vs 2!',0)}
 function startHostMatch(){mode='host';setGame(menuGame);const pl=GAME==='playa',me=LH();LT=me.team;MYHID=me.id;me.cus=CUS;
   HU.forEach(h=>{if(pl)h.slot=Math.min(h.slot,1)});
-  for(let t=0;t<2;t++){const cap=humansOf(t)[0];setForm(t,pl?'P':(cap?(cap.form==='P'?'Y':cap.form):['Y','IY','T','IT'][Math.random()*4|0]))}
+  for(let t=0;t<2;t++){const cap=humansOf(t)[0];setForm(t,pl?'P':(cap&&FL(GAME).includes(cap.form)?cap.form:pickF(GAME)))}
   srvRot=[0,0];resetMatch();showRoom(false);HU.forEach(x=>{if(!x.local)x.ready=false});$('lb').textContent=teamHas(1-LT)?'RIVAL':'CPU';setupServe(0);hideMenu();looksKey='';
-  GUESTS.forEach(gu=>{if(gu.c&&gu.c.open)gu.c.send({t:'go',g:GAME,a:ARN[GAME]})})}
+  GUESTS.forEach(gu=>{if(gu.c&&gu.c.open)gu.c.send({t:'go',g:GAME,a:ARN[arenaKey(GAME)]})})}
 $('go').addEventListener('click',startCPU);
 $('again').addEventListener('click',()=>{if(TOR.active&&mode==='cpu'){$('ov').style.display='grid';scr('tour');return}if(mode==='host'){startHostMatch();return}if(mode==='cpu')startCPU()});
 $('tomenu').addEventListener('click',toMenu);
@@ -59,17 +59,18 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 document.querySelectorAll('.bk').forEach(b=>b.addEventListener('click',()=>{if(lobby)leaveLobby();scr('home')}));
 let menuGame='sala';
 const curMF=()=>menuGame==='playa'?'P':menuForm;
-function menuPreview(){if(mode!=='menu')return;setGame(menuGame);setForm(0,curMF());setForm(1,menuGame==='playa'?'P':'Y');ALL.forEach(p=>{if(!p.out){p.pos.copy(p.base);p.tgt=p.base.clone()}});zoneKey='';drawZones(0,curMF(),menuSlot);looksKey=''}
+function menuPreview(){if(mode!=='menu')return;setGame(menuGame);setForm(0,curMF());setForm(1,FL(menuGame)[0]);ALL.forEach(p=>{if(!p.out){p.pos.copy(p.base);p.tgt=p.base.clone()}});zoneKey='';drawZones(0,curMF(),menuSlot);looksKey=''}
 function pickMenuForm(f){menuForm=f;if(lobby)lobbyAct('f',f);document.querySelectorAll('#forms [data-f]').forEach(b=>b.classList.toggle('sel',b.dataset.f===f));
   const F=FORMS[curMF()];document.querySelectorAll('#slots [data-s]').forEach(b=>{const l=F.pos[+b.dataset.s];b.textContent=l||'';b.style.display=l?'':'none'});$('fdesc').textContent=F.desc;menuPreview()}
 function pickMenuSlot(n){menuSlot=n;if(lobby)lobbyAct('s',n);document.querySelectorAll('#slots [data-s]').forEach(b=>b.classList.toggle('sel',+b.dataset.s===n));menuPreview()}
 let fromHost=false;
 function pickGame(gm){if(lobby&&lobby.role==='guest'&&!fromHost)return;
-  if(lobby&&lobby.role==='host'&&gm==='playa'&&(humansOf(0).length>2||humansOf(1).length>2)){nstat('Para playa máximo 2 por equipo: que alguien cambie de equipo o salga.');return}
+  if(lobby&&lobby.role==='host'&&(humansOf(0).length>NOF(gm)||humansOf(1).length>NOF(gm))){nstat('En '+GCFG[gm].n+' caben máximo '+NOF(gm)+' por equipo: que alguien cambie de equipo o salga.');return}
   menuGame=gm;arenaUI();document.querySelectorAll('#modes [data-g]').forEach(b=>b.classList.toggle('sel',b.dataset.g===gm));$('forms').style.display=gm==='playa'?'none':'flex';
-  if(gm==='playa'&&menuSlot>1)pickMenuSlot(1);pickMenuForm(menuForm);if(lobby&&lobby.role==='host'){HU.forEach(x=>{if(gm==='playa'&&x.slot>1){const used=humansOf(x.team).filter(y=>y!==x).map(y=>y.slot);x.slot=[0,1].find(s=>!used.includes(s))}});lobbyChanged()}}
+  document.querySelectorAll('#forms [data-f]').forEach(b=>b.style.display=FL(gm).includes(b.dataset.f)?'':'none');if(!FL(gm).includes(menuForm)&&gm!=='playa')menuForm=FL(gm)[0];
+  if(menuSlot>=NOF(gm))pickMenuSlot(1);pickMenuForm(menuForm);if(lobby&&lobby.role==='host'){HU.forEach(x=>{if(x.slot>=NOF(gm)){const used=humansOf(x.team).filter(y=>y!==x).map(y=>y.slot);x.slot=[0,1,2,3].find(s=>!used.includes(s)&&s<NOF(gm))}if(gm!=='playa'&&!FL(gm).includes(x.form))x.form=FL(gm)[0]});lobbyChanged()}}
 document.querySelectorAll('#modes [data-g]').forEach(b=>b.addEventListener('click',()=>pickGame(b.dataset.g)));
-$('arenas').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const g=menuGame,gm0=GAME;ARN[g]=b.dataset.a;try{localStorage.setItem('v3d_arn',JSON.stringify(ARN))}catch(_){}if(mode==='menu')menuPreview();arenaUI();if(lobby&&lobby.role==='host')lobbyChanged()});
+$('arenas').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const g=arenaKey(menuGame);ARN[g]=b.dataset.a;try{localStorage.setItem('v3d_arn',JSON.stringify(ARN))}catch(_){}if(mode==='menu')menuPreview();arenaUI();if(lobby&&lobby.role==='host')lobbyChanged()});
 arenaUI();
 document.querySelectorAll('#forms [data-f]').forEach(b=>b.addEventListener('click',()=>pickMenuForm(b.dataset.f)));
 document.querySelectorAll('#slots [data-s]').forEach(b=>b.addEventListener('click',()=>pickMenuSlot(+b.dataset.s)));

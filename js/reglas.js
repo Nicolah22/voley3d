@@ -5,7 +5,7 @@ const DIFS={facil:{react:[.28,.42],dive:.3,err:1.5,spd:4.8,blkTry:.45,blk:.4,str
 let difficulty='normal';const dif=t=>mode==='cpu'&&!teamHas(t)?DIFS[difficulty]:DIFS.normal;
 const SE={fuerte:.24,suave:.07,globo:.03},SFX={top:.22,flot:.3,sky:.1},GZ={fuerte:.07,suave:.11,globo:.13},SP={fuerte:1.5,suave:1.0,globo:.85};
 function blockerFor(t,X){const c=T[t].filter(p=>!isH(p));if(!c.length)return null;const fr=c.filter(p=>Math.abs(p.base.z)<3.2);return nearest(fr.length?fr:c,V(X,0,0))}
-function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6,0,dz/l*6.6);p.dashCd=.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
+function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6*VK,0,dz/l*6.6*VK);p.dashCd=.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
 let srvRot=[0,0];
 function setupServe(team){
   serveTeam=team;st='serve';fx('s','whi');B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=roles.spot=null;lastP=null;blockWatch=null;
@@ -33,7 +33,7 @@ function assignRecv(t){const L=B.land;
 function assignResp(t,pt,ex,msg,tArr){
   let o=T[t][zoneOf(t,pt.x,pt.z)];
   if(!o||o===ex)o=nearest(T[t].filter(p=>p!==ex),pt);
-  const late=p=>p.y>.3||Math.hypot(p.pos.x-pt.x,p.pos.z-pt.z)-1.3>(tArr-.05)*(teamHas(t)?6.2:5.5);
+  const late=p=>p.y>.3||Math.hypot(p.pos.x-pt.x,p.pos.z-pt.z)-1.3>(tArr-.05)*(teamHas(t)?6.2:5.5)*VK;
   if(!isH(o)&&late(o)){const alt=T[t].filter(p=>p!==ex&&p!==o&&!isH(p)&&!late(p));if(alt.length){o=nearest(alt,pt);if(teamHas(t))say('¡Apoyo!',t)}}
   roles.resp=o;roles.pt=pt;
   T[t].forEach(p=>{if(!isH(p)&&p!==o&&!p.jumpAt)p.tgt=p.base.clone()});
@@ -120,7 +120,7 @@ function afterPoint(){const w=nextW;
     for(let t=0;t<2;t++)if(teamHas(t))say((w===t?'¡Ganaste el set ':'Set para el rival ')+sets[t]+'–'+sets[1-t]+'!',t);
     if(!teamHas(0)&&!teamHas(1))say('Set');
     setNo++;score=[0,0];firstSrv=1-firstSrv;setupServe(firstSrv);pause=Math.max(pause,1.5);return}
-  if(mode==='cpu'&&GAME==='sala'&&!tut&&Math.random()<.4){const o=['Y','IY','T','IT'].filter(x=>x!==FORM[1]),nf=o[Math.random()*o.length|0];setForm(1,nf);say('CPU cambia a '+FORMS[nf].name,0)}
+  if(mode==='cpu'&&GAME!=='playa'&&!tut&&Math.random()<.4){const o=FL(GAME).filter(x=>x!==FORM[1]),nf=o[Math.random()*o.length|0];setForm(1,nf);say('CPU cambia a '+FORMS[nf].name,0)}
   setupServe(w);
 }
 function resetMatch(){score=[0,0];sets=[0,0];setNo=1;firstSrv=0;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=0});REC=[]}

@@ -24,13 +24,13 @@ function act(h,k,v){if(!h)return;
   if(k==='sp'){if((h.spec||0)>=1&&!h.specArm&&(st==='play'||st==='serve')){h.specArm=true;sayH('⚡ Tu próximo remate será METEORO',h);fx('s','sel')}return}
   if(k==='j')h.jumpBuf=.12;else if(k==='d')h.dashBuf=.15;else if(k==='hd')hitDown(h,v);else if(k==='hu')hitUp(h);
   else if(k==='k'){if(GZ[v]!=null)h.serveKind=v}
-  else if(k==='team'){if(mode==='menu'&&(v===0||v===1)&&v!==h.team&&humansOf(v).length>=(menuGame==='playa'?2:3)){note(h,'El equipo '+(v?'rojo':'azul')+' ya está lleno')}
-   else if(mode==='menu'&&(v===0||v===1)&&v!==h.team){h.team=v;const used=humansOf(v).filter(x=>x!==h).map(x=>x.slot);h.slot=[1,0,2].find(s=>!used.includes(s)&&(menuGame!=='playa'||s<2));note(h,'Ahora estás en el equipo '+(v?'rojo':'azul'));lobbyChanged()}}
+  else if(k==='team'){if(mode==='menu'&&(v===0||v===1)&&v!==h.team&&humansOf(v).length>=NOF(menuGame)){note(h,'El equipo '+(v?'rojo':'azul')+' ya está lleno')}
+   else if(mode==='menu'&&(v===0||v===1)&&v!==h.team){h.team=v;const used=humansOf(v).filter(x=>x!==h).map(x=>x.slot);h.slot=[1,0,2,3].find(s=>!used.includes(s)&&s<NOF(menuGame));note(h,'Ahora estás en el equipo '+(v?'rojo':'azul'));lobbyChanged()}}
   else if(k==='cu'){h.cus=v;looksKey='';lobbyChanged()}
   else if(k==='ready'){if(mode==='menu'){h.ready=!!v;lobbyChanged()}}
-  else if(k==='f'&&mode==='menu'){if(FORMS[v]&&v!=='P'&&isCap(h)){h.form=v;lobbyChanged()}}
-  else if(k==='s'&&mode==='menu'){if([0,1,2].includes(v)&&(menuGame!=='playa'||v<2)){const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o)o.slot=h.slot;h.slot=v;lobbyChanged()}}
-  else if(k==='f'){if(st==='serve'&&FORMS[v]&&GAME==='sala'&&v!=='P'&&isCap(h)){h.form=v;setForm(h.team,v);T[h.team].forEach(p=>{if(p!==server){p.pos.copy(p.base);p.tgt=p.base.clone()}})}}
+  else if(k==='f'&&mode==='menu'){if(FORMS[v]&&FL(menuGame).includes(v)&&v!=='P'&&isCap(h)){h.form=v;lobbyChanged()}}
+  else if(k==='s'&&mode==='menu'){if(v>=0&&v<NOF(menuGame)){const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o)o.slot=h.slot;h.slot=v;lobbyChanged()}}
+  else if(k==='f'){if(st==='serve'&&FORMS[v]&&FL(GAME).includes(v)&&v!=='P'&&isCap(h)){h.form=v;setForm(h.team,v);T[h.team].forEach(p=>{if(p!==server){p.pos.copy(p.base);p.tgt=p.base.clone()}})}}
   else if(k==='s'){if(st==='serve'&&[0,1,2].includes(v)&&v<T[h.team].length){const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o)o.slot=h.slot;h.slot=v;const pz=pause;setupServe(serveTeam);pause=Math.max(pause,pz)}}
   else if(k==='x')skipReplay();
 }

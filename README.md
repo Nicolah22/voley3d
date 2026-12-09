@@ -11,7 +11,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `index.html` | Solo la estructura de la página (menús, HUD, sala, botones) |
 | `css/main.css` | Todos los estilos |
 | `js/core.js` | Constantes base, utilidades |
-| `js/escena.js` | Renderer, cámara, luces, cancha, red |
+| `js/escena.js` | Renderer, cámara, luces, cancha, red; modos (`GCFG`) y mundo escalable `W` para canchas grandes |
 | `js/publico.js` | Gradas y público animado de la cancha |
 | `js/escenarios.js` | Escenarios: coliseo, gimnasio, noche, azotea, playa y atardecer |
 | `js/personajes.js` | Personajes chibi: cuerpo, brazos, cara, peinados, ropa, accesorios, celebraciones |

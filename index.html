@@ -36,8 +36,8 @@
 <div id="setc"><span data-c="u">↑ Rápida</span><span data-c="l">← Izq.</span><b>arrastra<br>GOLPE</b><span data-c="r">Der. →</span><span data-c="d">↓ Pipe</span></div>
 <div id="aimc"></div>
 
-<div id="fbar"><div><span>Formación</span><button data-f="Y">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button></div>
-<div><span>Posición</span><button data-s="0"></button><button data-s="1"></button><button data-s="2"></button></div></div>
+<div id="fbar"><div><span>Formación</span><button data-f="Y">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button><button data-f="C" style="display:none">Cuadrado</button><button data-f="D" style="display:none">Diamante</button></div>
+<div><span>Posición</span><button data-s="0"></button><button data-s="1"></button><button data-s="2"></button><button data-s="3"></button></div></div>
 <div id="chg"><span id="chgl">Fuerza</span><div id="chgb"><div id="chgf"></div></div></div>
 <div id="srv"><div id="meter"><div id="my"></div><div id="mg"></div><div id="mx"></div><div id="needle"></div></div>
 <div class="kinds"><button data-k="fuerte" class="sel">FUERTE</button><button data-k="suave">PASITO</button><button data-k="globo">GLOBO</button></div></div>
@@ -66,7 +66,7 @@
     </div>
   </div>
   <div id="rEditM"><div class="box"><h2>Editar partida</h2>
-    <div class="fr"><span>Modo</span><button data-eg="sala">Cancha 3 vs 3</button><button data-eg="playa">Playa 2 vs 2</button></div>
+    <div class="fr"><span>Modo</span><button data-eg="sala">Cancha 3 vs 3</button><button data-eg="grande">Cancha grande 3 vs 3</button><button data-eg="cuatro">4 vs 4</button><button data-eg="playa">Playa 2 vs 2</button></div>
     <div class="fr"><span>Partido</span><button data-em="1-15">1 set</button><button data-em="3-15">3 sets a 15</button><button data-em="3-25">3 sets a 25</button></div>
     <p id="rEditN" style="margin:0;font-size:13px;min-height:1.2em"></p>
     <div class="row"><button class="big" id="rEditOk">GUARDAR</button><button class="sm" id="rEditX">Cancelar</button></div></div></div>
@@ -95,12 +95,12 @@
     </div>
   </div>
   <div class="scr" data-s="play create">
-    <div class="fr" id="modes"><span>Modo</span><button data-g="sala" class="sel">Cancha 3 vs 3</button><button data-g="playa">Playa 2 vs 2</button></div>
+    <div class="fr" id="modes"><span>Modo</span><button data-g="sala" class="sel">Cancha 3 vs 3</button><button data-g="grande">Cancha grande 3 vs 3</button><button data-g="cuatro">4 vs 4</button><button data-g="playa">Playa 2 vs 2</button></div>
     <div class="fr" id="arenas"></div>
   </div>
   <div class="scr" data-s="play">
-    <div id="forms" class="fr"><span>Formación</span><button data-f="Y" class="sel">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button></div>
-    <div id="slots" class="fr"><span>Posición</span><button data-s="0"></button><button data-s="1" class="sel"></button><button data-s="2"></button></div>
+    <div id="forms" class="fr"><span>Formación</span><button data-f="Y" class="sel">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button><button data-f="C" style="display:none">Cuadrado</button><button data-f="D" style="display:none">Diamante</button></div>
+    <div id="slots" class="fr"><span>Posición</span><button data-s="0"></button><button data-s="1" class="sel"></button><button data-s="2"></button><button data-s="3"></button></div>
     <p id="fdesc"></p>
   </div>
   <div class="scr" data-s="play create">

@@ -5,6 +5,12 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x141a33);scene.fog=new THREE.Fog(0x141a33,32,62);
 const cam=new THREE.PerspectiveCamera(52,1,.1,200);
+// Mundo del juego (cancha, red, jugadores, balón, marcas). En las canchas grandes se escala en x/z;
+// los jugadores y el balón se contra-escalan para no deformarse.
+const W=new THREE.Group();scene.add(W);let CS=1,VK=1,DK=1;
+const GCFG={sala:{N:3,S:1,n:'Cancha 3 vs 3'},grande:{N:3,S:1.25,n:'Cancha grande 3 vs 3'},cuatro:{N:4,S:1.12,n:'Cancha 4 vs 4'},playa:{N:2,S:1,n:'Playa 2 vs 2'}};
+const isBeach=g=>g==='playa',arenaKey=g=>g==='playa'?'playa':'sala',NOF=g=>(GCFG[g]||GCFG.sala).N,FL=g=>g==='playa'?['P']:g==='cuatro'?['C','D']:['Y','IY','T','IT'],pickF=g=>{const l=FL(g);return l[Math.random()*l.length|0]};
+function gsc(g,k){g.scale.set(k/CS,k,k/CS)}
 scene.add(new THREE.HemisphereLight(0xffffff,0x3a4a77,.75));
 const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(6,16,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:40});scene.add(sun);
@@ -38,7 +44,10 @@ const BEACH=[];
  umb(-9,-6,0xff5a5a);umb(9.5,4,0xffd23f);umb(-9.5,10,0x2ef2ff);
  BEACH.forEach(o=>o.visible=false);}
 let GAME='sala';
-function setGame(gm){GAME=gm;const pl=gm==='playa',N=pl?2:3;
+function setGame(gm){if(!GCFG[gm])gm='sala';GAME=gm;const pl=gm==='playa',N=GCFG[gm].N;
+  CS=GCFG[gm].S;VK=Math.pow(CS,-.75);DK=Math.pow(CS,.3);W.scale.set(CS,1,CS);
+  TA.forEach(a=>a.forEach(p=>gsc(p.g,1)));ball.scale.set(1/CS,1,1/CS);trail.forEach(m=>m.scale.set(1/CS,1,1/CS));
+  [ARENA[4],ARENA[5]].forEach(b=>b.position.z=Math.sign(b.position.z)*13*Math.max(1,CS));[ARENA[0],ARENA[1]].forEach(b=>b.position.z=Math.sign(b.position.z)*(24+(CS-1)*26));ARENA.forEach(o=>{if(o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===14)o.position.z=Math.sign(o.position.z)*(21.95+(CS-1)*26)});[ARENA[6],ARENA[7]].forEach(b=>b.scale.z=Math.max(1,CS));
   for(let t=0;t<2;t++){T[t]=TA[t].slice(0,N);TA[t].forEach((p,i)=>{const out=i>=N;p.out=out;p.g.visible=!out;if(out){p.pos.set(0,0,t?-30:30);p.g.position.copy(p.pos)}})}
   ARENA.forEach(o=>o.visible=!pl);BEACH.forEach(o=>o.visible=pl);atkL.forEach(m=>m.visible=!pl);
   floorM.material.color.set(pl?0xcfa76a:0x29a3c7);courtM.material.color.set(pl?0xe2c084:0xf2873a);lineM.color.set(pl?0x2f6fd6:0xffffff);

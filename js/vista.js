@@ -39,7 +39,7 @@ function applyView(v,dt){
   // barra de formación + selección
   setUI('fbar','display',v.fb&&!tut?'flex':'none');
   const key=v.f+v.sl+v.sk+v.cp;if(key!==uiKey){uiKey=key;
-    document.querySelectorAll('#fbar [data-f]').forEach(b=>b.classList.toggle('sel',b.dataset.f===v.f));
+    document.querySelectorAll('#fbar [data-f]').forEach(b=>{b.classList.toggle('sel',b.dataset.f===v.f);b.style.display=FL(GAME).includes(b.dataset.f)?'':'none'});
     document.querySelectorAll('#fbar [data-s]').forEach(b=>{const l=FORMS[v.f].pos[+b.dataset.s];b.textContent=l||'';b.style.display=l?'':'none';b.classList.toggle('sel',+b.dataset.s===v.sl)});
     $('fbar').firstElementChild.style.display=v.f==='P'||v.cp===0?'none':'flex';
     document.querySelectorAll('.kinds button').forEach(b=>b.classList.toggle('sel',b.dataset.k===v.sk));$('mg').style.width=(GZ[v.sk]*200)+'%'}
