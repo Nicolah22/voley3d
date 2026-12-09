@@ -62,6 +62,17 @@ canvas{display:block;position:fixed;inset:0}
 <div id="jz"></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="aimK"></div>
+<style>
+#setc{position:fixed;right:calc(max(22px,env(safe-area-inset-right)) + 130px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px);z-index:6;display:none;grid-template-columns:auto auto auto;grid-template-rows:auto auto auto;gap:3px;align-items:center;justify-items:center;background:rgba(10,14,32,.82);border:2px solid var(--y);border-radius:14px;padding:6px 8px}
+#setc b{grid-column:2;grid-row:2;font-size:11px;color:var(--y);text-align:center;line-height:1.1}
+#setc span{font-weight:800;font-size:12.5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
+#setc span.on{background:var(--y);color:#1a1a2e}
+#setc [data-c=u]{grid-column:2;grid-row:1}#setc [data-c=l]{grid-column:1;grid-row:2}#setc [data-c=r]{grid-column:3;grid-row:2}#setc [data-c=d]{grid-column:2;grid-row:3}
+#aimc{position:fixed;right:calc(max(22px,env(safe-area-inset-right)) - 14px);bottom:calc(max(26px,env(safe-area-inset-bottom)) - 14px);width:120px;height:120px;border-radius:50%;border:3px dashed rgba(255,77,109,.9);z-index:3;display:none;pointer-events:none;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div id="setc"><span data-c="u">↑ Rápida</span><span data-c="l">← Izq.</span><b>arrastra<br>GOLPE</b><span data-c="r">Der. →</span><span data-c="d">↓ Pipe</span></div>
+<div id="aimc"></div>
 
 <style>
 #srv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 40px);z-index:6;display:none;flex-direction:column;align-items:center;gap:8px}
@@ -174,8 +185,9 @@ canvas{display:block;position:fixed;inset:0}
   <ul id="ovL" class="panel">
     <li><b>Joystick:</b> mueve a tu jugador (flecha amarilla). <b>DASH:</b> te tiras por el balón.</li>
     <li><b>Recibir:</b> párate en el círculo azul y toca <b>GOLPE justo cuando llegue</b>: pase perfecto.</li>
-    <li><b>Colocar</b> (si te toca): ← → alta a un lado, ↑ <b>rápida</b>, ↓ <b>pipe</b>.</li>
-    <li><b>Rematar:</b> mantén GOLPE (más carga = más fuerte) y <b>arrastra para apuntar</b>; al soltar saltas y rematas. Toque rápido = <b>finta</b>.</li>
+    <li><b>Colocar</b> (si te toca): te mueves con el joystick y <b>arrastras GOLPE</b>: ← → alta, ↑ <b>rápida</b>, ↓ <b>pipe</b>.</li>
+    <li><b>Rematar:</b> mantén GOLPE (más carga = más fuerte) y <b>arrastra para apuntar</b>: <b>el salto sale solo</b> en el momento justo. Toque rápido = <b>finta</b>.</li>
+    <li><b>Recibir bien importa:</b> un pase perfecto permite rápida y pipe; un pase malo deja al equipo sin ataque.</li>
     <li><b>Bloquear:</b> SALTO en la red; en el aire ← → tapa ese lado.</li>
     <li><b>Saque:</b> GOLPE en lo verde; la <b>línea morada</b> da efecto.</li>
     <li>¿No sabes cómo? Entra al <b>TUTORIAL</b> y elige qué practicar.</li>
@@ -450,7 +462,7 @@ function touch(p,pose){lastTeam=p.team;lastP=p;cool=.22;p.hitT=.3;p.lastPose=pos
 function sendOver(from){
   T[from].forEach(p=>{if(!isH(p))p.tgt=p.base.clone()});
   roles.resp=roles.hitter=roles.pt=roles.spot=null;blockWatch=null;
-  HU.forEach(h=>{h.mine=false;h.aimUsed=false;h.attackPow=0});
+  HU.forEach(h=>{h.mine=false;h.aimUsed=false;h.attackPow=0;h.autoJ=false});
   assignRecv(1-from);
 }
 function assignRecv(t){const L=B.land;
@@ -571,40 +583,46 @@ function receive(p){
   const sfx=lastKind==='serve'&&lastSfx?SFX[lastSfx]:0;
   const err=hum?0:(!hasT?(.08+(lastKind==='spike'?.2:0)+(lastKind==='serve'?SE[lastServe]:0)+sfx+q*.12)*dif(side).err:.06+sfx*.5);
   touch(p,'recv');
-  const bad=Math.random()<err;
+  let shank=false,perf=false;
   let dev=.35+q*1.3+(lastKind==='spike'?.3+lastPow*.9:0)+(lastKind==='serve'&&lastServe==='fuerte'?.6:0)+(Math.random()<.2?1.1:0);
   if(sfx)dev+=.5;
-  if(hum){const perf=gt-h.recvT<.45;if(perf){dev=.15;STAT[p.idx].rp++;if(!tut)sayH('¡Recepción perfecta!',h);fx('p',B.p.x,B.p.y,B.p.z,10,'c',3)}else dev+=.4;
+  if(hum){perf=gt-h.recvT<.45;if(perf){dev=.15;STAT[p.idx].rp++;if(!tut)sayH('¡Recepción perfecta! Colocada limpia',h);fx('p',B.p.x,B.p.y,B.p.z,10,'c',3)}
+    else{dev+=.9;if((lastKind==='spike'&&lastPow>.6||sfx)&&Math.random()<.3)shank=true}
     if(tut)tutRecv(perf,h.recvT>(B.lt||0),p.dashT>0||p.recT>0)}
+  const bad=Math.random()<err||shank;roles.passQ=bad?1:clamp((dev-.15)/1.8,0,1);
   const spot=bad?V(rnd(-3.5,3.5),2,sg*rnd(2.5,5.5)):V(clamp(lx(side,F.pass[0])+rnd(-1,1)*dev,-4,4),2,sg*clamp(F.pass[1]+rnd(-.2,1)*dev,1,7));
   launch(B.p.clone(),spot,bad?3.6:4.3,1.15);touches=1;lastKind='pass';
-  if(bad&&hasT)say('Pase malo',side);else if(!bad&&hasT&&dev>1.4)say('Recepción desviada',side);
+  if(bad&&hasT)say('Pase malo: el ataque será difícil',side);else if(!bad&&hasT&&roles.passQ>.55)say('Pase impreciso',side);
   assignResp(side,V(spot.x,0,spot.z),p,'¡Colócala tú!',1.15);
 }
 function doSet(s){
   const side=s.team,sg=side?-1:1,h=s.hum;touch(s,'set');humansOf(side).forEach(x=>x.mine=false);roles.resp=roles.pt=null;
+  let q=clamp((roles.passQ||0)+(s.dashT>0||s.recT>0?.35:0),0,1);roles.setQ=q;
+  if(!isH(s)&&q>.85&&!tut){say('No se pudo armar el ataque',side);freeBall(s);return}
   const c=T[side].filter(p=>p!==s);let hit=null,type='alta';
   const front=c.reduce((a,p)=>Math.abs(p.base.z)<Math.abs(a.base.z)?p:a),backP=c.reduce((a,p)=>Math.abs(p.base.z)>Math.abs(a.base.z)?p:a);
   if(isH(s)){ // colocas tú: ← → alta, ↑ rápida, ↓ pipe
-    const ix=lx(side,h.inp.x),iz=side?-h.inp.z:h.inp.z;
+    let ix,iz;if(h.aimUsed){ix=h.aim.x;iz=h.aim.y}else{ix=lx(side,h.inp.x);iz=side?-h.inp.z:h.inp.z}h.aimUsed=false;
     if(iz>.45){type='pipe';hit=backP}else if(iz<-.45){type='rapida';hit=front}
     else if(Math.abs(ix)>.35){const w=Math.sign(ix);hit=c.find(p=>Math.sign(lx(side,p.base.x))===w)||nearest(c,V(lx(side,w*2.6),0,sg))}
     if(hit&&!tut)sayH(type==='rapida'?'¡Rápida al centro!':type==='pipe'?'Pipe de zaguero':ix<0?'Colocada a la izquierda':'Colocada a la derecha',h);
     if(tut)tutEv('set',hit?(type==='alta'?(ix<0?'izq':'der'):type):'none');
   }
   if(!hit){const r=Math.random(),fd=Math.hypot(front.pos.x-s.pos.x,front.pos.z-s.pos.z);
-    if(r<.18&&fd<3.2&&Math.abs(front.pos.z)<3){type='rapida';hit=front}
-    else if(r<.3&&Math.abs(backP.base.z)>3.5){type='pipe';hit=backP}
+    if(r<.18&&q<.35&&fd<3.2&&Math.abs(front.pos.z)<3){type='rapida';hit=front}
+    else if(r<.3&&q<.5&&Math.abs(backP.base.z)>3.5){type='pipe';hit=backP}
     else{const hc=c.filter(isH);hit=(hc.length&&Math.random()<.55)?hc[Math.random()*hc.length|0]:c[Math.random()*c.length|0]}}
+  if(q>.6&&type!=='alta'){type='alta';sayH('Con ese pase solo se puede colocar alta',h)}
   const bxl=lx(side,hit.base.x),sxl=lx(side,s.pos.x);
   let spl,tT,pk;
   if(type==='rapida'){spl=[clamp(sxl+(sxl>0?-.8:.8),-1.6,1.6),.85];tT=.62;pk=3.35}
   else if(type==='pipe'){spl=[rnd(-.5,.5),4.4];tT=1.25;pk=5.1}
   else{const fxl=bxl<-.5?-2.6:bxl>.5?2.6:(sxl>0?-1.6:1.6);spl=[fxl+rnd(-.35,.35),rnd(.9,1.2)];tT=1.2;pk=4.8}
+  if(q>.15){spl[0]=clamp(spl[0]+rnd(-1,1)*q*1.4,-4,4);spl[1]=clamp(spl[1]+rnd(0,1)*q*1.3,.8,6);tT+=q*.15}
   const X=lx(side,spl[0]),Z=sg*spl[1];
   launch(B.p.clone(),V(X,2.95,Z),pk,tT);touches=2;lastKind='set';lastSet=type;roles.hitter=hit;roles.spot={x:X,z:Z};s.tgt=s.base.clone();
-  const blP=type==='rapida'?.25:type==='pipe'?.35:.72;
-  if(isH(hit)){const hh=hit.hum;hh.mine=true;hh.aimUsed=false;hh.attackPow=0;if(type!=='alta')sayH(type==='rapida'?'¡Rápida! Salta ya':'¡Pipe! Remata de zaguero',hh);
+  const blP=(type==='rapida'?.25:type==='pipe'?.35:.72)+q*.2;
+  if(isH(hit)){const hh=hit.hum;hh.mine=true;hh.aimUsed=false;hh.attackPow=0;hh.autoJ=false;if(type!=='alta')sayH(type==='rapida'?'¡Rápida! Salta ya':'¡Pipe! Remata de zaguero',hh);
     const bl=blockerFor(1-side,X);if(bl&&Math.random()<(type==='alta'?1:.5)){bl.tgt=V(X+rnd(-.6,.6),0,-sg*.6);bl.react=type==='alta'?.2:.35;blockWatch=bl}}
   else{hit.tgt=V(X,0,Z+sg*.35);hit.react=0;hit.jumpAt=gt+tT-.37;
     const bl=blockerFor(1-side,X);if(bl&&Math.random()<blP*dif(1-side).blkTry/.72){bl.tgt=V(X+rnd(-.25,.25),0,-sg*.6);bl.react=0;bl.jumpAt=gt+tT-.3}}
@@ -613,7 +631,8 @@ function spikeFx(pw){const b=B.p;fx('r',b.x,b.y,b.z,'y',0,.8+pw);fx('p',b.x,b.y,
 function attack(hp){ // remate de la IA
   touch(hp,'swing');const t1=hp.team?1:-1,r=tut?0:Math.random();let to,pk,t;
   if(tut&&tut.L.id==='block'){const pw=.85;to=V(tut.blTo,R,t1*rnd(5,7.5));t=.7;lastKind='spike';lastPow=pw;pk=clearPeak(B.p,to);spikeFx(pw)}
-  else if(r<.78){const pw=Math.random()<dif(hp.team).strong?rnd(.68,1):rnd(.2,.6);to=V(rnd(-4,4),R,t1*rnd(1.5,8.5));t=rnd(.62,.85)*(1.2-.4*pw);lastKind='spike';lastPow=pw;pk=clearPeak(B.p,to);spikeFx(pw);say(pw>.75?'¡Remate fuerte!':'¡Remate!')}
+  else if(roles.setQ>.7&&Math.random()<.4){to=V(rnd(-4,4),R,t1*rnd(4,8));t=1.3;lastKind='free';pk=4.5;say('Colocada mala: pasa de regalo')}
+  else if(r<.78){const pw=Math.random()<dif(hp.team).strong*(1-(roles.setQ||0)*.7)?rnd(.68,1):rnd(.2,.6);to=V(rnd(-4,4),R,t1*rnd(1.5,8.5));t=rnd(.62,.85)*(1.2-.4*pw);lastKind='spike';lastPow=pw;pk=clearPeak(B.p,to);spikeFx(pw);say(pw>.75?'¡Remate fuerte!':'¡Remate!')}
   else if(r<.88){to=V(rnd(-3.5,3.5),R,t1*rnd(1,3));t=.95;lastKind='tip';lastPow=0;pk=Math.max(B.p.y,NET)+.9;say('Finta')}
   else{to=V(rnd(-4,4),R,t1*rnd(5,8.5));t=1.3;lastKind='free';pk=4.5}
   launch(B.p.clone(),to,pk,t);touches=3;sendOver(hp.team);
@@ -654,7 +673,8 @@ function hitUp(h){
   if(!h.charging)return;const c=chg(h),p=h.p;h.charging=false;
   if(p.y>.3){h.hitPow=Math.max(c,h.savedPow);h.hitBuf=.18;return}
   if(st==='play'&&poss===h.team&&touches===2&&roles.hitter===p){ // soltar = saltar a rematar
-    h.attackPow=Math.max(c,h.savedPow,.01);if(p.y===0&&!p.dashT&&!p.recT){p.vy=JV;onHumanJump(h)}return}
+    h.attackPow=Math.max(c,h.savedPow,.01);h.autoJ=true;return} // el salto sale solo en el momento justo
+  if(st==='play'&&poss===h.team&&touches===1&&h.mine)return; // estaba eligiendo a quién colocar
   if(c>.15){h.savedPow=c;h.savedT=4;fx('b',700,.08,'sine',.06);return}
   if(st==='play'&&poss===h.team&&touches===2&&lastP!==p&&hd(p)<1.1&&B.p.y<2.6&&B.p.y>.3)freeBall(p);
 }
@@ -673,6 +693,7 @@ function preHuman(h,dt){
   const p=h.p;if(!p)return;
   if(h.savedT>0){h.savedT-=dt;if(h.savedT<=0)h.savedPow=0}
   if(h.charging)h.chargeT+=dt;
+  if((h.autoJ||h.charging)&&st==='play'&&poss===h.team&&touches===2&&roles.hitter===p&&p.y===0&&!p.dashT&&!p.recT&&B.on&&B.T-B.t<=.4){p.vy=JV;h.autoJ=false;onHumanJump(h)}
   if(h.jumpBuf>0){h.jumpBuf-=dt;if(p.y===0&&!p.dashT&&!p.recT&&!(st==='serve'&&server===p)&&(st==='play'||st==='serve')){p.vy=JV;h.jumpBuf=0;onHumanJump(h);if(st==='play'&&poss===h.team&&touches===2&&roles.hitter===p&&!h.attackPow)h.attackPow=0}}
   if(h.dashBuf>0){h.dashBuf-=dt;if(st==='play'&&p.y===0&&!p.dashT&&!p.recT&&!p.dashCd){let dx=h.inp.x,dz=h.inp.z;
     if(Math.hypot(dx,dz)<.25){const own=h.team?B.p.z<0:B.p.z>0;if(B.on&&own){dx=B.p.x-p.pos.x;dz=B.p.z-p.pos.z}else{dx=0;dz=h.team?1:-1}}
@@ -688,13 +709,14 @@ function humanHit(h,dt){
 const LES=[
  {id:'recv',slot:1,goal:3,name:'Recepción perfecta',sub:'Toca GOLPE justo a tiempo',txt:'La CPU te saca a ti. Párate dentro del círculo azul y toca GOLPE justo cuando la pelota te llegue a los brazos (ni antes ni después).'},
  {id:'set',slot:2,goal:4,name:'Colocar a voluntad',sub:'Elige a quién colocas',txt:''},
- {id:'aim',slot:1,goal:3,name:'Apuntar el remate',sub:'Arrastra sobre GOLPE',txt:'Mantén GOLPE y, sin soltarlo, arrastra el dedo: la mira roja muestra a dónde va. Ponla en el círculo amarillo y suelta para saltar y rematar.'},
- {id:'power',slot:1,goal:3,name:'Remate fuerte',sub:'Carga la barra',txt:'Mantén GOLPE hasta llenar la barra de fuerza y suéltalo: saltas y rematas solo cuando la pelota llega. Barra llena = remate fuerte.'},
- {id:'tip',slot:1,goal:3,name:'Finta',sub:'Toque rápido sobre el bloqueo',txt:'Cuando te coloquen, da solo un TOQUE RÁPIDO a GOLPE (sin mantenerlo): saltas y la dejas caer corta detrás del bloqueo.'},
+ {id:'auto',slot:1,goal:3,name:'Remate automático',sub:'Mantén GOLPE y listo',txt:'Cuando te coloquen, solo MANTÉN GOLPE presionado: tu jugador salta solo en el momento justo y remata cuando la pelota le llega. Mientras más lo mantienes, más fuerte.'},
+ {id:'aim',slot:1,goal:3,name:'Apuntar el remate',sub:'Arrastra sobre GOLPE',txt:'Mantén GOLPE y, sin soltarlo, arrastra el dedo: la mira roja muestra a dónde va. Ponla en el círculo amarillo; el salto sale solo, no tienes que soltar a tiempo.'},
+ {id:'power',slot:1,goal:3,name:'Remate fuerte',sub:'Carga la barra',txt:'Mantén GOLPE hasta llenar la barra de fuerza (puedes seguir manteniéndolo): el salto sale solo en el momento justo. Barra llena = remate fuerte.'},
+ {id:'tip',slot:1,goal:3,name:'Finta',sub:'Toque rápido sobre el bloqueo',txt:'Cuando te coloquen, da solo un TOQUE RÁPIDO a GOLPE (sin mantenerlo): saltas solo en el momento justo y la dejas caer corta detrás del bloqueo.'},
  {id:'block',slot:2,goal:2,name:'Bloqueo dirigido',sub:'Tapa diagonal o línea',txt:''},
  {id:'serve',slot:1,goal:2,name:'Saque con efecto',sub:'La línea morada',txt:'Elige un saque y toca GOLPE justo cuando la aguja pase por la LÍNEA MORADA de la barra. Fuerte = con efecto, Pasito = flotado, Globo = al cielo.'},
  {id:'dash',slot:1,goal:3,name:'Dash',sub:'Tírate por el balón',txt:'La pelota va a caer lejos de ti. Toca DASH apenas la veas (mejor con el joystick hacia la pelota) para tirarte y salvarla.'}];
-const SETW=[['izq','Coloca a la IZQUIERDA: mantén el joystick ← mientras te llega la pelota'],['der','Coloca a la DERECHA: mantén el joystick →'],['rapida','RÁPIDA al centro: mantén el joystick ↑ (hacia la red)'],['pipe','PIPE de zaguero: mantén el joystick ↓ (hacia atrás)']];
+const SETW=[['izq','Coloca a la IZQUIERDA: ponte en el círculo y ARRASTRA GOLPE hacia ← antes de que llegue la pelota'],['der','Coloca a la DERECHA: arrastra GOLPE hacia →'],['rapida','RÁPIDA al centro: arrastra GOLPE hacia ↑'],['pipe','PIPE de zaguero: arrastra GOLPE hacia ↓']];
 const AIMT=[[-3,-7.4,'diagonal profunda'],[3.3,-6.8,'por la línea'],[-2.2,-3,'corta al centro'],[1.5,-8,'al fondo']];
 let tut=null,tutDone={};try{tutDone=JSON.parse(localStorage.getItem('v3d_tut')||'{}')}catch(e){}
 const tgtM=ring(0xffe14d,.95,1.3),tgtO=ring(0x3a2a00,.85,1.42);tgtO.material.opacity=.6;tgtO.position.y=.026;
@@ -723,17 +745,17 @@ function tutRound(){const L=tut.L,h=LH();tut.ok=false;tut.next=0;tut.pend=null;t
   else if(L.id==='set'){st='play';const pas=T[0][0];pas.pos.set(-2.2,0,5.5);me.pos.set(0,0,1.9);
     launch(V(pas.pos.x,1,pas.pos.z),V(rnd(-.3,.3),2,2.1),4.4,1.5);touches=1;poss=0;lastTeam=0;lastP=pas;lastKind='pass';
     roles.resp=me;roles.pt=V(B.to.x,0,B.to.z);h.mine=true;tut.want=SETW[tut.count%4][0]}
-  else if(L.id==='aim'||L.id==='power'||L.id==='tip'){st='play';const s=T[0][2];s.pos.set(0,0,1.2);me.pos.set(2.4,0,3.4);
+  else if(L.id==='aim'||L.id==='power'||L.id==='tip'||L.id==='auto'){st='play';const s=T[0][2];s.pos.set(0,0,1.2);me.pos.set(2.4,0,3.4);
     launch(V(0,2,1.2),V(2.6,2.95,1.0),4.9,1.55);touches=2;poss=0;lastTeam=0;lastP=s;lastKind='set';roles.hitter=me;roles.spot={x:2.6,z:1};h.mine=true;h.aimUsed=false;h.attackPow=0;
     if(L.id==='aim'){tut.tgt=AIMT[tut.round%AIMT.length];[tgtM,tgtO].forEach(m=>{m.visible=true;m.position.x=tut.tgt[0];m.position.z=tut.tgt[1]})}
-    if(L.id!=='aim'){const bl=blockerFor(1,2.6);if(bl){bl.pos.set(2.4,0,-.8);bl.tgt=V(2.6,0,-.6);bl.react=0;bl.jumpAt=gt+1.55-.32}}}
+    if(L.id!=='aim'&&L.id!=='auto'){const bl=blockerFor(1,2.6);if(bl){bl.pos.set(2.4,0,-.8);bl.tgt=V(2.6,0,-.6);bl.react=0;bl.jumpAt=gt+1.55-.32}}}
   else if(L.id==='block'){st='play';me.pos.set(0,0,1.2);const s=T[1][2],hit=T[1][tut.round%2],X=hit.base.x>0?2.6:-2.6,diag=tut.round%3!==1;
     s.pos.set(0,0,-1.5);hit.pos.set(X,0,-3.2);launch(V(0,2,-1.5),V(X,2.95,-1),4.8,1.7);touches=2;poss=1;lastTeam=1;lastP=s;lastKind='set';
     roles.hitter=hit;hit.tgt=V(X,0,-1.35);hit.react=0;hit.jumpAt=gt+1.7-.37;
     tut.blTo=diag?-Math.sign(X)*rnd(2.2,3.5):Math.sign(X)*rnd(3.4,4.1);tut.blName=diag?'en DIAGONAL':'por la LÍNEA';tut.blArrow=tut.blTo>X?'→':'←'}
   else if(L.id==='dash'){st='play';me.pos.set(0,0,4.6);freezeMates();T[0].forEach(p=>{if(!isH(p))p.pos.set(p.base.x>0?4.2:-4.2,0,8.6)});
     const sd=tut.round%2?1:-1,tx=clamp(me.pos.x+sd*rnd(2.7,3.3),-4.2,4.2),tz=me.pos.z+rnd(-.5,.5);
-    launch(V(rnd(-2,2),2.6,-3),V(tx,R,tz),3.4,1.25);touches=3;poss=1;lastTeam=1;lastKind='free';lastP=T[1][0];roles.resp=me;roles.pt=V(tx,0,tz);h.mine=true}
+    {const f=V(rnd(-2,2),2.6,-3),to=V(tx,R,tz);launch(f,to,clearPeak(f,to,3)+.45,1.25)}touches=3;poss=1;lastTeam=1;lastKind='free';lastP=T[1][0];roles.resp=me;roles.pt=V(tx,0,tz);h.mine=true}
   if(L.id!=='dash'&&L.id!=='serve')T[0].forEach(p=>{if(!isH(p)&&p!==lastP)p.tgt=p.base.clone()});
   updTut();
 }
@@ -742,6 +764,7 @@ function tutRes(ok,msg){if(!tut||tut.ok)return;tut.ok=true;if(ok)tut.count++;say
 function tutEv(k,d){if(!tut||tut.ok)return;const id=tut.L.id;
   if(id==='set'&&k==='set'){const ok=d===tut.want,nm={izq:'izquierda (←)',der:'derecha (→)',rapida:'rápida (↑)',pipe:'pipe (↓)',none:'ninguna: no moviste el joystick'};tutRes(ok,ok?'¡Bien colocada!':'Colocaste '+nm[d])}
   else if(id==='aim'&&k==='spike'){if(d.tip){tutRes(false,'Eso fue finta: mantén GOLPE');return}const dd=Math.hypot(B.land.x-tut.tgt[0],B.land.z-tut.tgt[1]);tutRes(dd<1.9,dd<1.9?'¡Justo ahí!':'Quedó a '+dd.toFixed(1)+' m del objetivo')}
+  else if(id==='auto'&&k==='spike')tutRes(true,d.tip?'¡Bien! (eso fue finta; mantenlo más para rematar)':'¡Remate automático!')
   else if(id==='power'&&k==='spike')tutRes(d.pw>.75,d.pw>.75?'¡Remate fuerte!':d.tip?'Eso fue finta: mantén GOLPE más tiempo':'Te faltó carga: llena la barra antes de soltar')
   else if(id==='tip'&&k==='spike')tutRes(d.tip,d.tip?'¡Finta!':'Eso fue remate: solo un toque rápido')
   else if(id==='block'&&k==='block')tutRes(true,'¡Bloqueado!')
@@ -752,7 +775,7 @@ function tutRecv(perf,pressed,dash){if(!tut)return;const id=tut.L.id;
   else if(id==='dash')tutRes(dash,dash?'¡Salvada con dash!':'La alcanzaste sin dash; la próxima usa DASH')}
 function tutLanded(inb,side){if(!tut)return;st='point';pause=99;
   if(!tut.ok){const id=tut.L.id;
-    const m={recv:'No llegaste: párate dentro del círculo azul',set:'No llegaste a la pelota',aim:'No le pegaste: suelta GOLPE para saltar a tiempo',power:'No le pegaste: suelta GOLPE para saltar a tiempo',
+    const m={auto:'No le pegaste: mantén GOLPE desde que te colocan y párate en el círculo azul',recv:'No llegaste: párate dentro del círculo azul',set:'No llegaste a la pelota',aim:'No le pegaste: suelta GOLPE para saltar a tiempo',power:'No le pegaste: suelta GOLPE para saltar a tiempo',
       tip:'No le pegaste: un toque rápido a GOLPE cuando venga',block:'No lo bloqueaste: salta cuando él salte, frente a él',dash:'Se cayó: toca DASH apenas la veas',serve:'Intenta otra vez'}[id];
     if(id==='serve'){tut.next=1.2}else tutRes(false,m)}
   if(!tut.next)tut.next=1.3}
@@ -848,8 +871,8 @@ function hintFor(h){if(!h||!h.p)return '';const t=h.team;
   if(st!=='play')return '';
   if(poss!==t)return h.mine?'¡Es tuya! Ve al círculo y toca GOLPE cuando llegue':'Bloqueo: salta en la red; joystick ← → tapa ese lado';
   if(touches===0)return h.mine?'Párate en el círculo y toca GOLPE justo cuando llegue':'Tu compañero recibe…';
-  if(touches===1)return h.mine?'¡Colócala tú! ← → alta · ↑ rápida · ↓ pipe':'Tu compañero coloca…';
-  if(touches===2)return h.mine?'Mantén GOLPE, arrastra para apuntar y suelta':'Remata tu compañero…';
+  if(touches===1)return h.mine?'¡Colócala tú! Muévete con el joystick y ARRASTRA GOLPE para elegir':'Tu compañero coloca…';
+  if(touches===2)return h.mine?'Mantén GOLPE y arrastra para apuntar: el salto sale solo':'Remata tu compañero…';
   return '';
 }
 function viewFor(h){if(!h||!h.p)return null;const t=h.team;
@@ -857,8 +880,10 @@ function viewFor(h){if(!h||!h.p)return null;const t=h.team;
   const hideFl=lastKind==='serve'&&lastSfx==='flot'&&B.t/B.T<.45;
   if(st==='play'&&B.on&&!B.dead&&B.land&&!hideFl){const pt=touches<2&&roles.pt?roles.pt:B.land,ours=t?pt.z<0:pt.z>0;v.lm=[r2(pt.x),r2(pt.z),ours?(h.mine?2:1):0]}
   if(st==='play'&&h.mine&&touches===2&&poss===t&&roles.spot){v.sm=[r2(roles.spot.x),r2(roles.spot.z)];const a=aimTarget(h);v.rt=[r2(a.x),r2(a.z)]}
+  if(st==='play'&&h.mine&&poss===t&&touches===1)v.sd=1;
+  if(st==='play'&&h.mine&&poss===t&&touches===2)v.ad=1;
   if(st==='serve'&&server===h.p){v.am=[r2(h.sAim.x),r2(h.sAim.z)];v.sv=r2(h.meterV);v.fp=r2(h.fxPos)}
-  if(st==='play'&&(h.charging||h.savedPow>0))v.cg=[r2(h.charging?Math.max(chg(h),h.savedPow):h.savedPow),h.charging?1:0];
+  if(st==='play'&&(h.charging||h.savedPow>0)&&!(poss===t&&touches===1&&h.mine)&&!(poss===t&&touches===2&&roles.hitter!==h.p))v.cg=[r2(h.charging?Math.max(chg(h),h.savedPow):h.savedPow),h.charging?1:0];
   return v;
 }
 let VW=null,lastHint='',uiKey='';
@@ -885,6 +910,8 @@ function applyView(v,dt){
     $('fbar').firstElementChild.style.display=v.f==='P'||v.cp===0?'none':'flex';
     document.querySelectorAll('.kinds button').forEach(b=>b.classList.toggle('sel',b.dataset.k===v.sk));$('mg').style.width=(GZ[v.sk]*200)+'%'}
   drawZones(LT,v.f,v.sl);
+  setUI('setc','display',v.sd?'grid':'none');setUI('aimc','display',v.ad?'block':'none');
+  if(v.sd){const ax=aimV.used?aimV.x:0,ay=aimV.used?aimV.y:0,sel=ay>.45?'d':ay<-.45?'u':ax<-.35?'l':ax>.35?'r':'';if(sel!==UIc.setSel){UIc.setSel=sel;document.querySelectorAll('#setc [data-c]').forEach(e=>e.classList.toggle('on',e.dataset.c===sel))}}
   const p=ALL[v.ci];if(p){selM.visible=arrow.visible=true;selM.position.set(p.g.position.x,.03,p.g.position.z);arrow.position.set(p.g.position.x,p.g.position.y+2.35+Math.abs(Math.sin(gt*5))*.15,p.g.position.z)}
 }
 let gMeter=.5;
