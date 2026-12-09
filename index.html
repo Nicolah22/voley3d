@@ -13,7 +13,7 @@
 <title>Voley 3D prototipo</title>
 <meta name="claude:search" content="Juego de voleibol 3D 3 contra 3 para el navegador del celular, con personajes chibi. Se juega contra la CPU o 1 contra 1 en línea con código de sala: mover con joystick, recibir con timing, colocar eligiendo rematador, rematar cargando y apuntando, finta, bloqueo, dash y saque con minijuego. Estilo arcade parecido a juegos de voley casuales, con repeticiones y efectos.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=2612091509">
+<link rel="stylesheet" href="css/main.css?v=2612091527">
 </head>
 <body>
 <div id="wf"></div>
@@ -75,9 +75,9 @@
     <div class="row"><button class="big" id="rEditOk">GUARDAR</button><button class="sm" id="rEditX">Cancelar</button></div></div></div>
 </div>
 <div id="mz">
- <div class="mzTop"><button id="mzBack" aria-label="Volver">◀</button><h2>¡A JUGAR!</h2></div>
+ <div class="mzTop"><button id="mzBack" aria-label="Volver">◀</button><h2 id="mzTitle">¡A JUGAR!</h2></div>
  <div class="mzBody">
-  <div class="mzSec"><h3>Modos de juego</h3><div class="mzCards" id="mzCards"></div></div>
+  <div class="mzSec"><h3 id="mzSub">Modos de juego</h3><div class="mzCards" id="mzCards"></div></div>
   <div class="mzSec mzDisc"><h3>Descubre</h3>
    <button class="dcard dy" data-mgo="tour"><i>🏆</i><b>Torneo</b><small>3 rondas hasta la copa</small></button>
    <button class="dcard dp" data-mgo="train"><i>🎯</i><b>Entrenar</b><small>Récords de 60 segundos</small></button>
@@ -108,15 +108,16 @@
       <div class="mm2"><button class="sm" id="cusb" data-go="custom">Personalizar</button><button class="sm" data-go="options">Opciones</button><button class="sm" data-go="help">Cómo jugar</button></div>
     </div>
   </div>
-  <div class="scr" data-s="play create">
+  <div class="scr" data-s="create">
     <div class="fr" id="modes"><span>Modo</span><button data-g="sala" class="sel">Cancha 3 vs 3</button><button data-g="grande">Cancha grande 3 vs 3</button><button data-g="cuatro">4 vs 4</button><button data-g="seis">6 vs 6</button><button data-g="playa">Playa 2 vs 2</button></div>
     <div class="fr" id="arenas"></div>
   </div>
-  <div class="scr" data-s="play">
+  <div class="scr" data-s="create">
     <div id="forms" class="fr"><span>Formación</span><button data-f="Y" class="sel">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button><button data-f="C" style="display:none">Cuadrado</button><button data-f="D" style="display:none">Diamante</button><button data-f="S" style="display:none">Clásica</button><button data-f="W6" style="display:none">W</button></div>
     <div id="slots" class="fr"><span>Posición</span><button data-s="0"></button><button data-s="1" class="sel"></button><button data-s="2"></button><button data-s="3"></button><button data-s="4"></button><button data-s="5"></button></div>
     <p id="fdesc"></p>
   </div>
+  <div class="scr" data-s="play"><p id="psum" class="psum"></p></div>
   <div class="scr" data-s="play create">
     <div class="fr" id="opts"><span>CPU</span><button data-d="facil">Fácil</button><button data-d="normal" class="sel">Normal</button><button data-d="dificil">Difícil</button></div>
     <div class="fr" id="opts2"><span>Partido</span><button data-m="1-15">1 set</button><button data-m="3-15" class="sel">3 sets a 15</button><button data-m="3-25">3 sets a 25</button></div>
@@ -185,32 +186,32 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/core.js?v=2612091509"></script>
-<script src="js/escena.js?v=2612091509"></script>
-<script src="js/personajes.js?v=2612091509"></script>
-<script src="js/publico.js?v=2612091509"></script>
-<script src="js/potencia.js?v=2612091509"></script>
-<script src="js/ambiente.js?v=2612091509"></script>
-<script src="js/escenarios.js?v=2612091509"></script>
-<script src="js/balon-efectos.js?v=2612091509"></script>
-<script src="js/balones.js?v=2612091509"></script>
-<script src="js/estado.js?v=2612091509"></script>
-<script src="js/fx.js?v=2612091509"></script>
-<script src="js/sonido.js?v=2612091509"></script>
-<script src="js/reglas.js?v=2612091509"></script>
-<script src="js/controles.js?v=2612091509"></script>
-<script src="js/tutorial.js?v=2612091509"></script>
-<script src="js/movimiento.js?v=2612091509"></script>
-<script src="js/repeticion.js?v=2612091509"></script>
-<script src="js/simulacion.js?v=2612091509"></script>
-<script src="js/vista.js?v=2612091509"></script>
-<script src="js/render.js?v=2612091509"></script>
-<script src="js/menu.js?v=2612091509"></script>
-<script src="js/personalizar.js?v=2612091509"></script>
-<script src="js/modos.js?v=2612091509"></script>
-<script src="js/torneo.js?v=2612091509"></script>
-<script src="js/online.js?v=2612091509"></script>
-<script src="js/entrada.js?v=2612091509"></script>
-<script src="js/main.js?v=2612091509"></script>
+<script src="js/core.js?v=2612091527"></script>
+<script src="js/escena.js?v=2612091527"></script>
+<script src="js/personajes.js?v=2612091527"></script>
+<script src="js/publico.js?v=2612091527"></script>
+<script src="js/potencia.js?v=2612091527"></script>
+<script src="js/ambiente.js?v=2612091527"></script>
+<script src="js/escenarios.js?v=2612091527"></script>
+<script src="js/balon-efectos.js?v=2612091527"></script>
+<script src="js/balones.js?v=2612091527"></script>
+<script src="js/estado.js?v=2612091527"></script>
+<script src="js/fx.js?v=2612091527"></script>
+<script src="js/sonido.js?v=2612091527"></script>
+<script src="js/reglas.js?v=2612091527"></script>
+<script src="js/controles.js?v=2612091527"></script>
+<script src="js/tutorial.js?v=2612091527"></script>
+<script src="js/movimiento.js?v=2612091527"></script>
+<script src="js/repeticion.js?v=2612091527"></script>
+<script src="js/simulacion.js?v=2612091527"></script>
+<script src="js/vista.js?v=2612091527"></script>
+<script src="js/render.js?v=2612091527"></script>
+<script src="js/menu.js?v=2612091527"></script>
+<script src="js/personalizar.js?v=2612091527"></script>
+<script src="js/modos.js?v=2612091527"></script>
+<script src="js/torneo.js?v=2612091527"></script>
+<script src="js/online.js?v=2612091527"></script>
+<script src="js/entrada.js?v=2612091527"></script>
+<script src="js/main.js?v=2612091527"></script>
 </body>
 </html>

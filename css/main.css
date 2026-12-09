@@ -281,3 +281,4 @@ body.mz #jz,body.mz #joy,body.mz .btn,body.mz #hint,body.mz #kbl,body.mz #hud,bo
 .mzTabs button.on{color:#ffe14d;border-left:4px solid #ff4f6d;border-right:4px solid #ff4f6d;border-radius:4px}
 @media (max-width:759px){.mzBody{flex-direction:column;overflow-y:auto;overflow-x:hidden}.mzCards{overflow-x:auto;max-width:calc(100vw - 36px)}.mcard{width:150px;height:240px}
   .mzDisc{border-left:0;padding-left:0;grid-template-columns:repeat(3,1fr)}.dcard{height:150px}.dcard i{font-size:34px}.dcard b{font-size:17px}.mzTabs button{font-size:13px;padding:4px 4px}}
+.psum{margin:2px 0 6px!important;font-size:15px!important;background:rgba(255,255,255,.1);padding:6px 12px;border-radius:10px;display:inline-block}.psum b{color:var(--y)}.psum span{opacity:.7;font-size:12.5px}
