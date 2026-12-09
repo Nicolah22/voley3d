@@ -242,10 +242,11 @@ canvas{display:block;position:fixed;inset:0}
   <div id="homeart" class="panel"><div class="ha"><div class="hab"></div><p>3 vs 3 en cancha o 2 vs 2 en la playa. Juega contra la CPU, con amigos en línea o aprende en el tutorial.</p></div></div>
   <div id="netp" class="panel">
     <h2>En línea · hasta 3 vs 3 (2 vs 2 en playa)</h2>
+    <div class="fr" id="pteam"><span>Quiero jugar en</span><button data-t="-1" class="sel">Cualquiera</button><button data-t="0">Azul</button><button data-t="1">Rojo</button></div>
     <div class="row" id="joinrow"><button class="big" id="qm">PARTIDA RÁPIDA</button><button class="sm" id="mk">Crear sala</button><input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button class="sm" id="jn">Unirse</button><button class="sm bk">Volver</button></div>
     <div id="lobby">
       <div class="row"><span id="bigc"></span><button class="sm" id="cp">Copiar</button><button class="sm" id="sh">Compartir</button></div>
-      <div class="row" style="margin-top:4px"><b style="font-size:14px">Tu equipo</b><button class="sm" id="tmA">Azul</button><button class="sm" id="tmB">Rojo</button></div>
+      <div class="row" style="margin-top:4px"><b style="font-size:14px">Cambiar de equipo:</b><button class="sm" id="tmA"><i class="dot a" style="display:inline-block;vertical-align:-1px;margin-right:5px"></i>Azul</button><button class="sm" id="tmB"><i class="dot b" style="display:inline-block;vertical-align:-1px;margin-right:5px"></i>Rojo</button></div>
       <div class="pls" id="pls"></div>
       <p id="png"></p>
       <div class="row"><button class="big" id="start" disabled>EMPEZAR</button><button class="sm" id="leave">Salir</button></div>
@@ -726,13 +727,15 @@ function hitUp(h){
   if(c>.15){h.savedPow=c;h.savedT=4;fx('b',700,.08,'sine',.06);return}
   if(st==='play'&&poss===h.team&&touches===2&&lastP!==p&&hd(p)<1.1&&B.p.y<2.6&&B.p.y>.3)freeBall(p);
 }
+function note(h,m){if(h.local)nstat(m);else{const gu=GUESTS.find(x=>x.h===h);if(gu&&gu.c&&gu.c.open)gu.c.send({t:'note',m})}}
 function act(h,k,v){if(!h)return;
   if(k==='j')h.jumpBuf=.12;else if(k==='d')h.dashBuf=.15;else if(k==='hd')hitDown(h,v);else if(k==='hu')hitUp(h);
   else if(k==='k'){if(GZ[v]!=null)h.serveKind=v}
-  else if(k==='team'){if(st==='menu'&&(v===0||v===1)&&v!==h.team&&humansOf(v).length<(menuGame==='playa'?2:3)){h.team=v;const used=humansOf(v).filter(x=>x!==h).map(x=>x.slot);h.slot=[1,0,2].find(s=>!used.includes(s)&&(menuGame!=='playa'||s<2));lobbyChanged()}}
+  else if(k==='team'){if(mode==='menu'&&(v===0||v===1)&&v!==h.team&&humansOf(v).length>=(menuGame==='playa'?2:3)){note(h,'El equipo '+(v?'rojo':'azul')+' ya está lleno')}
+   else if(mode==='menu'&&(v===0||v===1)&&v!==h.team){h.team=v;const used=humansOf(v).filter(x=>x!==h).map(x=>x.slot);h.slot=[1,0,2].find(s=>!used.includes(s)&&(menuGame!=='playa'||s<2));note(h,'Ahora estás en el equipo '+(v?'rojo':'azul'));lobbyChanged()}}
   else if(k==='cu'){h.cus=v;looksKey='';lobbyChanged()}
-  else if(k==='f'&&st==='menu'){if(FORMS[v]&&v!=='P'&&isCap(h)){h.form=v;lobbyChanged()}}
-  else if(k==='s'&&st==='menu'){if([0,1,2].includes(v)&&(menuGame!=='playa'||v<2)){const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o)o.slot=h.slot;h.slot=v;lobbyChanged()}}
+  else if(k==='f'&&mode==='menu'){if(FORMS[v]&&v!=='P'&&isCap(h)){h.form=v;lobbyChanged()}}
+  else if(k==='s'&&mode==='menu'){if([0,1,2].includes(v)&&(menuGame!=='playa'||v<2)){const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o)o.slot=h.slot;h.slot=v;lobbyChanged()}}
   else if(k==='f'){if(st==='serve'&&FORMS[v]&&GAME==='sala'&&v!=='P'&&isCap(h)){h.form=v;setForm(h.team,v);T[h.team].forEach(p=>{if(p!==server){p.pos.copy(p.base);p.tgt=p.base.clone()}})}}
   else if(k==='s'){if(st==='serve'&&[0,1,2].includes(v)&&v<T[h.team].length){const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o)o.slot=h.slot;h.slot=v;const pz=pause;setupServe(serveTeam);pause=Math.max(pause,pz)}}
   else if(k==='x')skipReplay();
@@ -1134,6 +1137,7 @@ $('pmQ').addEventListener('click',toMenu);
 // ================= EN LÍNEA (PeerJS) =================
 // El anfitrión simula el partido; cada invitado se conecta a él (estrella). Hasta 6 en cancha, 4 en playa.
 let peer=null,conn=null,uconn=null;const gS={c:null,st:'menu',sc:[0,0],ss:[0,0],sn:1,mn:1,v:null};
+let prefTeam=-1;
 const GUESTS=[];let nextHid=1,pingMs=null,joinTimer=0,lastCode='';
 function nstat(t){$('nstat').textContent=t}
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
@@ -1157,16 +1161,16 @@ function renderLobby(){if(!lobby)return;const me=LOBPS.find(p=>p.id===MYHID),F=F
   const n=LOBPS.length;
   if(lobby.role==='host'){$('start').style.display='';$('start').disabled=n<2;$('cp').style.display=$('sh').style.display=lobby.qm?'none':'';
     nstat(lobby.qm?(n<2?'Buscando rival… deja esta pantalla abierta.':'¡Rival encontrado!'):(n<2?'Sala lista. Pásales el código y deja esta pantalla abierta.':`${n} jugadores. Cuando estén listos toca EMPEZAR.`))}
-  else{$('start').style.display='none';$('cp').style.display=$('sh').style.display='none';nstat(conn&&conn.open?'Conectado. Elige equipo y posición; el anfitrión empieza el partido.':'Conectando…')}
+  else{$('start').style.display='none';$('cp').style.display=$('sh').style.display='none';if(!/equipo (rojo|azul)/.test($('nstat').textContent))nstat(conn&&conn.open?'Conectado. Elige equipo y posición; el anfitrión empieza el partido.':'Conectando…')}
   $('png').textContent=conn&&conn.open&&pingMs!=null?`Tu señal: ${pingMs} ms · ${pingMs<80?'excelente':pingMs<160?'buena':pingMs<300?'regular':'mala'}`:'';
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function showLobby(role,code,qm){lobby={role,code,qm:!!qm};lastCode=qm?'':code||lastCode;$('joinrow').style.display='none';$('lobby').style.display='block';$('fdesc').style.display='none';
+function showLobby(role,code,qm){lobby={role,code,qm:!!qm};$('pteam').style.display='none';lastCode=qm?'':code||lastCode;$('joinrow').style.display='none';$('lobby').style.display='block';$('fdesc').style.display='none';
   $('bigc').textContent=qm?'Partida rápida':(code||'····');renderLobby()}
 function leaveLobby(){lobby=null;pingMs=null;LOBPS=[];GUESTS.forEach(gu=>{try{gu.c&&gu.c.close()}catch(e){}});GUESTS.length=0;
   try{uconn&&uconn.close()}catch(e){}uconn=null;try{conn&&conn.close()}catch(e){}conn=null;try{peer&&peer.destroy()}catch(e){}peer=null;
   if(mode!=='cpu'){mode='menu';HU.length=0}MYHID=0;LT=0;
-  $('lobby').style.display='none';$('joinrow').style.display='';$('fdesc').style.display='';nstat('');menuPreview()}
+  $('lobby').style.display='none';$('joinrow').style.display='';$('pteam').style.display='';$('fdesc').style.display='';nstat('');menuPreview()}
 setInterval(()=>{const ts=performance.now();if(conn&&conn.open)conn.send({t:'ping',ts});},1500);
 function roomLink(){return location.origin+location.pathname+'?sala='+lobby.code}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
@@ -1178,12 +1182,13 @@ $('sh').addEventListener('click',async()=>{if(!lobby)return;const url=roomLink()
 $('leave').addEventListener('click',leaveLobby);
 $('start').addEventListener('click',()=>{if(lobby&&lobby.role==='host'&&LOBPS.length>1){initAudio();startHostMatch()}});
 $('tmA').addEventListener('click',()=>lobbyAct('team',0));$('tmB').addEventListener('click',()=>lobbyAct('team',1));
+document.querySelectorAll('#pteam [data-t]').forEach(b=>b.addEventListener('click',()=>{prefTeam=+b.dataset.t;document.querySelectorAll('#pteam [data-t]').forEach(x=>x.classList.toggle('sel',x===b))}));
 function lobbyAct(k,v){if(!lobby)return;if(lobby.role==='host'){const me=LH();if(me)act(me,k,v)}else if(conn&&conn.open)conn.send({t:'b',k,v})}
 addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}},{passive:true});
 
 // ---- ANFITRIÓN ----
-function hostSetup(code,qm,onFail){if(peer)try{peer.destroy()}catch(e){}conn=null;GUESTS.length=0;HU.length=0;nextHid=1;MYHID=0;LT=0;
-  const me=mkH(0,true,0);me.cus=CUS;me.slot=Math.min(menuSlot,menuGame==='playa'?1:2);me.form=menuForm;me.cid=MYCID;HU.push(me);
+function hostSetup(code,qm,onFail){st='menu';B.on=false;if(peer)try{peer.destroy()}catch(e){}conn=null;GUESTS.length=0;HU.length=0;nextHid=1;MYHID=0;LT=0;
+  const me=mkH(prefTeam===1?1:0,true,0);me.cus=CUS;me.slot=Math.min(menuSlot,menuGame==='playa'?1:2);me.form=menuForm;me.cid=MYCID;HU.push(me);
   showLobby('host',qm?null:code,qm);
   peer=new Peer((qm?'vly3d-qm-':'vly3d-')+code,peerOpts());
   peer.on('open',()=>{if(!qm)$('bigc').textContent=code;lobby.code=code;lobbyChanged()});
@@ -1207,7 +1212,7 @@ function hostJoin(c,d){
   if(mode==='host'){c.send({t:'busy',why:'El partido ya empezó.'});setTimeout(()=>c.close(),300);return}
   const n=HU.filter(h=>h.active).length,cap=lobby&&lobby.qm?2:maxPer()*2;
   if(n>=cap){c.send({t:'busy',why:'La sala está llena.'});setTimeout(()=>c.close(),300);return}
-  const t=humansOf(0).length<=humansOf(1).length&&!(lobby&&lobby.qm)?0:1,team=humansOf(t).length<maxPer()?t:1-t;
+  const auto=humansOf(0).length<=humansOf(1).length&&!(lobby&&lobby.qm)?0:1,t=(d.team===0||d.team===1)&&!(lobby&&lobby.qm)?d.team:auto,team=humansOf(t).length<maxPer()?t:1-t;
   const used=humansOf(team).map(x=>x.slot),h=mkH(team,false,nextHid++);h.cid=d.cid;h.cus=d.cus||null;h.form=d.form||'Y';
   h.slot=[d.slot,1,0,2].find(s=>s!=null&&!used.includes(s)&&(menuGame!=='playa'||s<2));HU.push(h);
   const gu={c,u:null,h,cid:d.cid,seen:performance.now()};GUESTS.push(gu);c.send({t:'hi',hid:h.id,team});lobbyChanged();
@@ -1227,7 +1232,7 @@ function hostData(gu,d){if(!d||!d.t)return;const h=gu.h;gu.seen=performance.now(
 function guestJoin(id,label,onBusy){if(peer)try{peer.destroy()}catch(e){}conn=null;uconn=null;
   peer=new Peer(undefined,peerOpts());
   peer.on('open',()=>{nstat('Buscando '+label+'…');const c=peer.connect(id,{reliable:true,serialization:'json'});conn=c;
-    c.on('open',()=>{clearTimeout(joinTimer);c.send({t:'join',cid:MYCID,cus:CUS,slot:menuSlot,form:menuForm});
+    c.on('open',()=>{clearTimeout(joinTimer);c.send({t:'join',cid:MYCID,cus:CUS,slot:menuSlot,form:menuForm,team:prefTeam});
       try{uconn=peer.connect(id,{reliable:false,serialization:'json',metadata:{ch:'u',cid:MYCID}});uconn.on('data',guestData)}catch(e){uconn=null}renderLobby()});
     c.on('data',d=>{if(d&&d.t==='busy'){if(onBusy){onBusy();return}nstat(d.why+' Toca Salir.');return}guestData(d)});
     c.on('close',guestLost);c.on('error',()=>{});
@@ -1237,6 +1242,7 @@ function guestJoin(id,label,onBusy){if(peer)try{peer.destroy()}catch(e){}conn=nu
 }
 let lastRx=0;
 function guestData(d){if(!d||!d.t)return;lastRx=performance.now();
+  if(d.t==='note'){nstat(d.m);return}
   if(d.t==='pong'){pingMs=Math.round(performance.now()-d.ts);if(st==='menu'||mode!=='guest')renderLobby();return}
   if(d.t==='hi'){MYHID=d.hid;LT=d.team;return}
   if(d.t==='lob'){LOBPS=d.ps;const me=d.ps.find(p=>p.id===MYHID);if(me)LT=me.t;if(d.g&&d.g!==menuGame){fromHost=true;pickGame(d.g);fromHost=false}if(lobby&&d.code&&!lobby.qm)lobby.code=d.code;renderLobby();return}
