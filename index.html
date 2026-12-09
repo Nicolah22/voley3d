@@ -46,6 +46,19 @@ canvas{display:block;position:fixed;inset:0}
 <div id="flash"></div>
 <div id="hint"></div>
 <div id="lat" style="position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:5;font-size:12px;font-weight:700;background:rgba(10,14,32,.7);padding:2px 8px;border-radius:8px;display:none"></div>
+<style>
+#pauseB{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:6;width:42px;height:42px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(10,14,32,.75);color:#fff;font:800 16px "Baloo 2",sans-serif;display:none;cursor:pointer}
+#pm{position:fixed;inset:0;z-index:12;display:none;place-items:center;background:rgba(8,10,24,.78)}
+#pm .box{background:#1b2246;border:2px solid var(--y);border-radius:18px;padding:14px 18px;min-width:min(320px,90vw);display:flex;flex-direction:column;gap:8px}
+#pm h2{margin:0;color:var(--y);font-size:24px}#pm p{margin:0;font-size:13px;opacity:.8}
+#pm .big{width:100%}
+</style>
+<button id="pauseB" aria-label="Pausa">II</button>
+<div id="pm"><div class="box"><h2>Pausa</h2><p id="pmP"></p>
+  <button class="big" id="pmC">CONTINUAR</button>
+  <button class="big alt" id="pmR">Reiniciar partido</button>
+  <div class="row" style="margin:0"><button class="sm" id="pmS">Sonido: sí</button><button class="sm" id="pmV">Vibración: sí</button></div>
+  <button class="sm" id="pmQ">Salir al menú</button></div></div>
 <div id="repl">REPETICIÓN · toca para saltar</div>
 
 <style>
@@ -137,6 +150,18 @@ canvas{display:block;position:fixed;inset:0}
 .fr button{font:800 13px "Baloo 2",sans-serif;border-radius:999px;padding:2px 11px;min-height:34px;background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.35);cursor:pointer}
 #ov .fr button.sel{background:var(--a);color:#10223a;border-color:var(--a)}
 #fdesc{font-size:13px;min-height:2.4em;opacity:.85}
+.scr{display:none}
+.mm{display:flex;flex-direction:column;gap:9px;margin-top:10px;max-width:380px}
+.mmb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;border-radius:16px;padding:8px 18px;cursor:pointer;color:#1a1a2e;font:800 22px "Baloo 2",sans-serif;line-height:1.1;min-height:52px}
+.mmb small{display:block!important;margin:0!important;font-size:13px!important;font-weight:600;opacity:.8!important}
+.mmb.y{background:var(--y);box-shadow:0 5px 0 #b3401a}.mmb.a{background:var(--a);box-shadow:0 5px 0 #2b6d93}.mmb.g{background:#b7f36b;box-shadow:0 5px 0 #5c8f22}
+.mmb:active{transform:translateY(3px);box-shadow:none}
+.mm2{display:flex;gap:6px;flex-wrap:wrap}
+.ha{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.hab{width:140px;height:140px;border-radius:50%;background:repeating-linear-gradient(0deg,#ffd23f 0 18px,#fff 18px 36px,#2f6fd6 36px 54px,#fff 54px 72px);box-shadow:inset -18px -14px 0 rgba(0,0,0,.18),0 10px 30px rgba(0,0,0,.35);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(8deg)}}
+.ha p{max-width:320px;font-size:14px}
+@media (max-height:520px){.mmb{font-size:18px;min-height:44px;padding:5px 14px}.mmb small{font-size:11.5px!important}.mm{gap:7px;margin-top:4px}.hab{width:100px;height:100px}}
 .les{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .les button{font:700 14px "Baloo 2",sans-serif;text-align:left;border-radius:12px;padding:6px 10px;min-height:44px;background:rgba(255,255,255,.09);color:#fff;border:2px solid rgba(255,255,255,.25);cursor:pointer;line-height:1.2}
 .les button small{display:block!important;margin:0!important;font-weight:600;font-size:11.5px!important;opacity:.75}
@@ -172,16 +197,37 @@ canvas{display:block;position:fixed;inset:0}
  <div class="colA">
   <h1 id="ovT">Voley 3D</h1>
   <p id="ovP">Arcade de voley para el celular</p>
-  <div class="fr" id="modes"><span>Modo</span><button data-g="sala" class="sel">Cancha 3 vs 3</button><button data-g="playa">Playa 2 vs 2</button></div>
-  <div id="forms" class="fr"><span>Formación</span><button data-f="Y" class="sel">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button></div>
-  <div id="slots" class="fr"><span>Posición</span><button data-s="0"></button><button data-s="1" class="sel"></button><button data-s="2"></button></div>
-  <p id="fdesc"></p>
-  <div class="fr" id="opts"><span>CPU</span><button data-d="facil">Fácil</button><button data-d="normal" class="sel">Normal</button><button data-d="dificil">Difícil</button></div>
-  <div class="fr" id="opts2"><span>Partido</span><button data-m="1-15">1 set</button><button data-m="3-15" class="sel">3 sets a 15</button><button data-m="3-25">3 sets a 25</button></div>
-  <div class="row" id="mainb"><button class="big" id="go">VS CPU</button><button class="big alt" id="onl">EN LÍNEA</button><button class="big g" id="tutb">TUTORIAL</button><button class="sm" id="cusb">Personalizar</button></div>
-  <small>Mejor con el celular horizontal · <button class="sm" id="vibb" style="min-height:28px;padding:0 10px;font-size:12px">Vibración: sí</button> · PC: WASD, Espacio salto, J golpe, Shift dash</small>
+  <div class="scr" data-s="home">
+    <div class="mm">
+      <button class="mmb y" data-go="play"><b>Jugar</b><small>Contra la CPU, cancha o playa</small></button>
+      <button class="mmb a" id="onl" data-go="online"><b>En línea</b><small>Con amigos o partida rápida</small></button>
+      <button class="mmb g" id="tutb" data-go="tutorial"><b>Tutorial</b><small>Aprende cada jugada</small></button>
+      <div class="mm2"><button class="sm" id="cusb" data-go="custom">Personalizar</button><button class="sm" data-go="options">Opciones</button><button class="sm" data-go="help">Cómo jugar</button></div>
+    </div>
+  </div>
+  <div class="scr" data-s="play online">
+    <div class="fr" id="modes"><span>Modo</span><button data-g="sala" class="sel">Cancha 3 vs 3</button><button data-g="playa">Playa 2 vs 2</button></div>
+    <div id="forms" class="fr"><span>Formación</span><button data-f="Y" class="sel">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button></div>
+    <div id="slots" class="fr"><span>Posición</span><button data-s="0"></button><button data-s="1" class="sel"></button><button data-s="2"></button></div>
+    <p id="fdesc"></p>
+  </div>
+  <div class="scr" data-s="play online">
+    <div class="fr" id="opts"><span>CPU</span><button data-d="facil">Fácil</button><button data-d="normal" class="sel">Normal</button><button data-d="dificil">Difícil</button></div>
+    <div class="fr" id="opts2"><span>Partido</span><button data-m="1-15">1 set</button><button data-m="3-15" class="sel">3 sets a 15</button><button data-m="3-25">3 sets a 25</button></div>
+  </div>
+  <div class="scr" data-s="play"><div class="row"><button class="big" id="go">EMPEZAR</button><button class="sm bk">Volver</button></div></div>
+  <div class="scr" data-s="over"><div class="row" id="mainb"><button class="big" id="again">OTRA VEZ</button><button class="sm" id="tomenu">Menú</button></div></div>
+  <small>Mejor con el celular horizontal · PC: WASD, Espacio salto, J golpe, Shift dash</small>
  </div>
  <div class="colB">
+  <div id="optp" class="panel">
+    <h2>Opciones</h2>
+    <div class="cr"><b>Sonido</b><div class="fr" style="margin:0"><button data-o="snd" data-v="1">Sí</button><button data-o="snd" data-v="0">No</button></div></div>
+    <div class="cr"><b>Vibración</b><div class="fr" style="margin:0"><button data-o="vib" data-v="1">Sí</button><button data-o="vib" data-v="0">No</button></div></div>
+    <div class="cr"><b>Gráficos</b><div class="fr" style="margin:0"><button data-o="q" data-v="auto">Automático</button><button data-o="q" data-v="alta">Altos</button><button data-o="q" data-v="baja">Ligeros</button></div></div>
+    <p style="font-size:13px;opacity:.8">"Ligeros" baja la resolución y simplifica las sombras: úsalo si el juego va lento o el celular se calienta.</p>
+    <div class="row"><button class="sm bk">Volver</button></div>
+  </div>
   <ul id="ovL" class="panel">
     <li><b>Joystick:</b> mueve a tu jugador (flecha amarilla). <b>DASH:</b> te tiras por el balón.</li>
     <li><b>Recibir:</b> párate en el círculo azul y toca <b>GOLPE justo cuando llegue</b>: pase perfecto.</li>
@@ -191,7 +237,9 @@ canvas{display:block;position:fixed;inset:0}
     <li><b>Bloquear:</b> SALTO en la red; en el aire ← → tapa ese lado.</li>
     <li><b>Saque:</b> GOLPE en lo verde; la <b>línea morada</b> da efecto.</li>
     <li>¿No sabes cómo? Entra al <b>TUTORIAL</b> y elige qué practicar.</li>
+    <li style="list-style:none;margin-top:6px"><button class="sm bk">Volver</button></li>
   </ul>
+  <div id="homeart" class="panel"><div class="ha"><div class="hab"></div><p>3 vs 3 en cancha o 2 vs 2 en la playa. Juega contra la CPU, con amigos en línea o aprende en el tutorial.</p></div></div>
   <div id="netp" class="panel">
     <h2>En línea · hasta 3 vs 3 (2 vs 2 en playa)</h2>
     <div class="row" id="joinrow"><button class="big" id="qm">PARTIDA RÁPIDA</button><button class="sm" id="mk">Crear sala</button><input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button class="sm" id="jn">Unirse</button><button class="sm bk">Volver</button></div>
@@ -423,8 +471,8 @@ const nearest=(arr,v)=>arr.reduce((a,p)=>Math.hypot(p.pos.x-v.x,p.pos.z-v.z)<Mat
 const reach=p=>p.dashT>0||p.recT>.2?1.45:1.05;
 
 // ================= EFECTOS (se replican al invitado) =================
-let ac=null,VIB=true;try{VIB=localStorage.getItem('v3d_vib')!=='0'}catch(e){}const netQ=[];
-function beep(f,d,type='triangle',v=.18){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+let ac=null,VIB=true,SND=true;try{VIB=localStorage.getItem('v3d_vib')!=='0'}catch(e){}const netQ=[];
+function beep(f,d,type='triangle',v=.18){if(!ac||!SND)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function runFx(a){const k=a[0];
   if(k==='f'){if(forMe(a[2])){const f=$('flash');f.textContent=a[1];f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}}
   else if(k==='b')beep(a[1],a[2],a[3],a[4]);
@@ -729,13 +777,13 @@ function updTut(){if(!tut)return;$('tutT').textContent=tut.L.name+' · '+Math.mi
   $('tutpr').innerHTML=Array.from({length:tut.L.goal},(_,i)=>`<i class="${i<tut.count?'ok':''}"></i>`).join('');$('tutX').textContent=tutText()}
 function buildLessons(){$('lesl').innerHTML=LES.map((l,i)=>`<button data-l="${i}" class="${tutDone[l.id]?'done':''}">${l.name}<small>${l.sub}</small></button>`).join('')}
 $('lesl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)tutStart(+b.dataset.l)});
-$('tutb').addEventListener('click',()=>{buildLessons();panel('tutp')});
+
 $('tutQ').addEventListener('click',()=>tutExit(false));$('tutL').addEventListener('click',()=>tutExit(false));
 function tutStart(i){initAudio();const L=LES[i];setGame('sala');mode='cpu';LT=0;MYHID=0;HU.length=0;const th=mkH(0,true,0);th.cus=CUS;th.form='Y';th.slot=L.slot;HU.push(th);
   setForm(0,'Y');setForm(1,'Y');tut={L,count:0,round:0,next:0,ok:false,done:false,pend:null,prevDif:difficulty};difficulty='facil';resetMatch();
   hideMenu();$('tut').style.display='block';$('lb').textContent='CPU';tutRound()}
 function tutExit(done){if(!tut)return;difficulty=tut.prevDif;tut=null;$('tut').style.display='none';tgtM.visible=tgtO.visible=false;
-  mode='menu';st='menu';HU.length=0;B.on=false;menuPreview();buildLessons();$('ovT').textContent='Voley 3D';$('ov').style.display='grid';panel('tutp');
+  mode='menu';st='menu';HU.length=0;B.on=false;menuPreview();$('ov').style.display='grid';scr('tutorial');
   if(done)$('ovP').textContent='¡Lección completada!'}
 function freezeMates(){T[0].forEach(p=>{if(!isH(p)){p.tgt=p.pos.clone();p.react=99}})}
 function tutRound(){const L=tut.L,h=LH();tut.ok=false;tut.next=0;tut.pend=null;tut.round++;tgtM.visible=tgtO.visible=false;
@@ -928,7 +976,7 @@ function render(dt){
   bsh.position.set(ball.position.x,.025,ball.position.z);const kk=clamp(1.4-ball.position.y*.12,.5,1.4);bsh.scale.set(kk,kk,1);
   const lastB=bHist[(bHn+15)%16];const spd=lastB.distanceTo(ball.position)/Math.max(dt,.001);bHist[bHn].copy(ball.position);bHn=(bHn+1)%16;
   trail.forEach((m,i)=>{const hp=bHist[(bHn+16-1-(i+1)*2)%16];m.visible=spd>11&&S==='play';if(m.visible)m.position.copy(hp)});
-  updFx(dt);applyLooks();setUI('hud','display',tut?'none':'flex');
+  updFx(dt);applyLooks();const ovOn=$('ov').style.display!=='none';setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
   applyView(mode==='guest'?gS.v:(LH()?viewFor(LH()):null),dt);
   setUI('repl','display',S==='replay'?'block':'none');
   {const on=(mode==='host'||mode==='guest')&&pingMs!=null;setUI('lat','display',on?'block':'none');if(on){setTxt('lat',pingMs+' ms');setUI('lat','color',pingMs<100?'#7dff9a':pingMs<200?'#ffe14d':'#ff8a7a')}}
@@ -967,8 +1015,8 @@ function guestFrame(dt){
   }else gPredOK=false;
 }
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;
-  if(!lowQ&&(st==='play'||mode==='guest')){perfAcc+=raw;if(++perfN>=120){if(perfAcc/perfN>.024){lowQ=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.type=THREE.BasicShadowMap;sun.shadow.mapSize.set(512,512);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}resize()}perfAcc=0;perfN=0}}
-  if(mode==='cpu'||mode==='host'){if(st!=='over'){
+  if(!lowQ&&QUAL==='auto'&&(st==='play'||mode==='guest')){perfAcc+=raw;if(++perfN>=120){if(perfAcc/perfN>.024){lowQ=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.type=THREE.BasicShadowMap;sun.shadow.mapSize.set(512,512);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}resize()}perfAcc=0;perfN=0}}
+  if(mode==='cpu'||mode==='host'){if(st!=='over'&&!paused){
       {const lh=LH();if(lh){const s=lh.team?-1:1;lh.inp.x=s*inp.x;lh.inp.z=s*inp.z;lh.aim.x=aimV.x;lh.aim.y=aimV.y;if(aimV.used)lh.aimUsed=true}}
       step(dt)}}
   else if(mode==='guest'){gt+=dt;guestFrame(dt)}
@@ -1002,11 +1050,10 @@ function statsHTML(sd){
 function showOver(won,sc,ss,mn,sd){
   $('ovT').textContent=won?'¡Ganaste!':'Perdiste';
   $('ovP').textContent=mn>1?`Sets ${ss[LT]}–${ss[1-LT]} · último set ${sc[LT]}–${sc[1-LT]}`:`Marcador final ${sc[LT]} – ${sc[1-LT]}`;
-  if(sd){$('stats').innerHTML=`<p style="margin:0 0 4px;font-weight:800">${$('ovP').textContent}</p>`+statsHTML(sd);panel('stats')}
-  $('ov').style.display='grid';
-  if(mode==='host'){$('go').textContent='REVANCHA';$('onl').style.display='none'}
-  else if(mode==='guest'){$('mainb').style.display='none';$('nstat').textContent='Esperando la revancha del anfitrión…'}
-  else{$('go').textContent='OTRA VEZ';$('onl').style.display=''}
+  if(sd){$('stats').innerHTML=`<p style="margin:0 0 4px;font-weight:800">${$('ovP').textContent}</p>`+statsHTML(sd)}else $('stats').innerHTML='';
+  $('ov').style.display='grid';scr('over');
+  $('again').style.display=mode==='guest'?'none':'';$('again').textContent=mode==='host'?'REVANCHA':'OTRA VEZ';
+  if(mode==='guest')$('stats').insertAdjacentHTML('beforeend','<p style="margin-top:6px">Esperando la revancha del anfitrión…</p>');
 }
 function initAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   try{const el=document.documentElement,r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
@@ -1020,10 +1067,22 @@ function startHostMatch(){mode='host';setGame(menuGame);const pl=GAME==='playa',
   for(let t=0;t<2;t++){const cap=humansOf(t)[0];setForm(t,pl?'P':(cap?(cap.form==='P'?'Y':cap.form):['Y','IY','T','IT'][Math.random()*4|0]))}
   srvRot=[0,0];resetMatch();panel('ovL');$('lb').textContent=teamHas(1-LT)?'RIVAL':'CPU';setupServe(0);hideMenu();looksKey='';
   GUESTS.forEach(gu=>{if(gu.c&&gu.c.open)gu.c.send({t:'go',g:GAME})})}
-$('go').addEventListener('click',()=>{if(mode==='host'){startHostMatch();return}startCPU()});
-$('onl').addEventListener('click',()=>{panel('netp');if(!lobby)$('nstat').textContent='Crea una sala o escribe el código de tu amigo.'});
-function panel(n){['ovL','netp','tutp','custp','stats'].forEach(id=>{$(id).style.display=id===n?'block':'none'})}
-document.querySelectorAll('.bk').forEach(b=>b.addEventListener('click',()=>panel('ovL')));panel('ovL');
+$('go').addEventListener('click',startCPU);
+$('again').addEventListener('click',()=>{if(mode==='host'){startHostMatch();return}if(mode==='cpu')startCPU()});
+$('tomenu').addEventListener('click',toMenu);
+function toMenu(){if(lobby||mode==='host'||mode==='guest')leaveLobby();if(tut){tutExit(false)}mode='menu';st='menu';HU.length=0;B.on=false;paused=false;$('pm').style.display='none';
+  $('ov').style.display='grid';menuPreview();scr('home')}
+
+const SCRP={home:'homeart',help:'ovL',play:'ovL',online:'netp',tutorial:'tutp',custom:'custp',options:'optp',over:'stats'};let SCR='home';
+function scr(n){SCR=n;document.querySelectorAll('.scr').forEach(e=>e.style.display=e.dataset.s.split(' ').includes(n)?'block':'none');
+  const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
+  $('opts').style.display=n==='play'?'flex':'none';
+  if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',play:'Contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega'}[n]||''}
+  if(n==='tutorial')buildLessons();if(n==='custom')custUI();if(n==='options')optUI();
+  if(n==='online'&&!lobby)nstat('Partida rápida, o crea una sala y pasa el código.')}
+function panel(id){const m={ovL:'home',netp:'online',tutp:'tutorial',custp:'custom',stats:'over',optp:'options'};scr(m[id]||'home')}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>scr(b.dataset.go)));
+document.querySelectorAll('.bk').forEach(b=>b.addEventListener('click',()=>{if(lobby)leaveLobby();scr('home')}));
 let menuGame='sala';
 const curMF=()=>menuGame==='playa'?'P':menuForm;
 function menuPreview(){if(mode!=='menu')return;setGame(menuGame);setForm(0,curMF());setForm(1,menuGame==='playa'?'P':'Y');ALL.forEach(p=>{if(!p.out){p.pos.copy(p.base);p.tgt=p.base.clone()}});zoneKey='';drawZones(0,curMF(),menuSlot);looksKey=''}
@@ -1054,9 +1113,23 @@ document.querySelectorAll('#sty [data-y]').forEach(b=>b.addEventListener('click'
 $('cname').addEventListener('input',()=>{CUS.name=$('cname').value.trim().slice(0,12)||'Jugador';try{localStorage.setItem('v3d_cus',JSON.stringify(CUS))}catch(e){}looksKey=''});
 $('cname').addEventListener('change',saveCus);
 $('cnum').addEventListener('change',()=>{CUS.num=clamp(parseInt($('cnum').value)||0,0,99);saveCus()});
-$('cusb').addEventListener('click',()=>{custUI();panel('custp')});
-function vibLabel(){$('vibb').textContent='Vibración: '+(VIB?'sí':'no')}vibLabel();
-$('vibb').addEventListener('click',()=>{VIB=!VIB;try{localStorage.setItem('v3d_vib',VIB?'1':'0')}catch(e){}vibLabel();if(VIB&&navigator.vibrate)try{navigator.vibrate(30)}catch(e){}});
+
+// ---- opciones ----
+let QUAL='auto';try{SND=localStorage.getItem('v3d_snd')!=='0';QUAL=localStorage.getItem('v3d_q')||'auto'}catch(e){}
+function optUI(){document.querySelectorAll('[data-o]').forEach(b=>{const o=b.dataset.o,v=b.dataset.v;b.classList.toggle('sel',o==='snd'?(v==='1')===SND:o==='vib'?(v==='1')===VIB:v===QUAL)});
+  $('pmS').textContent='Sonido: '+(SND?'sí':'no');$('pmV').textContent='Vibración: '+(VIB?'sí':'no')}
+function setOpt(o,v){try{if(o==='snd'){SND=v;localStorage.setItem('v3d_snd',v?'1':'0')}else if(o==='vib'){VIB=v;localStorage.setItem('v3d_vib',v?'1':'0');if(v&&navigator.vibrate)navigator.vibrate(30)}else{QUAL=v;localStorage.setItem('v3d_q',v);applyQ()}}catch(e){}optUI()}
+document.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{const o=b.dataset.o,v=b.dataset.v;setOpt(o,o==='q'?v:v==='1')}));
+function applyQ(){const low=QUAL==='baja'||(QUAL==='auto'&&lowQ);renderer.setPixelRatio(low?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,2));
+  renderer.shadowMap.type=low?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(low?512:1024,low?512:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}resize()}
+// ---- pausa ----
+let paused=false;
+$('pauseB').addEventListener('click',()=>{paused=mode==='cpu';$('pmP').textContent=mode==='cpu'?(tut?'Tutorial en pausa':'Partido en pausa'):'En línea el partido sigue mientras miras este menú';
+  $('pmR').style.display=mode==='cpu'&&!tut?'':'none';$('pmQ').textContent=mode==='host'?'Salir (termina el partido para todos)':'Salir al menú';optUI();$('pm').style.display='grid'});
+$('pmC').addEventListener('click',()=>{paused=false;$('pm').style.display='none'});
+$('pmR').addEventListener('click',()=>{paused=false;$('pm').style.display='none';startCPU()});
+$('pmS').addEventListener('click',()=>setOpt('snd',!SND));$('pmV').addEventListener('click',()=>setOpt('vib',!VIB));
+$('pmQ').addEventListener('click',toMenu);
 
 // ================= EN LÍNEA (PeerJS) =================
 // El anfitrión simula el partido; cada invitado se conecta a él (estrella). Hasta 6 en cancha, 4 en playa.
@@ -1088,12 +1161,12 @@ function renderLobby(){if(!lobby)return;const me=LOBPS.find(p=>p.id===MYHID),F=F
   $('png').textContent=conn&&conn.open&&pingMs!=null?`Tu señal: ${pingMs} ms · ${pingMs<80?'excelente':pingMs<160?'buena':pingMs<300?'regular':'mala'}`:'';
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function showLobby(role,code,qm){lobby={role,code,qm:!!qm};lastCode=qm?'':code||lastCode;$('mainb').style.display='none';$('joinrow').style.display='none';$('lobby').style.display='block';$('fdesc').style.display='none';
+function showLobby(role,code,qm){lobby={role,code,qm:!!qm};lastCode=qm?'':code||lastCode;$('joinrow').style.display='none';$('lobby').style.display='block';$('fdesc').style.display='none';
   $('bigc').textContent=qm?'Partida rápida':(code||'····');renderLobby()}
 function leaveLobby(){lobby=null;pingMs=null;LOBPS=[];GUESTS.forEach(gu=>{try{gu.c&&gu.c.close()}catch(e){}});GUESTS.length=0;
   try{uconn&&uconn.close()}catch(e){}uconn=null;try{conn&&conn.close()}catch(e){}conn=null;try{peer&&peer.destroy()}catch(e){}peer=null;
   if(mode!=='cpu'){mode='menu';HU.length=0}MYHID=0;LT=0;
-  $('lobby').style.display='none';$('joinrow').style.display='';$('mainb').style.display='';$('fdesc').style.display='';nstat('');menuPreview()}
+  $('lobby').style.display='none';$('joinrow').style.display='';$('fdesc').style.display='';nstat('');menuPreview()}
 setInterval(()=>{const ts=performance.now();if(conn&&conn.open)conn.send({t:'ping',ts});},1500);
 function roomLink(){return location.origin+location.pathname+'?sala='+lobby.code}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
@@ -1172,12 +1245,12 @@ function guestData(d){if(!d||!d.t)return;lastRx=performance.now();
     if(d.bt){const b=d.bt,same=GB.on&&Math.abs(GB.from.x-b[0])<.01&&Math.abs(GB.from.z-b[2])<.01&&Math.abs(GB.T-b[7])<.01,tt=b[8]+(pingMs||60)/2000;
       if(!same){GB.from.set(b[0],b[1],b[2]);GB.to.set(b[3],b[4],b[5]);GB.h=b[6];GB.T=b[7];GB.t=tt;GB.wob=b[9]||0;GB.wf=b[10]||0}else if(Math.abs(GB.t-tt)>.12)GB.t=tt;GB.on=true}else GB.on=false;return}
   if(d.t==='fx'){d.a.forEach(runFx);return}
-  if(d.t==='go'){setGame(d.g||'sala');mode='guest';gSnapN=0;$('lb').textContent='RIVAL';hideMenu();panel('ovL');$('mainb').style.display='none';return}
+  if(d.t==='go'){setGame(d.g||'sala');mode='guest';gSnapN=0;$('lb').textContent='RIVAL';hideMenu();return}
   if(d.t==='over'){showOver(d.w===LT,d.sc,d.ss||[0,0],d.mn||1,d.sd)}
 }
 function guestLost(){const inGame=mode==='guest';conn=null;pingMs=null;try{uconn&&uconn.close()}catch(e){}uconn=null;gSnapN=0;GB.on=false;
   if(inGame){mode='menu';st='menu';$('ovT').textContent='Se cortó la conexión';$('ovP').textContent='Puedes volver al mismo partido: tu jugador lo maneja la IA mientras tanto.';
-    $('ov').style.display='grid';$('mainb').style.display='';panel('netp');$('lobby').style.display='none';$('joinrow').style.display='';
+    $('ov').style.display='grid';scr('online');$('lobby').style.display='none';$('joinrow').style.display='';
     if(lastCode){$('code').value=lastCode;nstat('Toca Unirse para volver al partido con el código '+lastCode+'.')}lobby=null}
   else if(lobby){nstat('Se cortó la conexión con la sala. Toca Salir e intenta de nuevo.')}}
 
@@ -1197,7 +1270,7 @@ function quickTry(i){if(i>=8){leaveLobby();panel('netp');nstat('No hay partidas 
     if(peer)try{peer.destroy()}catch(e){}HU.length=0;showLobby('guest',null,true);guestJoin('vly3d-qm-'+i,'rival',()=>quickTry(i+1))});
 }
 // link compartido: ?sala=CODIGO
-if(Q.get('sala')){panel('netp');$('code').value=Q.get('sala').toUpperCase().slice(0,4);setTimeout(()=>{if(window.Peer)$('jn').click()},600)}
+if(Q.get('sala')){scr('online');$('code').value=Q.get('sala').toUpperCase().slice(0,4);setTimeout(()=>{if(window.Peer)$('jn').click()},600)}
 
 // ================= ENTRADA LOCAL =================
 const inp={x:0,z:0},aimV={x:0,y:0,used:false},keys={};let joyOn=false;
@@ -1237,6 +1310,7 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 // arranque: escena de fondo en el menú
 setForm(0,'Y');setForm(1,'Y');ALL.forEach(p=>{p.pos.copy(p.base);p.tgt=p.base.clone()});B.p.set(0,1.2,0);ball.position.copy(B.p);
 if(Q.get('debug'))window.__g={B,HU,T,roles,get mode(){return mode},get LT(){return LT},get MYHID(){return MYHID},get st(){return st},get tut(){return tut},get touches(){return touches}};
+scr(Q.get('sala')?'online':'home');try{if(QUAL!=='auto')applyQ()}catch(e){}
 requestAnimationFrame(loop);
 }
 </script>
