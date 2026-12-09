@@ -12,7 +12,7 @@ const MART={};let martBusy=false;
 const mRT=new THREE.WebGLRenderTarget(420,300),mCam=new THREE.PerspectiveCamera(42,420/300,.1,200),mPix=new Uint8Array(420*300*4),mCv=document.createElement('canvas');mCv.width=420;mCv.height=300;
 // foto de la cancha de cada modo (con sus jugadores y su escenario)
 function modeArt(M){const ak=arenaKey(M.g),a0=ARN[ak],g0=GAME;ARN[ak]=M.ar;setGame(M.g);setForm(0,FL(M.g)[0]);setForm(1,FL(M.g)[0]);
-  ALL.forEach(p=>{if(!p.out){p.pos.copy(p.base);p.g.position.set(p.pos.x,0,p.pos.z);p.g.rotation.set(0,p.team?0:Math.PI,0)}});
+  ALL.forEach(p=>{if(!p.out){p.pos.copy(p.base);p.g.position.set(p.pos.x,0,p.pos.z);p.g.rotation.set(0,p.team?0:Math.PI,0);p.b.rotation.set(0,0,0)}});
   const k=CS,hid=[];[czBg,czPod,RAIN,GUST,selM,arrow,landM,landO,zoneG].forEach(o=>{if(o&&o.visible){hid.push(o);o.visible=false}});
   mCam.position.set(9*k,6.5,13*k);mCam.lookAt(0,.4,1.5*k);renderer.setRenderTarget(mRT);renderer.clear();renderer.render(scene,mCam);renderer.readRenderTargetPixels(mRT,0,0,420,300,mPix);renderer.setRenderTarget(null);
   hid.forEach(o=>o.visible=true);ARN[ak]=a0;

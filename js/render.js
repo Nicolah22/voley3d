@@ -38,7 +38,7 @@ function render(dt){
   camApply(0);if(camPunch>0){camPunch=Math.max(0,camPunch-dt*4);cam.fov-=8*camPunch;cam.updateProjectionMatrix()}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
   if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;
-    if(czTab==='win'){p.g.position.set(p.pos.x,0,p.pos.z);celebrate(p,CUS.cel||0,t,custRot)}else{gsc(p.g,1);p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0)}czStage(p,true);
+    if(czTab==='win'){p.g.position.set(p.pos.x,0,p.pos.z);celebrate(p,CUS.cel||0,t,custRot)}else{gsc(p.g,1);p.b.rotation.set(0,0,0);p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0)}czStage(p,true);
     if(czTab==='ball'){setBall(CUS.ball||0);ball.visible=true;ball.position.set(p.pos.x+.75,1.25+Math.abs(Math.sin(t*3.2))*.7,p.pos.z+.35)}
     const gp=p.g.getWorldPosition(tv2);cam.fov=por?50:34;cam.updateProjectionMatrix();cam.position.set(gp.x+(por?0:.85),gp.y+(por?1.5:1.4),gp.z+(por?5.6:4.4));
     cam.lookAt(gp.x+(por?0:.85),gp.y+(por?-.35:1.1),gp.z)}else czStage(null,false);

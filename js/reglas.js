@@ -11,7 +11,7 @@ let badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],s
 const SRVORD=n=>n===2?[1,0]:n===3?[1,0,2]:n===4?[1,0,3,2]:[1,4,2,3,0,5];
 function setupServe(team){
   serveTeam=team;st='serve';fx('s','whi');rallyN=0;if(WXK==='viento'&&Math.random()<.5){newWind();updWindUI()}B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=roles.spot=null;lastP=null;blockWatch=null;
-  T.forEach(t=>t.forEach(p=>{p.pos.copy(p.base);p.y=p.vy=0;p.tgt=p.base.clone();p.jumpAt=0;p.dashT=p.recT=0;p.g.rotation.x=0;p.hitT=0}));
+  T.forEach(t=>t.forEach(p=>{p.pos.copy(p.base);p.y=p.vy=0;p.tgt=p.base.clone();p.jumpAt=0;p.dashT=p.recT=0;p.b.rotation.x=0;p.hitT=0}));
   bindHumans();
   HU.forEach(h=>{if(!h.active||!h.p)return;const t=h.team;h.mine=false;h.charging=false;h.savedPow=0;h.attackPow=0;h.hitBuf=0;h.meterT=0;h.aimUsed=false;h.sAim.set(0,0,t?5.8:-5.8);h.fxPos=Math.random()<.5?rnd(.05,.12):rnd(.88,.95)});
   let sh=null;

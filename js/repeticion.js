@@ -1,8 +1,8 @@
 // ================= REPETICIÓN =================
-function cap(){return {P:ALL.map(p=>{const g=p.g;return [r2(g.position.x),r2(g.position.y),r2(g.position.z),r2(g.rotation.y),r2(g.rotation.x),r2(p.hl.position.x),r2(p.hl.position.y),r2(p.hl.position.z),r2(p.hr.position.x),r2(p.hr.position.y),r2(p.hr.position.z)]}),
+function cap(){return {P:ALL.map(p=>{const g=p.g;return [r2(g.position.x),r2(g.position.y),r2(g.position.z),r2(g.rotation.y),r2(p.b.rotation.x),r2(p.hl.position.x),r2(p.hl.position.y),r2(p.hl.position.z),r2(p.hr.position.x),r2(p.hr.position.y),r2(p.hr.position.z)]}),
   b:[r2(ball.position.x),r2(ball.position.y),r2(ball.position.z)]}}
 function applyCap(c,k,skip,noBall){c.P.forEach((a,i)=>{const p=ALL[i],g=p.g;
-  if(i!==skip){g.position.x+=(a[0]-g.position.x)*k;g.position.z+=(a[2]-g.position.z)*k;g.rotation.y=lerpAng(g.rotation.y,a[3],k)}g.position.y+=(a[1]-g.position.y)*k;g.rotation.x+=(a[4]-g.rotation.x)*k;
+  if(i!==skip){g.position.x+=(a[0]-g.position.x)*k;g.position.z+=(a[2]-g.position.z)*k;g.rotation.y=lerpAng(g.rotation.y,a[3],k)}g.position.y+=(a[1]-g.position.y)*k;p.b.rotation.x+=(a[4]-p.b.rotation.x)*k;
   p.hl.position.x+=(a[5]-p.hl.position.x)*k;p.hl.position.y+=(a[6]-p.hl.position.y)*k;p.hl.position.z+=(a[7]-p.hl.position.z)*k;
   p.hr.position.x+=(a[8]-p.hr.position.x)*k;p.hr.position.y+=(a[9]-p.hr.position.y)*k;p.hr.position.z+=(a[10]-p.hr.position.z)*k});
   if(noBall)return;const kb=Math.min(1,k*1.5);ball.position.x+=(c.b[0]-ball.position.x)*kb;ball.position.y+=(c.b[1]-ball.position.y)*kb;ball.position.z+=(c.b[2]-ball.position.z)*kb}

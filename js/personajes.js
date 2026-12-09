@@ -117,6 +117,8 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagT,transparent:true,depthTest:false}));tag.scale.set(1.5,.375,1);tag.position.set(0,2.8,0);tag.visible=false;g.add(tag);
   g.rotation.order='YXZ';scene.add(g);
   const p={team,g,hl,hr:hh,body,head,hg,ag,fg,arms,wb,legs,shorts,skirt,berm,hood,jm,capeM,bd,amF,amB,jC,jT,jk:'',dk,wh,hm,sm,am,def,look:def,faceC,faceT,fk:'',blinkAt:rnd(1,4),numC,numT,tagC,tagT,tag,pos:V(),base:V(),y:0,vy:0,tgt:null,react:0,jumpAt:0,face:team?0:Math.PI,hitT:0,dashT:0,recT:0,dashCd:0,dashV:V(),pose:'idle',lastPose:'idle',diveOK:true};
+  // cuerpo dentro de un grupo propio: las inclinaciones (lanzarse, celebrar) se aplican aquí y no se deforman en canchas grandes
+  const b=new THREE.Group();[...g.children].forEach(c=>b.add(c));g.add(b);p.b=b;
   p.jBase='#'+jersey.toString(16).padStart(6,'0');setLook(p,def);return p;
 }
 function setLook(p,L){L=normAcc(Object.assign({},LDEF,L));p.look=L;p.hm.color.set(L.hair);p.sm.color.set(SKIN[L.skin]||SKIN[1]);p.am.color.set(L.accC);p.dk.color.set(L.shC);p.wh.color.set(L.shoeC);p.fg.forEach((q,i)=>q.visible=i===(L.shoe||0));if(p.jBase)drawJersey(p,p.jBase);
@@ -148,11 +150,11 @@ function celebrate(p,k,t,face){const g=p.g,bx=g.position.x,bz=g.position.z,s=Mat
   else if(k===5){y=Math.abs(s(t*3))*.3;ry=face+t*9;L=[-.6,.95,0];R=[.6,.95,0]}
   if(k!==4)gsc(g,1);
   if(k===2){const ph=(t%1.5)/1.5,j=ph<.7?ph/.7:1,a=j<1?-j*Math.PI*2:0,c=.75;y=j<1?s(j*Math.PI)*1.3:0;
-    L=[-.3,j<1?1.0:.75,.25];R=[.3,j<1?1.0:.75,.25];g.rotation.set(a,ry,0);
+    L=[-.3,j<1?1.0:.75,.25];R=[.3,j<1?1.0:.75,.25];g.rotation.set(0,ry,0);p.b.rotation.set(a,0,0);
     _cv.set(0,c*Math.cos(a),c*Math.sin(a)).applyAxisAngle(_up,ry);g.position.set(bx,y+c-_cv.y,bz);g.position.x-=_cv.x;g.position.z-=_cv.z;g.userData.cx=bx;g.userData.cz=bz}
-  else{const cx=g.userData.cx!=null?g.userData.cx:bx,cz=g.userData.cz!=null?g.userData.cz:bz;g.userData.cx=g.userData.cz=null;g.position.set(cx,y,cz);g.rotation.set(rx,ry,rz)}
+  else{const cx=g.userData.cx!=null?g.userData.cx:bx,cz=g.userData.cz!=null?g.userData.cz:bz;g.userData.cx=g.userData.cz=null;g.position.set(cx,y,cz);g.rotation.set(0,ry,0);p.b.rotation.set(rx,0,rz)}
   p.hl.position.set(...L);p.hr.position.set(...R)}
-function sadPose(p,face){p.g.rotation.set(.22,face,0);p.g.position.y=0;gsc(p.g,1);p.hl.position.set(-.33,.5,.15);p.hr.position.set(.33,.5,.15)}
+function sadPose(p,face){p.g.rotation.set(0,face,0);p.b.rotation.set(.22,0,0);p.g.position.y=0;gsc(p.g,1);p.hl.position.set(-.33,.5,.15);p.hr.position.set(.33,.5,.15)}
 // ---- cara: ojos grandes, cachetes y expresiones ----
 function drawFace(p,ex){const c=p.faceC.getContext('2d'),L=p.look,W=FW,H=FH,ol='#241a30';c.clearRect(0,0,W,H);c.lineCap=c.lineJoin='round';
   if(L.beard===4){c.fillStyle='rgba(60,40,30,.28)';c.beginPath();c.ellipse(W/2,H*.86,64,26,0,0,7);c.fill();c.beginPath();c.ellipse(W/2,H*.79,30,9,0,0,7);c.fill()}

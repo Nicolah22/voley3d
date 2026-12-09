@@ -33,8 +33,8 @@ function updP(p,dt){
   if(p.out)return;
   const mv=p._mv||(p._mv=V());mv.set(0,0,0);const h=p.hum,hum=isH(p);
   p.dashCd=Math.max(0,p.dashCd-dt);
-  if(p.dashT>0){p.dashT-=dt;mv.copy(p.dashV);if(p.dashT<=0)p.recT=.45}
-  else if(p.recT>0){p.recT-=dt}
+  if(p.dashT>0){mv.copy(p.dashV);p.dashT=Math.max(0,p.dashT-dt);if(p.dashT===0)p.recT=.45}
+  else if(p.recT>0){p.recT=Math.max(0,p.recT-dt)}
   else if(hum){if(!(st==='serve'&&server===p)){mv.set(h.inp.x,0,h.inp.z);const l=mv.length();if(l>1)mv.multiplyScalar(1/l);mv.multiplyScalar(6.2*VK*(p.y>0?.6:1))}}
   else if(p.tgt){
     const live=!tut&&(st==='play'||st==='serve')&&p!==server&&idleOf(p);if(live)p.tgt=liveTarget(p,dt);p.idleNow=live;
@@ -53,13 +53,13 @@ function updP(p,dt){
   if(sp>(p.idleNow?3:.6)&&p.y===0)face=Math.atan2(mv.x,mv.z);
   p.face=lerpAng(p.face,face,Math.min(1,dt*12));
   const dive=p.dashT>0||p.recT>0,tilt=p.dashT>0?1.25:p.recT>.12?1.25:0;
-  p.g.rotation.x+=(tilt-p.g.rotation.x)*Math.min(1,dt*(tilt?22:10));
-  if(p.powT>0){p.powT-=dt;const u=1-Math.max(0,p.powT)/.42;p.g.rotation.x=u<.25?-.55*(u/.25):u<.6?-.55+(u-.25)/.35:.45*(1-(u-.6)/.4)}
+  p.b.rotation.x+=(tilt-p.b.rotation.x)*Math.min(1,dt*(tilt?22:10));
+  if(p.powT>0){p.powT-=dt;const u=1-Math.max(0,p.powT)/.42;p.b.rotation.x=u<.25?-.55*(u/.25):u<.6?-.55+(u-.25)/.35:.45*(1-(u-.6)/.4)}
   const run=sp>.6&&p.y===0&&!dive;
   const ready=!run&&p.y===0&&!dive&&((st==='play'&&B.on)||(st==='serve'&&p!==server));
   const cheer=st==='point'&&!tut&&p.y===0&&!dive,won=cheer&&p.team===nextW;
   p.g.position.set(p.pos.x,p.y+(run?Math.abs(Math.sin(gt*14))*.07:ready?Math.abs(Math.sin(gt*8+p.idx*1.7))*.035:won?Math.abs(Math.sin(gt*9+p.idx))*.22:0),p.pos.z);p.g.rotation.y=p.face;
-  if(cheer&&!won)p.g.rotation.x+=(.18-p.g.rotation.x)*Math.min(1,dt*6);
+  if(cheer&&!won)p.b.rotation.x+=(.18-p.b.rotation.x)*Math.min(1,dt*6);
   p.hitT=Math.max(0,p.hitT-dt);
   let ps=poseOf(p);if(ps==='idle'){if(cheer)ps=won?'cheer':'sad';else if(ready)ps='ready'}const P=POSE[ps]||POSE.idle,k=Math.min(1,dt*18),sw=run&&ps==='idle'?Math.sin(gt*14)*.18:0;
   const lean=ps==='block'&&hum?(p.team?h.inp.x:-h.inp.x)*.38:0;

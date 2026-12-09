@@ -27,7 +27,7 @@ function czSnap(look,jersey,full,pose){czLights();
   const key=JSON.stringify([look,jersey,full,pose]);if(czCache[key])return czCache[key];
   const p=czPrev(),gp=p.g.position.clone(),keep=[],rot=p.g.rotation.clone(),jb=p.jBase,L0=p.look,hl0=p.hl.position.clone(),hr0=p.hr.position.clone();
   [...scene.children,...W.children].forEach(o=>{if(o!==p.g&&o!==W&&!o.isLight&&o.visible){keep.push(o);o.visible=false}});const gw=p.g.getWorldPosition(V());const bg=scene.background,fg=scene.fog;scene.background=null;scene.fog=null;
-  p.jBase=jersey;setLook(p,look);drawFace(p,pose!=null?'h':'n');p.g.rotation.set(0,full?.25:.45,0);if(pose!=null){celebrate(p,pose,[.11,.3,.08,.26,.31,.2][pose],.25)}updArms(p);
+  p.jBase=jersey;setLook(p,look);drawFace(p,pose!=null?'h':'n');p.g.rotation.set(0,full?.25:.45,0);p.b.rotation.set(0,0,0);if(pose!=null){celebrate(p,pose,[.11,.3,.08,.26,.31,.2][pose],.25)}updArms(p);
   if(full){const k=pose!=null;czCam.position.set(gw.x,gw.y+(k?1.15:.95),gw.z+(k?3.9:3.3));czCam.lookAt(gw.x,gw.y+(k?1.05:.85),gw.z)}else{czCam.position.set(gw.x,gw.y+1.55,gw.z+2.9);czCam.lookAt(gw.x,gw.y+1.3,gw.z)}
   renderer.setRenderTarget(czRT);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,czCam);renderer.readRenderTargetPixels(czRT,0,0,192,192,czPix);renderer.setRenderTarget(null);renderer.setClearColor(0x000000,1);
   scene.background=bg;scene.fog=fg;keep.forEach(o=>o.visible=true);p.g.rotation.copy(rot);p.g.position.copy(gp);p.g.userData.cx=p.g.userData.cz=null;gsc(p.g,1);p.hl.position.copy(hl0);p.hr.position.copy(hr0);p.jBase=jb;setLook(p,L0);p.fk='';
