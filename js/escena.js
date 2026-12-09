@@ -8,7 +8,7 @@ const cam=new THREE.PerspectiveCamera(52,1,.1,200);
 // Mundo del juego (cancha, red, jugadores, balón, marcas). En las canchas grandes se escala en x/z;
 // los jugadores y el balón se contra-escalan para no deformarse.
 const W=new THREE.Group();scene.add(W);let CS=1,VK=1,DK=1;
-const GCFG={sala:{N:3,S:1,n:'Cancha 3 vs 3'},grande:{N:3,S:1.25,n:'Cancha grande 3 vs 3'},cuatro:{N:4,S:1.12,n:'Cancha 4 vs 4'},seis:{N:6,S:1.5,vk:-.55,n:'Cancha grande 6 vs 6'},playa:{N:2,S:1,n:'Playa 2 vs 2'}};
+const GCFG={sala:{N:3,S:1,n:'Cancha 3 vs 3'},grande:{N:3,S:1.25,n:'Cancha grande 3 vs 3'},cuatro:{N:4,S:1.12,n:'Cancha 4 vs 4'},seis:{N:6,S:1.8,vk:-.5,n:'Cancha grande 6 vs 6'},playa:{N:2,S:1,n:'Playa 2 vs 2'}};
 const isBeach=g=>g==='playa',arenaKey=g=>g==='playa'?'playa':'sala',NOF=g=>(GCFG[g]||GCFG.sala).N,FL=g=>g==='playa'?['P']:g==='cuatro'?['C','D']:g==='seis'?['S','W6']:['Y','IY','T','IT'],pickF=g=>{const l=FL(g);return l[Math.random()*l.length|0]};
 function gsc(g,k){g.scale.set(k/CS,k,k/CS)}
 scene.add(new THREE.HemisphereLight(0xffffff,0x3a4a77,.75));

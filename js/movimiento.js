@@ -42,8 +42,10 @@ function updP(p,dt){
     else{const dx=p.tgt.x-p.pos.x,dz=p.tgt.z-p.pos.z,l=Math.hypot(dx,dz),sp=(live&&l<1.6?2.4:(teamHas(p.team)?6.2:dif(p.team).spd))*VK;if(l>.04){const k=Math.min(sp,l/dt)/l;mv.set(dx*k,0,dz*k)}
       if(p===roles.resp&&p.diveOK&&B.on&&st==='play'&&touches<2&&p.y===0&&!p.dashCd&&l>1.0&&l<2.3){const tl=touches===0?B.landS*B.T-B.t:B.T-B.t;if(tl<.38&&tl>.12)startDash(p,dx,dz)}}
   }
+  if(p.y>0&&p.dashT<=0){if(!p.air){p.air=true;const g=p._gv||(p._gv=V());p.airV=(p.airV||V()).copy(Math.abs(p.pos.z)<1.9?V():g).multiplyScalar(.8)}mv.copy(p.airV)}
+  else{p.air=false;(p._gv||(p._gv=V())).copy(mv)}
   p.pos.addScaledVector(mv,dt);
-  p.pos.x=clamp(p.pos.x,-7,7);p.pos.z=p.team?clamp(p.pos.z,-11,-.35):clamp(p.pos.z,.35,11);
+  const XL=Math.min(7,11.4/CS);p.pos.x=clamp(p.pos.x,-XL,XL);p.pos.z=p.team?clamp(p.pos.z,-11,-.35):clamp(p.pos.z,.35,11);
   if(p.jumpAt&&gt>=p.jumpAt){p.jumpAt=0;if(p.y===0)p.vy=JV}
   if(p.y>0||p.vy>0){p.vy+=GR*dt;p.y+=p.vy*dt;if(p.y<=0){p.y=0;p.vy=0;fx('p',p.pos.x,.05,p.pos.z,3,'s',1)}}
   const sp=mv.length();let face=p.team?0:Math.PI;

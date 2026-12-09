@@ -38,7 +38,9 @@ const pAdd=(k,m)=>{m.visible=false;scene.add(m);PROPS[k].push(m);return m};
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.2,6),rm);l.position.set(a*.9,1.1,b*.9);tk.add(l)});tk.position.set(-17,0,-12);pAdd('azotea',tk);
  [[16,10],[17,-8]].forEach(([x,z])=>{const ac=new THREE.Mesh(new THREE.BoxGeometry(2,1.2,1.6),rm);ac.position.set(x,.6,z);pAdd('azotea',ac)});}
 let crowdOn=true;
-function applyArena(){const pl=GAME==='playa',a=ARN[arenaKey(GAME)]||(pl?'playa':'coliseo');
+function fitProps(){const zmin=11.4*CS+1;[...PROPS.noche,...PROPS.azotea].forEach(o=>{if(o.userData.z0==null)o.userData.z0=o.position.z;const z0=o.userData.z0;if(Math.abs(z0)>=14&&Math.abs(o.position.x)<1)o.position.z=Math.sign(z0)*Math.max(Math.abs(z0),zmin)});
+  [...PROPS.noche,...PROPS.azotea].forEach(o=>{if(o.userData.sx==null)o.userData.sx=o.scale.x;if(Math.abs(o.position.x)>=12&&Math.abs(o.position.z)<1)o.scale.x=o.userData.sx*Math.max(1,(2*zmin)/30)})}
+function applyArena(){fitProps();const pl=GAME==='playa',a=ARN[arenaKey(GAME)]||(pl?'playa':'coliseo');
   Object.entries(PROPS).forEach(([k,l])=>l.forEach(m=>m.visible=!pl&&k===a));
   const show=(l,v)=>l.forEach(o=>o.visible=v);
   show(AR_W,!pl&&(a==='coliseo'||a==='gimnasio'));show(AR_ADS,!pl&&a!=='azotea');show(AR_DOTS,!pl&&a==='coliseo');show(AR_STANDS,!pl&&(a==='coliseo'||a==='gimnasio'));show(AR_BAN,!pl&&a==='coliseo');
