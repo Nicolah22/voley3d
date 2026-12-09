@@ -12,7 +12,7 @@ function torOnlineInit(){if(!TOR.solo){TOR.solo={round:TOR.round,champ:TOR.champ
 function torOnlineEnd(){torExit();if(TOR.solo){TOR.round=TOR.solo.round;TOR.champ=TOR.solo.champ;TOR.solo=null;TOR.last=null}}
 const torState=()=>({round:TOR.round,last:TOR.last,champ:TOR.champ});
 function setTorM(on){if(on&&lobby&&lobby.role==='host'){if(HU.filter(h=>h.active).length>NOF(menuGame==='playa'?'sala':menuGame)){nstat('Para el torneo todos van en el equipo azul: máximo '+NOF(menuGame==='playa'?'sala':menuGame)+' jugadores.');return false}
-    if(menuGame==='playa')pickGame('sala');const used=[];HU.forEach(h=>{if(!h.active)return;h.team=0;if(used.includes(h.slot)||h.slot>=NOF(menuGame))h.slot=[1,0,2,3].find(s=>!used.includes(s)&&s<NOF(menuGame));used.push(h.slot)})}
+    if(menuGame==='playa')pickGame('sala');const used=[];HU.forEach(h=>{if(!h.active)return;h.team=0;if(used.includes(h.slot)||h.slot>=NOF(menuGame))h.slot=[1,0,2,3,4,5].find(s=>!used.includes(s)&&s<NOF(menuGame));used.push(h.slot)})}
   TORM=!!on;if(on)torOnlineInit();else torOnlineEnd();document.querySelectorAll('#otype [data-ty]').forEach(b=>b.classList.toggle('sel',+b.dataset.ty===(on?1:0)));if(lobby&&lobby.role==='host')lobbyChanged();return true}
 document.querySelectorAll('#otype [data-ty]').forEach(b=>b.addEventListener('click',()=>{TORM=b.dataset.ty==='1';document.querySelectorAll('#otype [data-ty]').forEach(x=>x.classList.toggle('sel',x===b))}));
 function torRival(){return TOR.active&&(mode==='cpu'||mode==='host')?TROUNDS[Math.min(TOR.round,2)]:null}

@@ -105,7 +105,7 @@ function hostJoin(c,d){
   if(n>=cap){c.send({t:'busy',why:'La sala está llena.'});setTimeout(()=>c.close(),300);return}
   const auto=humansOf(0).length<=humansOf(1).length&&!(lobby&&lobby.qm)?0:1,t=(d.team===0||d.team===1)&&!(lobby&&lobby.qm)?d.team:auto,team=TORM?0:humansOf(t).length<maxPer()?t:1-t;
   const used=humansOf(team).map(x=>x.slot),h=mkH(team,false,nextHid++);h.cid=d.cid;h.cus=d.cus||null;h.form=d.form||'Y';
-  h.slot=[d.slot,1,0,2,3].find(s=>s!=null&&!used.includes(s)&&s<NOF(menuGame));HU.push(h);
+  h.slot=[d.slot,1,0,2,3,4,5].find(s=>s!=null&&!used.includes(s)&&s<NOF(menuGame));HU.push(h);
   const gu={c,u:null,h,cid:d.cid,seen:performance.now()};GUESTS.push(gu);c.send({t:'hi',hid:h.id,team});lobbyChanged();
   if(lobby&&lobby.qm&&HU.filter(x=>x.active).length>=2)setTimeout(()=>{if(lobby&&mode!=='host'&&LOBPS.length>=2){initAudio();startHostMatch()}},1800);
 }

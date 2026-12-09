@@ -185,8 +185,8 @@ function updFaces(){const now=performance.now()/1000,S=mode==='guest'?gS.st:st,s
     if(now>p.blinkAt){if(now>p.blinkAt+.13)p.blinkAt=now+rnd(2,5);else if(ex==='n'||ex==='f')ex='b'}
     if(ex!==p.fk){p.fk=ex;drawFace(p,ex)}updArms(p)})}
 const T=[[],[]];
-const PRE=[[{hair:'#6b3b1f',style:0,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a',cel:1},{hair:'#1b1b1b',style:4,skin:2,eye:1,eyeC:'#8b5cf6',acc:1,accC:'#ff7ab6',pat:1,cel:3,shoe:2,shoeC:'#ff7ab6'},{hair:'#f2c94c',style:9,skin:0,eye:2,eyeC:'#3fbf7f',acc:3,accC:'#2b2b3a',cel:4,shoe:1,shoeC:'#1b1b1b'},{hair:'#e0413a',style:7,skin:2,eye:0,eyeC:'#6b3b1f',acc:7,accC:'#1b1b1b',cel:5,pat:6}],
- [{hair:'#3fbf7f',style:5,skin:0,eye:1,eyeC:'#e0413a',acc:0,accC:'#ffffff',pat:2,cel:0},{hair:'#8b5cf6',style:2,skin:3,eye:0,eyeC:'#f2a33c',acc:5,accC:'#e0413a',cel:5,pat:4,patC:'#1b1b1b'},{hair:'#2b2b2b',style:8,skin:3,eye:3,eyeC:'#1b1b1b',acc:6,accC:'#ffffff',cel:2,shoe:3},{hair:'#f4f4f4',style:13,skin:1,eye:1,eyeC:'#3f7be0',acc:2,accC:'#3a6df0',cel:1,shoe:1}]];
+const PRE=[[{hair:'#6b3b1f',style:0,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a',cel:1},{hair:'#1b1b1b',style:4,skin:2,eye:1,eyeC:'#8b5cf6',acc:1,accC:'#ff7ab6',pat:1,cel:3,shoe:2,shoeC:'#ff7ab6'},{hair:'#f2c94c',style:9,skin:0,eye:2,eyeC:'#3fbf7f',acc:3,accC:'#2b2b3a',cel:4,shoe:1,shoeC:'#1b1b1b'},{hair:'#e0413a',style:7,skin:2,eye:0,eyeC:'#6b3b1f',acc:7,accC:'#1b1b1b',cel:5,pat:6},{hair:'#f2c94c',style:19,skin:3,eye:1,eyeC:'#3fbf7f',acc:12,accC:'#3a6df0',cel:3,top:1},{hair:'#8b5cf6',style:15,skin:0,eye:0,eyeC:'#8b5cf6',acc:0,accC:'#ff7ab6',beard:0,cel:0,bot:3}],
+ [{hair:'#3fbf7f',style:5,skin:0,eye:1,eyeC:'#e0413a',acc:0,accC:'#ffffff',pat:2,cel:0},{hair:'#8b5cf6',style:2,skin:3,eye:0,eyeC:'#f2a33c',acc:5,accC:'#e0413a',cel:5,pat:4,patC:'#1b1b1b'},{hair:'#2b2b2b',style:8,skin:3,eye:3,eyeC:'#1b1b1b',acc:6,accC:'#ffffff',cel:2,shoe:3},{hair:'#f4f4f4',style:13,skin:1,eye:1,eyeC:'#3f7be0',acc:2,accC:'#3a6df0',cel:1,shoe:1},{hair:'#1b1b1b',style:18,skin:4,eye:2,eyeC:'#6b3b1f',acc:18,accC:'#e0413a',beard:1,cel:4},{hair:'#e0413a',style:20,skin:1,eye:1,eyeC:'#3f7be0',acc:15,accC:'#ff7ab6',cel:2,top:2}]];
 // formaciones en coordenadas locales de cada equipo (x a la derecha del jugador, d = distancia a la red)
 const FORMS={
  Y:{name:'Y',desc:'1 colocador adelante en el centro; 2 atrás reciben y rematan.',bases:[[-2.4,5.5],[2.4,5.5],[0,1.9]],pos:['Atrás izq.','Atrás der.','Colocador'],
@@ -201,10 +201,16 @@ const FORMS={
     zone:(x,d)=>d<3.3?(x<0?2:3):(x<0?0:1),pass:[.6,1.8],lines:[[0,0,0,9],[-4.5,3.3,4.5,3.3]],tz:[[[0,3.3],[-4.5,3.3],[-4.5,9],[0,9]],[[0,3.3],[4.5,3.3],[4.5,9],[0,9]],[[0,0],[-4.5,0],[-4.5,3.3],[0,3.3]],[[0,0],[4.5,0],[4.5,3.3],[0,3.3]]]},
  D:{name:'Diamante',desc:'1 al fondo, 2 a los lados y 1 colocador en la red.',bases:[[0,7.1],[-3,4.4],[3,4.4],[0,1.7]],pos:['Fondo','Izquierda','Derecha','Colocador'],
     zone:(x,d)=>d>6?0:d<3?3:x<0?1:2,pass:[0,1.9],lines:[[-4.5,6,4.5,6],[-4.5,3,4.5,3],[0,3,0,6]],tz:[[[-4.5,6],[4.5,6],[4.5,9],[-4.5,9]],[[0,3],[-4.5,3],[-4.5,6],[0,6]],[[0,3],[4.5,3],[4.5,6],[0,6]],[[-4.5,0],[4.5,0],[4.5,3],[-4.5,3]]]},
+ S:{name:'Clásica 3-3',desc:'3 adelante (izquierda, colocador al centro, derecha) y 3 atrás.',bases:[[-3,6.5],[3,6.5],[0,1.7],[-3,1.9],[3,1.9],[0,7]],pos:['Atrás izq.','Atrás der.','Colocador','Adelante izq.','Adelante der.','Atrás centro'],
+    zone:(x,d)=>d<3.3?(x<-1.5?3:x>1.5?4:2):(x<-1.5?0:x>1.5?1:5),pass:[0,1.8],lines:[[-1.5,0,-1.5,9],[1.5,0,1.5,9],[-4.5,3.3,4.5,3.3]],
+    tz:[[[-1.5,3.3],[-4.5,3.3],[-4.5,9],[-1.5,9]],[[1.5,3.3],[4.5,3.3],[4.5,9],[1.5,9]],[[-1.5,0],[1.5,0],[1.5,3.3],[-1.5,3.3]],[[-1.5,0],[-4.5,0],[-4.5,3.3],[-1.5,3.3]],[[1.5,0],[4.5,0],[4.5,3.3],[1.5,3.3]],[[-1.5,3.3],[1.5,3.3],[1.5,9],[-1.5,9]]]},
+ W6:{name:'W',desc:'5 reciben formando una W y el colocador espera en la red.',bases:[[-3.2,6.2],[3.2,6.2],[0,1.6],[-2,3.9],[2,3.9],[0,7.6]],pos:['Atrás izq.','Atrás der.','Colocador','Medio izq.','Medio der.','Fondo'],
+    zone:(x,d)=>d<2.8&&Math.abs(x)<1.8?2:d>=5.2?(Math.abs(x)<1.6?5:x<0?0:1):(x<0?3:4),pass:[0,1.8],lines:[[-4.5,5.2,4.5,5.2],[-1.6,5.2,-1.6,9],[1.6,5.2,1.6,9],[0,2.8,0,5.2],[-1.8,0,-1.8,2.8],[1.8,0,1.8,2.8],[-1.8,2.8,1.8,2.8]],
+    tz:[[[-1.6,5.2],[-4.5,5.2],[-4.5,9],[-1.6,9]],[[1.6,5.2],[4.5,5.2],[4.5,9],[1.6,9]],[[-1.8,0],[1.8,0],[1.8,2.8],[-1.8,2.8]],[[0,2.8],[-1.8,2.8],[-1.8,0],[-4.5,0],[-4.5,5.2],[0,5.2]],[[0,2.8],[1.8,2.8],[1.8,0],[4.5,0],[4.5,5.2],[0,5.2]],[[-1.6,5.2],[1.6,5.2],[1.6,9],[-1.6,9]]]},
  IT:{name:'T invertida',desc:'2 adelante bloquean; 1 atrás recibe toda la franja del fondo.',bases:[[-2.3,1.6],[2.3,1.6],[0,7.2]],pos:['Adelante izq.','Adelante der.','Fondo'],
     zone:(x,d)=>d>5.5?2:x<0?0:1,pass:[-1.3,1.8],lines:[[-4.5,5.5,4.5,5.5],[0,5.5,0,0]],t1:[[0,0],[4.5,0],[4.5,5.5],[0,5.5]],t2:[[-4.5,5.5],[4.5,5.5],[4.5,9],[-4.5,9]]}};
 const FORM=['Y','Y'];
-for(let i=0;i<4;i++)for(let t=0;t<2;t++){const p=makeP(t,t?0xff8a7a:0x8fd3f5,PRE[t][i]);p.slot=i;p.num0=[[3,10,6,9],[8,11,2,5]][t][i];T[t].push(p)}
+for(let i=0;i<6;i++)for(let t=0;t<2;t++){const p=makeP(t,t?0xff8a7a:0x8fd3f5,PRE[t][i]);p.slot=i;p.num0=[[3,10,6,9,4,12],[8,11,2,5,7,1]][t][i];T[t].push(p)}
 const TA=[[...T[0]],[...T[1]]];
 // ---- apariencia ----
 let CUS={name:'Jugador',jersey:'#8fd3f5',hair:'#6b3b1f',style:0,num:7,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a',accF:0,accFC:'#1b1b1b',accB:0,accBC:'#e0413a',ball:0,beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0};try{Object.assign(CUS,JSON.parse(localStorage.getItem('v3d_cus')||'{}'))}catch(e){}

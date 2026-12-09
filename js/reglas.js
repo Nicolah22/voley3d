@@ -6,9 +6,9 @@ let difficulty='normal';const dif=t=>(mode==='cpu'||(mode==='host'&&TOR.active))
 const SE={fuerte:.24,suave:.07,globo:.03},SFX={top:.22,flot:.3,sky:.1},GZ={fuerte:.07,suave:.11,globo:.13},SP={fuerte:1.5,suave:1.0,globo:.85};
 function blockerFor(t,X){const c=T[t].filter(p=>!isH(p));if(!c.length)return null;const fr=c.filter(p=>Math.abs(p.base.z)<3.2);return nearest(fr.length?fr:c,V(X,0,0))}
 function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6*VK,0,dz/l*6.6*VK);p.dashCd=.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
-let srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
+let badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
 // rotación real: todos sacan en orden (IA incluida); el que saca sigue mientras su equipo gane; al recuperar el saque rota al siguiente
-const SRVORD=n=>n===2?[1,0]:n===3?[1,0,2]:[1,0,3,2];
+const SRVORD=n=>n===2?[1,0]:n===3?[1,0,2]:n===4?[1,0,3,2]:[1,4,2,3,0,5];
 function setupServe(team){
   serveTeam=team;st='serve';fx('s','whi');rallyN=0;if(WXK==='viento'&&Math.random()<.5){newWind();updWindUI()}B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=roles.spot=null;lastP=null;blockWatch=null;
   T.forEach(t=>t.forEach(p=>{p.pos.copy(p.base);p.y=p.vy=0;p.tgt=p.base.clone();p.jumpAt=0;p.dashT=p.recT=0;p.g.rotation.x=0;p.hitT=0}));
@@ -131,7 +131,7 @@ function afterPoint(){const w=nextW;
   if(mode==='cpu'&&GAME!=='playa'&&!tut&&Math.random()<.4){const o=FL(GAME).filter(x=>x!==FORM[1]),nf=o[Math.random()*o.length|0];setForm(1,nf);say('CPU cambia a '+FORMS[nf].name,0)}
   setupServe(w);
 }
-function resetMatch(){srvIdx=[0,0];srvDone=[false,false];srvPrev=-1;score=[0,0];sets=[0,0];setNo=1;firstSrv=0;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=0});REC=[]}
+function resetMatch(){badRun=[0,0];srvIdx=[0,0];srvDone=[false,false];srvPrev=-1;score=[0,0];sets=[0,0];setNo=1;firstSrv=0;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=0});REC=[]}
 function contacts(){
   if(B.dead||cool>0||touches>=3)return;const side=B.p.z>0?0:1;if(side!==poss)return;
   const desc=B.p.y<B.prev.y,team=T[side];
@@ -170,7 +170,11 @@ function receive(p){
 function doSet(s){
   const side=s.team,sg=side?-1:1,h=s.hum;touch(s,'set');humansOf(side).forEach(x=>x.mine=false);roles.resp=roles.pt=null;
   let q=clamp((roles.passQ||0)+(s.dashT>0||s.recT>0?.35:0),0,1);roles.setQ=q;
-  if(!isH(s)&&q>.85&&!tut){say('No se pudo armar el ataque',side);freeBall(s);return}
+  let wild=false;
+  if(!isH(s)&&q>.85&&!tut){badRun[side]++;
+    if(badRun[side]>3&&Math.random()<.5){wild=true;if(teamHas(side)||teamHas(1-side))say('¡La intenta colocar igual!',-1)}
+    else{say('No se pudo armar el ataque',side);freeBall(s);return}}
+  else if(!isH(s))badRun[side]=0;
   const c=T[side].filter(p=>p!==s);let hit=null,type='alta';
   const front=c.reduce((a,p)=>Math.abs(p.base.z)<Math.abs(a.base.z)?p:a),backP=c.reduce((a,p)=>Math.abs(p.base.z)>Math.abs(a.base.z)?p:a);
   if(isH(s)){ // colocas tú: ← → alta, ↑ rápida, ↓ pipe
@@ -191,6 +195,9 @@ function doSet(s){
   else if(type==='pipe'){spl=[rnd(-.5,.5),4.4];tT=1.25;pk=5.1}
   else{const fxl=bxl<-.5?-2.6:bxl>.5?2.6:(sxl>0?-1.6:1.6);spl=[fxl+rnd(-.35,.35),rnd(.9,1.2)];tT=1.2;pk=4.8}
   if(q>.15){spl[0]=clamp(spl[0]+rnd(-1,1)*q*1.4,-4,4);spl[1]=clamp(spl[1]+rnd(0,1)*q*1.3,.8,6);tT+=q*.15}
+  // colocación forzada con un mal pase: o se va muy desplazada o se queda corta
+  if(wild){if(Math.random()<.5){spl[0]=clamp(spl[0]+(Math.random()<.5?-1:1)*rnd(2,3.4),-5.4,5.4);spl[1]=clamp(spl[1]+rnd(.6,2.6),.8,7.5);say('Colocación muy desviada',-1)}
+    else{spl=[sxl+(spl[0]-sxl)*rnd(.2,.45),Math.max(.6,lx(side,0)*0+Math.abs(s.pos.z)*rnd(.4,.7))];tT*=.8;pk=Math.max(2.6,pk-1.4);say('¡Le quedó corta!',-1)}}
   const X=lx(side,spl[0]),Z=sg*spl[1];
   launch(B.p.clone(),V(X,2.95,Z),pk,tT);touches=2;lastKind='set';lastSet=type;roles.hitter=hit;roles.spot={x:X,z:Z};s.tgt=s.base.clone();
   const blP=(type==='rapida'?.25:type==='pipe'?.35:.72)+q*.2;

@@ -26,7 +26,7 @@ function act(h,k,v){if(!h)return;
   else if(k==='k'){if(GZ[v]!=null)h.serveKind=v}
   else if(k==='team'&&TORM&&v===1){note(h,'En el torneo todos juegan juntos en el equipo azul')}
   else if(k==='team'){if(mode==='menu'&&(v===0||v===1)&&v!==h.team&&humansOf(v).length>=NOF(menuGame)){note(h,'El equipo '+(v?'rojo':'azul')+' ya está lleno')}
-   else if(mode==='menu'&&(v===0||v===1)&&v!==h.team){h.team=v;const used=humansOf(v).filter(x=>x!==h).map(x=>x.slot);h.slot=[1,0,2,3].find(s=>!used.includes(s)&&s<NOF(menuGame));note(h,'Ahora estás en el equipo '+(v?'rojo':'azul'));lobbyChanged()}}
+   else if(mode==='menu'&&(v===0||v===1)&&v!==h.team){h.team=v;const used=humansOf(v).filter(x=>x!==h).map(x=>x.slot);h.slot=[1,0,2,3,4,5].find(s=>!used.includes(s)&&s<NOF(menuGame));note(h,'Ahora estás en el equipo '+(v?'rojo':'azul'));lobbyChanged()}}
   else if(k==='cu'){h.cus=v;looksKey='';lobbyChanged()}
   else if(k==='ready'){if(mode==='menu'){h.ready=!!v;lobbyChanged()}}
   else if(k==='f'&&mode==='menu'){if(FORMS[v]&&FL(menuGame).includes(v)&&v!=='P'&&isCap(h)){h.form=v;lobbyChanged()}}
