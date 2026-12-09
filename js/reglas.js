@@ -53,7 +53,7 @@ function doServe(h){
     else if(kind==='suave'&&q>=.25){eff='flot';q=Math.random()<.5?.2:.5}} // pasito en rojo: flotado, a veces se va
   else{const D=dif(t);kind=['fuerte','suave','globo'][Math.random()*3|0];q=Math.random()<D.sFail?.4:Math.random()*.15;if(Math.random()<D.sFx){eff={fuerte:'top',suave:'flot',globo:'sky'}[kind];q=0}}
   let tx=h?h.sAim.x:rnd(-3.8,3.8),tz=h?h.sAim.z:-sg*rnd(2.5,8.3);
-  if(tut&&!h){const me=LH().p;kind=tut.count<2?'suave':'fuerte';q=.03;eff=null;tx=clamp(me.pos.x+rnd(-.7,.7),-4,4);tz=clamp(me.pos.z+rnd(-.6,.6),1.5,8.5)}
+  if(tut&&!h){const me=LH().p,id=tut.L.id;kind=id==='flot'?'suave':id==='wind'?'globo':tut.count<2?'suave':'fuerte';q=.03;eff=id==='flot'?'flot':null;tx=clamp(me.pos.x+rnd(-.7,.7),id==='wind'?-2.4:-4,id==='wind'?2.4:4);tz=clamp(me.pos.z+rnd(-.6,.6),1.5,8.5);if(id==='wind')tx=clamp(tx-WIND*1.1,-3.2,3.2)}
   if(kind==='suave'&&!(tut&&!h))tz=-sg*clamp(Math.abs(tz),1.5,4.2);
   const from=V(s.pos.x+.3*sg,kind==='fuerte'?3.1:2.5,s.pos.z),G=GZ[kind];
   touch(s,'serve');if(kind==='fuerte'&&s.y===0)s.vy=JV;
@@ -62,7 +62,7 @@ function doServe(h){
   else{if(q>=G){tx+=rnd(-1.3,1.3);tz+=rnd(-1.2,1.2)}const to=V(tx,R,tz);
     if(eff==='top')launch(from,to,clearPeak(from,to,2.4),.82);
     else if(eff==='flot'){launch(from,to,clearPeak(from,to,4)+.45,1.4);B.wob=rnd(.5,.85)*(Math.random()<.5?-1:1);B.wf=Math.random()<.5?2:3;
-      if(Math.random()<.6){const d=rnd(.9,1.9)*(Math.random()<.5?-1:1),nx=clamp(B.to.x+d,-5.3,5.3);B.brk=nx-B.to.x;B.to.x=nx;if(B.land)B.land.x+=B.brk;T[1-t].forEach(p=>{if(!isH(p))p.react+=.15})}}
+      if(Math.random()<.6||(tut&&tut.L.id==='flot'&&!h)){const d=rnd(.9,1.9)*(Math.random()<.5?-1:1),nx=clamp(B.to.x+d,-5.3,5.3);B.brk=nx-B.to.x;B.to.x=nx;if(B.land)B.land.x+=B.brk;T[1-t].forEach(p=>{if(!isH(p))p.react+=.15})}}
     else if(eff==='sky')launch(from,V(tx,R,-sg*clamp(Math.abs(tz)+1.2,3,8.6)),11.5,3.0);
     else if(kind==='fuerte')launch(from,to,clearPeak(from,to,3),1.0);else if(kind==='suave')launch(from,to,clearPeak(from,to,4)+.5,1.25);else launch(from,to,9,2.5)}
   if(eff)say({top:'¡Saque con efecto!',flot:'Saque flotado',sky:'¡Globo al cielo!'}[eff],-1);
@@ -72,7 +72,7 @@ function doServe(h){
   fx('s','srv',kind==='fuerte'?.9:kind==='globo'?.3:.55);
   st='play';poss=t;touches=3;lastKind='serve';lastServe=kind;lastSfx=eff;lastTeam=t;s.tgt=s.base.clone();sendOver(t);
   if(eff==='flot')T[1-t].forEach(p=>{if(!isH(p))p.react+=.22});
-  if(tut&&!h&&B.land){const me=LH().p;roles.resp=me;roles.pt=V(B.land.x,0,B.land.z);LH().mine=true;T[0].forEach(p=>{if(p!==me)p.tgt=p.base.clone()})}
+  if(tut&&!h&&B.land){const me=LH().p;roles.resp=me;roles.pt=V(B.land.x-(tut.L.id==='flot'?B.brk||0:0),0,B.land.z);LH().mine=true;T[0].forEach(p=>{if(p!==me)p.tgt=p.base.clone()})}
 }
 function updBall(dt){
   B.prev.copy(B.p);B.t+=dt;posAt(B.t/B.T,B.p);
@@ -231,7 +231,7 @@ function spike(h,pw){
   else{const to=V(tg.x,R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*(1.25-.5*pw));lastKind='spike';lastPow=pw;
     say(pw>.75?'⚡ ¡REMATE CARGADO!':pw<.35?'Remate suave':'¡REMATE!');spikeFx(pw);
     if(pw>.75){B.strong=true;p.powT=.42;hitStop=.07;fx('pw',r2(B.p.x),r2(B.p.y),r2(B.p.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z))}}
-  touches=3;sendOver(t);if(tut)tutEv('spike',{pw,tip:pw<.2});
+  touches=3;sendOver(t);if(tut)tutEv('spike',{pw,tip:pw<.2,met:!!B.special});
 }
 function freeBall(p){
   const sg=p.team?-1:1,h=p.hum;touch(p,'recv');

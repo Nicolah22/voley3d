@@ -2,10 +2,10 @@
 const inp={x:0,z:0},aimV={x:0,y:0,used:false},keys={};let joyOn=false;
 function send(k,v){if(mode==='guest'){if(conn&&conn.open)conn.send({t:'b',k,v})}else if(LH())act(LH(),k,v)}
 const joy=$('joy'),knob=$('knob'),jz=$('jz');let jid=null,ox=0,oy=0;
-function joyHome(){joy.style.left='110px';joy.style.top=(innerHeight-120)+'px';knob.style.transform=''}
+function joyHome(){const[x,y]=typeof joyHomePos==='function'?joyHomePos():[110,innerHeight-120];joy.style.left=x+'px';joy.style.top=y+'px';knob.style.transform=''}
 joyHome();addEventListener('resize',()=>{if(jid===null)joyHome()});
 jz.addEventListener('pointerdown',e=>{e.preventDefault();if((mode==='guest'?gS.st:st)==='replay'){send('x');return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;joy.style.left=ox+'px';joy.style.top=oy+'px';joyOn=true;try{jz.setPointerCapture(jid)}catch(_){}});
-jz.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;let dx=e.clientX-ox,dy=e.clientY-oy;const l=Math.hypot(dx,dy),m=55;if(l>m){dx*=m/l;dy*=m/l}
+jz.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;let dx=e.clientX-ox,dy=e.clientY-oy;const l=Math.hypot(dx,dy),m=typeof JR==='function'?JR():55;if(l>m){dx*=m/l;dy*=m/l}
   knob.style.transform=`translate(${dx}px,${dy}px)`;inp.x=dx/m;inp.z=dy/m});
 const jEnd=e=>{if(e.pointerId!==jid)return;jid=null;joyOn=false;inp.x=inp.z=0;joyHome()};
 jz.addEventListener('pointerup',jEnd);jz.addEventListener('pointercancel',jEnd);

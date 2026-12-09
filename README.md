@@ -36,6 +36,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `js/personalizar.js` | Pantalla Personalizar: pestañas, tarjetas con foto, podio |
 | `js/online.js` | Multijugador: sala, código, partida rápida, snapshots, reconexión |
 | `js/entrada.js` | Teclado y controles configurables |
+| `js/ajustes.js` | Ajustes de controles táctiles: tamaño, opacidad, sensibilidad, zurdo y editor para mover botones |
 | `js/main.js` | Arranque |
 
 ## Dónde tocar

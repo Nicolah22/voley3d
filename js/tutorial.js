@@ -4,10 +4,14 @@ const LES=[
  {id:'set',slot:2,goal:4,name:'Colocar a voluntad',sub:'Elige a quién colocas',txt:''},
  {id:'auto',slot:1,goal:3,name:'Remate automático',sub:'Mantén GOLPE y listo',txt:'Cuando te coloquen, solo MANTÉN GOLPE presionado: tu jugador salta solo en el momento justo y remata cuando la pelota le llega. Mientras más lo mantienes, más fuerte.'},
  {id:'aim',slot:1,goal:3,name:'Apuntar el remate',sub:'Arrastra sobre GOLPE',txt:'Mantén GOLPE y, sin soltarlo, arrastra el dedo: la mira roja muestra a dónde va. Ponla en el círculo amarillo; el salto sale solo, no tienes que soltar a tiempo.'},
- {id:'power',slot:1,goal:3,name:'Remate fuerte',sub:'Carga la barra',txt:'Mantén GOLPE hasta llenar la barra de fuerza (puedes seguir manteniéndolo): el salto sale solo en el momento justo. Barra llena = remate fuerte.'},
+ {id:'power',slot:1,goal:3,name:'Remate cargado',sub:'Llena la barra y brilla',txt:'Mantén GOLPE hasta llenar la barra de fuerza: cuando pasa de 3/4 tu jugador se envuelve en un aura eléctrica y el remate sale CARGADO (rayo, más rápido y difícil de recibir). El salto sale solo.'},
+ {id:'meteor',slot:1,goal:2,name:'Meteoro ⚡',sub:'El golpe especial',txt:''},
  {id:'tip',slot:1,goal:3,name:'Finta',sub:'Toque rápido sobre el bloqueo',txt:'Cuando te coloquen, da solo un TOQUE RÁPIDO a GOLPE (sin mantenerlo): saltas solo en el momento justo y la dejas caer corta detrás del bloqueo.'},
  {id:'block',slot:2,goal:2,name:'Bloqueo dirigido',sub:'Tapa diagonal o línea',txt:''},
  {id:'serve',slot:1,goal:2,name:'Saque con efecto',sub:'La línea morada',txt:'Elige un saque y toca GOLPE justo cuando la aguja pase por la LÍNEA MORADA de la barra. Fuerte = con efecto, Pasito = flotado, Globo = al cielo.'},
+ {id:'flot',slot:1,goal:3,name:'Recibir el flotado',sub:'Espera el quiebre',txt:'La CPU te saca FLOTADO: la pelota se mueve, el círculo de caída aparece tarde y al final puede quebrarse a un lado. No te quedes clavado: mírala, espera el quiebre y muévete hacia donde cae. Toca GOLPE al llegar.'},
+ {id:'wind',slot:1,goal:3,name:'Jugar con viento',sub:'Sigue el círculo',txt:''},
+ {id:'pos',slot:1,goal:2,name:'Cambiar de puesto',sub:'Dentro del partido',txt:''},
  {id:'dash',slot:1,goal:3,name:'Dash',sub:'Tírate por el balón',txt:'La pelota va a caer lejos de ti. Toca DASH apenas la veas (mejor con el joystick hacia la pelota) para tirarte y salvarla.'}];
 const SETW=[['izq','Coloca a la IZQUIERDA: ponte en el círculo y ARRASTRA GOLPE hacia ← antes de que llegue la pelota'],['der','Coloca a la DERECHA: arrastra GOLPE hacia →'],['rapida','RÁPIDA al centro: arrastra GOLPE hacia ↑'],['pipe','PIPE de zaguero: arrastra GOLPE hacia ↓']];
 const AIMT=[[-3,-7.4,'diagonal profunda'],[3.3,-6.8,'por la línea'],[-2.2,-3,'corta al centro'],[1.5,-8,'al fondo']];
@@ -17,22 +21,32 @@ function tutText(){const L=tut.L;
   if(L.id==='set')return SETW[tut.count%4][1];
   if(L.id==='block')return `El rival va a rematar ${tut.blName}. Párate en la red frente a él, SALTA cuando él salte y mantén el joystick ${tut.blArrow} para tapar ese lado.`;
   if(L.id==='aim'&&tut.tgt)return L.txt+' Objetivo: '+tut.tgt[2]+'.';
+  if(L.id==='meteor')return tut.armed?'¡ARMADO! Ahora mantén GOLPE y remata: sale un METEORO de fuego casi imposible de recibir.':'Tu barra ⚡ ya está llena (en partido se llena con recepciones perfectas y buenas jugadas). Toca el botón ⚡ (encima de GOLPE) para armar el METEORO.';
+  if(L.id==='wind')return `Hay VIENTO ${WIND>0?'→':'←'} (mira el indicador 🌬 arriba). La pelota se va desviando mientras vuela; el círculo azul ya tiene en cuenta el viento: síguelo a él, no a la pelota, y toca GOLPE al llegar.`;
+  if(L.id==='pos'){const nm=(FORMS[FORM[0]]||FORMS.Y).pos[tut.want]||'';return `Antes de cada saque puedes cambiar de puesto sin salir del partido: toca «${nm}» en la barra de arriba. (En partido también puedes cambiar la formación ahí mismo.)`}
   return L.txt}
 function updTut(){if(!tut)return;
   if(tut.free){const m=1+Math.min(tut.streak>0?tut.streak-1:0,4)*.25;$('tutT').textContent=`${tut.name} · ⏱ ${Math.max(0,Math.ceil(tut.time))} s · ${tut.score} pts`;
     $('tutpr').innerHTML=tut.streak>1?`<span class="tsc">🔥 Racha ${tut.streak} · x${m.toFixed(2)}</span>`:'';$('tutX').textContent=document.body.classList.contains('kb')?kbText(tutText()):tutText();return}
   $('tutT').textContent=tut.L.name+' · '+Math.min(tut.count,tut.L.goal)+'/'+tut.L.goal;
   $('tutpr').innerHTML=Array.from({length:tut.L.goal},(_,i)=>`<i class="${i<tut.count?'ok':''}"></i>`).join('');$('tutX').textContent=document.body.classList.contains('kb')?kbText(tutText()):tutText()}
-function buildLessons(){$('lesl').innerHTML=LES.map((l,i)=>`<button data-l="${i}" class="${tutDone[l.id]?'done':''}">${l.name}<small>${l.sub}</small></button>`).join('')}
+const NEWL=['power','meteor','flot','wind','pos'];
+function buildLessons(){$('lesl').innerHTML=LES.map((l,i)=>`<button data-l="${i}" class="${tutDone[l.id]?'done':''}">${!tutDone[l.id]&&NEWL.includes(l.id)?'<i class="nw">NUEVO</i>':''}${l.name}<small>${l.sub}</small></button>`).join('');
+  $('tutp').querySelector('h2').textContent=`Tutorial · ${LES.filter(l=>tutDone[l.id]).length}/${LES.length} lecciones completadas`}
 $('lesl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)tutStart(+b.dataset.l)});
 
 $('tutQ').addEventListener('click',()=>tutExit(false));$('tutL').addEventListener('click',()=>tutExit(false));
 function tutStart(i,free){initAudio();const L=LES[i];setGame('sala');mode='cpu';LT=0;MYHID=0;HU.length=0;const th=mkH(0,true,0);th.cus=CUS;th.form='Y';th.slot=L.slot;HU.push(th);
-  setForm(0,'Y');setForm(1,'Y');tut={L,count:0,round:0,next:0,ok:false,done:false,pend:null,prevDif:difficulty,free:!!free,time:60,score:0,streak:0,name:free?(TRAIN.find(x=>x[0]===L.id)||[0,L.name])[1]:L.name};difficulty='facil';resetMatch();
+  setForm(0,'Y');setForm(1,'Y');tut={L,count:0,round:0,next:0,ok:false,done:false,pend:null,prevDif:difficulty,free:!!free,time:60,score:0,streak:0,name:free?(TRAIN.find(x=>x[0]===L.id)||[0,L.name])[1]:L.name};difficulty='facil';tut.wx=[WXK,WIND];WXK=L.id==='wind'?'viento':'sol';WIND=0;resetMatch();applyArena();
   hideMenu();$('tut').style.display='block';$('lb').textContent='CPU';$('tutL').textContent=free?'Otro ejercicio':'Otra lección';tutRound()}
-function tutExit(done){if(!tut)return;difficulty=tut.prevDif;const fr=tut.free,res=tut.res;tut=null;$('tut').style.display='none';tgtM.visible=tgtO.visible=false;
-  mode='menu';st='menu';HU.length=0;B.on=false;menuPreview();$('ov').style.display='grid';scr(fr?'train':'tutorial');
+function tutExit(done){if(!tut)return;difficulty=tut.prevDif;WXK=tut.wx[0];WIND=tut.wx[1];const fr=tut.free,res=tut.res;tut=null;$('tut').style.display='none';tgtM.visible=tgtO.visible=false;
+  mode='menu';st='menu';HU.length=0;B.on=false;menuPreview();applyArena();$('ov').style.display='grid';scr(fr?'train':'tutorial');
   if(done)$('ovP').textContent=fr?(res||'¡Buen entrenamiento!'):'¡Lección completada!'}
+function tutAtk(){const L=tut.L,h=LH(),me=h.p;st='play';const s=T[0][2];s.pos.set(0,0,1.2);me.pos.set(2.4,0,3.4);
+    launch(V(0,2,1.2),V(2.6,2.95,1.0),4.9,1.55);touches=2;poss=0;lastTeam=0;lastP=s;lastKind='set';roles.hitter=me;roles.spot={x:2.6,z:1};h.mine=true;h.aimUsed=false;h.attackPow=0;
+    if(L.id==='aim'){tut.tgt=tut.free?[rnd(-3.6,3.6),-rnd(2.6,8.2),'donde está el círculo']:AIMT[tut.round%AIMT.length];[tgtM,tgtO].forEach(m=>{m.visible=true;m.position.x=tut.tgt[0];m.position.z=tut.tgt[1]})}
+    if(L.id!=='aim'&&L.id!=='auto'){const bl=blockerFor(1,2.6);if(bl){bl.pos.set(2.4,0,-.8);bl.tgt=V(2.6,0,-.6);bl.react=0;bl.jumpAt=gt+1.55-.32}}
+  T[0].forEach(p=>{if(!isH(p)&&p!==lastP)p.tgt=p.base.clone()})}
 function freezeMates(){T[0].forEach(p=>{if(!isH(p)){p.tgt=p.pos.clone();p.react=99}})}
 function tutRound(){const L=tut.L,h=LH();tut.ok=false;tut.next=0;tut.pend=null;tut.round++;tgtM.visible=tgtO.visible=false;
   setupServe(1);pause=99;const me=h.p;
@@ -41,10 +55,10 @@ function tutRound(){const L=tut.L,h=LH();tut.ok=false;tut.next=0;tut.pend=null;t
   else if(L.id==='set'){st='play';const pas=T[0][0];pas.pos.set(-2.2,0,5.5);me.pos.set(0,0,1.9);
     launch(V(pas.pos.x,1,pas.pos.z),V(rnd(-.3,.3),2,2.1),4.4,1.5);touches=1;poss=0;lastTeam=0;lastP=pas;lastKind='pass';
     roles.resp=me;roles.pt=V(B.to.x,0,B.to.z);h.mine=true;tut.want=SETW[tut.count%4][0]}
-  else if(L.id==='aim'||L.id==='power'||L.id==='tip'||L.id==='auto'){st='play';const s=T[0][2];s.pos.set(0,0,1.2);me.pos.set(2.4,0,3.4);
-    launch(V(0,2,1.2),V(2.6,2.95,1.0),4.9,1.55);touches=2;poss=0;lastTeam=0;lastP=s;lastKind='set';roles.hitter=me;roles.spot={x:2.6,z:1};h.mine=true;h.aimUsed=false;h.attackPow=0;
-    if(L.id==='aim'){tut.tgt=tut.free?[rnd(-3.6,3.6),-rnd(2.6,8.2),'donde está el círculo']:AIMT[tut.round%AIMT.length];[tgtM,tgtO].forEach(m=>{m.visible=true;m.position.x=tut.tgt[0];m.position.z=tut.tgt[1]})}
-    if(L.id!=='aim'&&L.id!=='auto'){const bl=blockerFor(1,2.6);if(bl){bl.pos.set(2.4,0,-.8);bl.tgt=V(2.6,0,-.6);bl.react=0;bl.jumpAt=gt+1.55-.32}}}
+  else if(L.id==='aim'||L.id==='power'||L.id==='tip'||L.id==='auto')tutAtk();
+  else if(L.id==='meteor'){h.spec=1;h.specArm=false;tut.armed=false}
+  else if(L.id==='pos'){const c=[0,1,2].filter(i=>i!==h.slot&&(FORMS[FORM[0]]||FORMS.Y).pos[i]);tut.want=c[tut.round%c.length]}
+  else if(L.id==='flot'||L.id==='wind'){pause=1.0;if(L.id==='wind'){WIND=rnd(.8,1)*(tut.round%2?1:-1);updWindUI()}}
   else if(L.id==='block'){st='play';me.pos.set(0,0,1.2);const s=T[1][2],hit=T[1][tut.round%2],X=hit.base.x>0?2.6:-2.6,diag=tut.round%3!==1;
     s.pos.set(0,0,-1.5);hit.pos.set(X,0,-3.2);launch(V(0,2,-1.5),V(X,2.95,-1),4.8,1.7);touches=2;poss=1;lastTeam=1;lastP=s;lastKind='set';
     roles.hitter=hit;hit.tgt=V(X,0,-1.35);hit.react=0;hit.jumpAt=gt+1.7-.37;
@@ -52,7 +66,7 @@ function tutRound(){const L=tut.L,h=LH();tut.ok=false;tut.next=0;tut.pend=null;t
   else if(L.id==='dash'){st='play';me.pos.set(0,0,4.6);freezeMates();T[0].forEach(p=>{if(!isH(p))p.pos.set(p.base.x>0?4.2:-4.2,0,8.6)});
     const sd=tut.round%2?1:-1,tx=clamp(me.pos.x+sd*rnd(2.7,3.3),-4.2,4.2),tz=me.pos.z+rnd(-.5,.5);
     {const f=V(rnd(-2,2),2.6,-3),to=V(tx,R,tz);launch(f,to,clearPeak(f,to,3)+.45,1.25)}touches=3;poss=1;lastTeam=1;lastKind='free';lastP=T[1][0];roles.resp=me;roles.pt=V(tx,0,tz);h.mine=true}
-  if(L.id!=='dash'&&L.id!=='serve')T[0].forEach(p=>{if(!isH(p)&&p!==lastP)p.tgt=p.base.clone()});
+  if(L.id!=='dash'&&L.id!=='serve'&&L.id!=='meteor'&&L.id!=='pos')T[0].forEach(p=>{if(!isH(p)&&p!==lastP)p.tgt=p.base.clone()});
   updTut();
 }
 function tutRes(ok,msg,pts){if(!tut||tut.ok)return;
@@ -64,18 +78,23 @@ function tutEv(k,d){if(!tut||tut.ok)return;const id=tut.L.id;
   if(id==='set'&&k==='set'){const ok=d===tut.want,nm={izq:'izquierda (←)',der:'derecha (→)',rapida:'rápida (↑)',pipe:'pipe (↓)',none:'ninguna: no moviste el joystick'};tutRes(ok,ok?'¡Bien colocada!':'Colocaste '+nm[d])}
   else if(id==='aim'&&k==='spike'){if(d.tip){tutRes(false,'Eso fue finta: mantén GOLPE');return}const dd=Math.hypot(B.land.x-tut.tgt[0],B.land.z-tut.tgt[1]);tutRes(dd<1.9,dd<1?'¡En el centro!':dd<1.9?'¡Justo ahí!':'Quedó a '+dd.toFixed(1)+' m del objetivo',dd<1?20:10)}
   else if(id==='auto'&&k==='spike')tutRes(true,d.tip?'¡Bien! (eso fue finta; mantenlo más para rematar)':'¡Remate automático!')
-  else if(id==='power'&&k==='spike')tutRes(d.pw>.75,d.pw>.75?'¡Remate fuerte!':d.tip?'Eso fue finta: mantén GOLPE más tiempo':'Te faltó carga: llena la barra antes de soltar')
+  else if(id==='meteor'&&k==='arm'){tut.armed=true;tutAtk();updTut()}
+  else if(id==='meteor'&&k==='spike')tutRes(!!d.met,d.met?'☄️ ¡METEORO!':d.tip?'Eso fue finta: MANTÉN GOLPE':'Sin meteoro: arma ⚡ antes de rematar')
+  else if(id==='pos'&&k==='pos'){const nm=(FORMS[FORM[0]]||FORMS.Y).pos[d]||'';tutRes(d===tut.want,d===tut.want?'¡Ahora juegas de '+nm+'!':'Ese no: busca «'+((FORMS[FORM[0]]||FORMS.Y).pos[tut.want]||'')+'»')}
+  else if(id==='power'&&k==='spike')tutRes(d.pw>.75,d.pw>.75?'⚡ ¡Remate cargado!':d.tip?'Eso fue finta: mantén GOLPE más tiempo':'Te faltó carga: llena la barra antes de soltar')
   else if(id==='tip'&&k==='spike')tutRes(d.tip,d.tip?'¡Finta!':'Eso fue remate: solo un toque rápido')
   else if(id==='block'&&k==='block')tutRes(true,'¡Bloqueado!')
   else if(id==='serve'&&k==='serve')tutRes(!!d,d?'¡Saque con efecto!':'Sin efecto: para la aguja en la línea morada')
 }
 function tutRecv(perf,pressed,dash){if(!tut)return;const id=tut.L.id;
   if(id==='recv'){tut.pend={t:gt,perf,early:pressed&&!perf}}
+  else if(id==='flot'||id==='wind')tut.pend={t:gt,perf,any:id}
   else if(id==='dash')tutRes(dash,dash?'¡Salvada con dash!':'La alcanzaste sin dash; la próxima usa DASH')}
 function tutLanded(inb,side){if(!tut)return;st='point';pause=99;
   if(!tut.ok){const id=tut.L.id;
     const m={auto:'No le pegaste: mantén GOLPE desde que te colocan y párate en el círculo azul',recv:'No llegaste: párate dentro del círculo azul',set:'No llegaste a la pelota',aim:'No le pegaste: suelta GOLPE para saltar a tiempo',power:'No le pegaste: suelta GOLPE para saltar a tiempo',
-      tip:'No le pegaste: un toque rápido a GOLPE cuando venga',block:'No lo bloqueaste: salta cuando él salte, frente a él',dash:'Se cayó: toca DASH apenas la veas',serve:'Intenta otra vez'}[id];
+      tip:'No le pegaste: un toque rápido a GOLPE cuando venga',block:'No lo bloqueaste: salta cuando él salte, frente a él',dash:'Se cayó: toca DASH apenas la veas',serve:'Intenta otra vez',
+      meteor:'No le pegaste: mantén GOLPE apenas te coloquen',flot:'Se quebró y no llegaste: espera el quiebre y muévete hacia donde cae',wind:'El viento la movió: sigue el círculo azul, no la pelota',pos:'Intenta otra vez'}[id];
     if(id==='serve'){tut.next=1.2}else tutRes(false,m)}
   if(!tut.next)tut.next=1.3}
 function tutTick(dt){
@@ -83,6 +102,21 @@ function tutTick(dt){
     if(tut.time<=0){tut.end=true;tut.done=true;tut.next=2.4;const id=tut.L.id,rec=tut.score>(trBest[id]||0);if(rec){trBest[id]=tut.score;try{localStorage.setItem('v3d_trb',JSON.stringify(trBest))}catch(e){}}
       tut.res=`${tut.name}: ${tut.score} pts`+(rec&&tut.score?' · ¡NUEVO RÉCORD!':'');say('¡Tiempo! '+tut.score+' pts'+(rec&&tut.score?' · ¡RÉCORD!':''),0);fx('s',rec&&tut.score?'win':'whi');updTut()}}
   if(tut.pend&&gt-tut.pend.t>.5){const p=tut.pend;tut.pend=null;
+    if(p.any){const fl=p.any==='flot';tutRes(true,p.perf?(fl?'¡Perfecta contra el flotado!':'¡Perfecta con viento!'):(fl?'¡La sacaste!':'¡Bien leída!')+' (toca GOLPE justo al llegar para que sea perfecta)');return}
     tutRes(p.perf,p.perf?'¡Recepción perfecta!':p.late?'Muy tarde: toca GOLPE un poquito antes':p.early?'Muy pronto: espera a que llegue':'Te faltó tocar GOLPE al llegar')}
   if(tut.next>0){tut.next-=dt;if(tut.next<=0){if(tut.done)tutExit(true);else tutRound()}}
 }
+
+// ---- Bienvenida la primera vez que se abre el juego ----
+const INTRO=[['🏐','¡Bienvenido a Voley 3D!','Voley arcade con solo dos botones principales. Juega de 2 vs 2 en la playa hasta 6 vs 6 en cancha gigante, contra la CPU o con amigos.'],
+ ['🕹️','Muévete y recibe','El joystick (lado izquierdo de la pantalla) mueve a tu jugador. Párate en el círculo azul y toca GOLPE justo cuando llegue la pelota: pase perfecto.'],
+ ['💥','Remata','Mantén GOLPE y arrastra para apuntar: el salto sale solo. Barra llena = remate cargado. Llena el botón ⚡ con buenas jugadas y lanza un METEORO.'],
+ ['⚙️','A tu medida','En Opciones puedes agrandar o mover los botones, cambiar la sensibilidad del joystick o jugar en modo zurdo. ¿Practicamos primero?']];
+let inI=0;
+function introShow(i){inI=i;const[e,t,p]=INTRO[i];$('inE').textContent=e;$('inT').textContent=t;$('inP').textContent=p;
+  $('inD').innerHTML=INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');const last=i===INTRO.length-1;
+  $('inN').textContent=last?'¡Jugar ya!':'Siguiente';$('inS').style.display=last?'none':'';$('intro').style.display='grid'}
+function introEnd(go){$('intro').style.display='none';try{localStorage.setItem('v3d_intro','1')}catch(e){}if(go)scr(go)}
+$('inN').addEventListener('click',()=>{initAudio();if(inI<INTRO.length-1)introShow(inI+1);else introEnd('modes')});
+$('inS').addEventListener('click',()=>introEnd());$('inTut').addEventListener('click',()=>{initAudio();introEnd('tutorial')});
+setTimeout(()=>{let seen=false;try{seen=!!localStorage.getItem('v3d_intro')||Object.keys(tutDone).length>0}catch(e){}if(!seen&&mode==='menu'&&SCR==='home'&&!navigator.webdriver)introShow(0)},500);

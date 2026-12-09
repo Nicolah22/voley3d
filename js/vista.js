@@ -37,11 +37,11 @@ function applyView(v,dt){
   // fuerza
   if(v.cg){setUI('chg','display','flex');setUI('chgf','width',Math.round(v.cg[0]*100)+'%');setTxt('chgl',v.cg[1]?'Fuerza':'Fuerza lista')}else setUI('chg','display','none');
   // barra de formación + selección
-  setUI('fbar','display',v.fb&&!tut?'flex':'none');
+  setUI('fbar','display',v.fb&&(!tut||tut.L.id==='pos')?'flex':'none');
   const key=v.f+v.sl+v.sk+v.cp;if(key!==uiKey){uiKey=key;
     document.querySelectorAll('#fbar [data-f]').forEach(b=>{b.classList.toggle('sel',b.dataset.f===v.f);b.style.display=FL(GAME).includes(b.dataset.f)?'':'none'});
     document.querySelectorAll('#fbar [data-s]').forEach(b=>{const l=FORMS[v.f].pos[+b.dataset.s];b.textContent=l||'';b.style.display=l?'':'none';b.classList.toggle('sel',+b.dataset.s===v.sl)});
-    $('fbar').firstElementChild.style.display=v.f==='P'||v.cp===0?'none':'flex';
+    $('fbar').firstElementChild.style.display=v.f==='P'||v.cp===0||tut?'none':'flex';
     document.querySelectorAll('.kinds button').forEach(b=>b.classList.toggle('sel',b.dataset.k===v.sk));$('mg').style.width=(GZ[v.sk]*200)+'%'}
   drawZones(LT,v.f,v.sl);
   setUI('setc','display',v.sd?'grid':'none');setUI('aimc','display',v.ad?'block':'none');

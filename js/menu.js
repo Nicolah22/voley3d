@@ -53,7 +53,7 @@ function scr(n){SCR=n;document.body.classList.toggle('mz',n==='modes'||n==='aren
   if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',create:'Configura tu partida',play:(GCFG[menuGame]||GCFG.sala).n+' · '+((ARENAS[arenaKey(menuGame)].find(a=>a[0]===ARN[arenaKey(menuGame)])||[0,''])[1])+' · contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega'}[n]||''}
   if(n==='play')$('psum').innerHTML='<b>'+(GCFG[menuGame]||GCFG.sala).n+'</b> · '+((ARENAS[arenaKey(menuGame)].find(a=>a[0]===ARN[arenaKey(menuGame)])||[0,''])[1])+' <span>· formación y posición se eligen dentro del partido</span>';
   if(n==='tour')tourUI();if(n==='train')trainUI();
-  if(n==='tutorial')buildLessons();if(n==='custom')custUI();if(n==='options'){optUI();rebind=null;keysUI()}
+  if(n==='tutorial')buildLessons();if(n==='custom')custUI();if(n==='options'){optUI();if(typeof ctlUI==='function')ctlUI();rebind=null;keysUI()}
   if(n==='online'&&!lobby)nstat('Partida rápida, o crea una sala y pasa el código.')}
 function panel(id){const m={ovL:'home',netp:'online',tutp:'tutorial',custp:'custom',stats:'over',optp:'options'};scr(m[id]||'home')}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>scr(b.dataset.go)));
