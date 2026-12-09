@@ -9,7 +9,7 @@ function render(dt){
   bsh.position.set(ball.position.x,.025,ball.position.z);const kk=clamp(1.4-ball.position.y*.12,.5,1.4);bsh.scale.set(kk,kk,1);
   const lastB=bHist[(bHn+15)%16];const spd=lastB.distanceTo(ball.position)/Math.max(dt,.001);bHist[bHn].copy(ball.position);bHn=(bHn+1)%16;
   trail.forEach((m,i)=>{const hp=bHist[(bHn+16-1-(i+1)*2)%16];m.visible=spd>11&&S==='play';if(m.visible)m.position.copy(hp)});
-  updFx(dt);applyLooks();const ovOn=$('ov').style.display!=='none';$('kbl').classList.toggle('show',!ovOn&&mode!=='menu');setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
+  updFx(dt);applyLooks();updFaces();const ovOn=$('ov').style.display!=='none';$('kbl').classList.toggle('show',!ovOn&&mode!=='menu');setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
   applyView(mode==='guest'?gS.v:(LH()?viewFor(LH()):null),dt);
   setUI('repl','display',S==='replay'?'block':'none');
   {const on=(mode==='host'||mode==='guest')&&pingMs!=null;setUI('lat','display',on?'block':'none');if(on){setTxt('lat',pingMs+' ms');setUI('lat','color',pingMs<100?'#7dff9a':pingMs<200?'#ffe14d':'#ff8a7a')}}
@@ -23,8 +23,14 @@ function render(dt){
     cam.position.lerp(tv.set(camX,(por?10.5:7.6)+camS*1.8,s*((por?19:16.8)+camS*4.5)),Math.min(1,dt*6));
     if(shake>0){shake-=dt;cam.position.x+=rnd(-.3,.3)*shake;cam.position.y+=rnd(-.3,.3)*shake}
     camLook.lerp(tv2.set(camX*.5,por?0:.6,s*(por?-.5:-1.5)),Math.min(1,dt*6));cam.lookAt(camLook)}
+  document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
+  if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],gp=p.g.position,t=performance.now()/1000;
+    p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0);
+    cam.fov=por?50:34;cam.updateProjectionMatrix();cam.position.set(gp.x+(por?0:.85),gp.y+(por?1.6:1.25),gp.z+(por?4.8:4.2));
+    cam.lookAt(gp.x+(por?0:.85),gp.y+(por?.15:.95),gp.z)}
   renderer.render(scene,cam);
 }
+let custRot=0;
 let perfAcc=0,perfN=0,lowQ=false;
 let last=performance.now(),lastSend=0,snapN=0,gSnapN=0;
 // ---- invitado: su jugador y el balón se calculan en su celular (sin esperar al anfitrión) ----

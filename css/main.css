@@ -185,3 +185,11 @@ body.kb #kbl.show{display:block}
 @media (max-height:520px){.rbox{padding:5px 10px}.rme .fr{margin-top:2px}.rme .fr button{min-height:28px;font-size:12px;padding:0 8px}.rme .fr span{font-size:12px;min-width:58px}
   .rcode small{font-size:12px}.rready{font-size:15px;padding:2px 14px}.rright{gap:5px}#room{gap:6px}#rShare{min-height:30px;font-size:12px}.rcopy{width:38px;height:38px}
   .rhead h1{font-size:22px}.rp{min-height:38px}.rav{width:32px;height:32px}.rn{font-size:15px}.rcode b{font-size:24px}.rb{font-size:18px;min-height:42px}.rlh{padding:5px 12px;font-size:17px}}
+
+/* personalizar: el personaje se ve detrás del panel */
+body.cv #ov{background:linear-gradient(90deg,rgba(8,10,24,.05) 0 42%,rgba(8,10,24,.9) 58%)}
+body.cv #ov .colA{visibility:hidden}
+body.cv #jz,body.cv #joy,body.cv .btn,body.cv #hint,body.cv #kbl{visibility:hidden}
+body.cv #custp{max-height:calc(100vh - 32px);overflow-y:auto}
+@media (max-width:759px){body.cv #ov{background:linear-gradient(180deg,rgba(8,10,24,0) 0 40%,rgba(8,10,24,.93) 48%);place-items:end center;padding-top:44vh}body.cv #ov .colA{display:none}body.cv #custp{max-height:none}}
+#custp .fr button{padding:6px 10px;font-size:13px}
