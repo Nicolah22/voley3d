@@ -3,7 +3,8 @@ const UIc={};function setUI(id,prop,val){const k=id+'.'+prop;if(UIc[k]===val)ret
 function setTxt(id,t){const k=id+'#';t=String(t);if(UIc[k]===t)return;UIc[k]=t;$(id).textContent=t}
 const camLook=V(0,.6,-1.5),tv2=V(),camP=V(0,7.6,16.8);cam.position.set(0,7.6,16.8);
 // la cámara se calcula en coordenadas de la cancha y se lleva al mundo (en canchas grandes el mundo está escalado)
-function camApply(win){const k=CS,hy=win?1:1+(k-1)*.75;cam.position.set(camP.x*k,camP.y*hy,camP.z*k);cam.lookAt(camLook.x*k,camLook.y,camLook.z*k)}
+// con cámara que sigue, en canchas grandes la cámara queda más cerca del jugador (no se aleja con toda la cancha)
+function camApply(win){const k=CS,near=!win&&CAMF&&k>1,hy=win?1:1+(k-1)*(near?.25:.75),kz=near?1+(k-1)*.35:k;cam.position.set(camP.x*k,camP.y*hy,camP.z*kz);cam.lookAt(camLook.x*k,camLook.y,camLook.z*k)}
 function render(dt){
   const S=mode==='guest'?gS.st:st;
   // balón: giro, sombra y estela
@@ -28,8 +29,8 @@ function render(dt){
     lp.forEach(p=>{p.g.position.set(p.pos.x,0,p.pos.z);sadPose(p,p.team?0:Math.PI)});camApply(1);renderer.render(scene,cam);return}
   if(S==='replay'){const b=ball.position;camP.lerp(tv.set(9.5/CS,3.4,b.z*.7),Math.min(1,dt*3));camLook.lerp(tv2.set(b.x*.4,1.5,b.z),Math.min(1,dt*5))}
   else{const s=LT?-1:1,v=mode==='guest'?gS.v:(LH()?viewFor(LH()):null),cp=v&&ALL[v.ci]?ALL[v.ci].g.position:null;
-    const fol=CAMF&&cp&&S!=='menu',dz=fol?clamp((Math.abs(cp.z)-5.5)*.45,-1.8,2.2):0;
-    camX+=((cp?cp.x*(fol?.6:.35):0)-camX)*Math.min(1,dt*3);camS+=((v&&v.sv!=null?1:0)-camS)*Math.min(1,dt*3);camZ+=(dz-camZ)*Math.min(1,dt*2.5);
+    const fol=CAMF&&cp&&S!=='menu',big=CS>1&&fol,dz=fol?clamp((Math.abs(cp.z)-5.5)*(big?.45+(CS-1)*1.6:.45),big?-2.8:-1.8,big?3:2.2):0;
+    camX+=((cp?cp.x*(fol?(big?.6+(CS-1)*1.2:.6):.35):0)-camX)*Math.min(1,dt*3);camS+=((v&&v.sv!=null?1:0)-camS)*Math.min(1,dt*3);camZ+=(dz-camZ)*Math.min(1,dt*2.5);
     camP.lerp(tv.set(camX,(por?10.5:7.6)+camS*1.8,s*((por?19:16.8)+camS*4.5+camZ)),Math.min(1,dt*6));
     if(shake>0){shake-=dt;camP.x+=rnd(-.3,.3)*shake;camP.y+=rnd(-.3,.3)*shake}
     camLook.lerp(tv2.set(camX*(CAMF?.65:.5),por?0:.6,s*((por?-.5:-1.5)+camZ*.55)),Math.min(1,dt*6))}
