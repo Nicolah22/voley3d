@@ -73,7 +73,7 @@ canvas{display:block;position:fixed;inset:0}
 #chgb{width:min(200px,34vw);height:14px;border-radius:7px;background:rgba(10,14,32,.8);border:2px solid rgba(255,255,255,.8);overflow:hidden}
 #chgf{height:100%;width:0;background:linear-gradient(90deg,#6bf0ff,#ffe14d 60%,#ff4d3a)}
 </style>
-<div id="chg"><span>Fuerza</span><div id="chgb"><div id="chgf"></div></div></div>
+<div id="chg"><span id="chgl">Fuerza</span><div id="chgb"><div id="chgf"></div></div></div>
 <div id="srv"><div id="meter"><div id="my"></div><div id="mg"></div><div id="needle"></div></div>
 <div class="kinds"><button data-k="fuerte" class="sel">FUERTE</button><button data-k="suave">PASITO</button><button data-k="globo">GLOBO</button></div></div>
 <style>#bDash{width:62px;height:62px;right:calc(max(22px,env(safe-area-inset-right)) + 15px);bottom:calc(max(26px,env(safe-area-inset-bottom)) + 104px);background:#b7f36b;font-size:13px}</style>
@@ -111,7 +111,7 @@ canvas{display:block;position:fixed;inset:0}
   <ul id="ovL">
     <li><b>Joystick:</b> mueve a tu jugador (flecha amarilla).</li>
     <li><b>Círculo azul</b> = te toca: párate ahí y el toque sale solo. Tu zona está pintada de amarillo.</li>
-    <li><b>Rematar:</b> SALTO, mantén GOLPE para cargar y suéltalo en el aire. Más carga, más fuerte. El joystick elige a dónde.</li>
+    <li><b>Rematar:</b> mantén GOLPE en el piso para cargar; la fuerza queda guardada 4 s. Luego SALTO y toca GOLPE en el aire. El joystick elige a dónde.</li>
     <li><b>DASH:</b> te tiras por el balón. Llegas más lejos, pero quedas en el piso un momento.</li>
     <li><b>Saque:</b> Fuerte, Pasito o Globo; GOLPE con la aguja en lo verde.</li>
   </ul>
@@ -220,7 +220,7 @@ const arrow=new THREE.Mesh(new THREE.ConeGeometry(.15,.3,12),new THREE.MeshBasic
 // ---------- estado ----------
 let camS=0,mine=false,lastP=null,blockWatch=null,serveKind='fuerte',meterT=0,meterV=.5,lastServe='suave',st='menu',score=[0,0],poss=0,touches=0,lastTeam=0,lastKind='',ctrl=null,gt=0,pause=0,serveTeam=0,server=null,cool=0,shake=0,camX=0,flashT=0,nextW=0;
 const aim=V(0,0,-6),roles={resp:null,hitter:null,pt:null},inp={x:0,z:0},keys={};
-let hitBuf=0,jumpBuf=0,dashBuf=0,joyOn=false,charging=false,chargeT=0,hitPow=.5,lastPow=.5;
+let hitBuf=0,jumpBuf=0,dashBuf=0,joyOn=false,charging=false,chargeT=0,hitPow=.5,lastPow=.5,savedPow=0,savedT=0;
 const B={from:V(),to:V(),h:0,T:1,t:0,on:false,dead:false,land:null,p:V(),prev:V()};
 
 function posAt(s,o){o.lerpVectors(B.from,B.to,s);o.y=B.from.y+(B.to.y-B.from.y)*s+4*B.h*s*(1-s);return o}
@@ -229,7 +229,7 @@ function launch(f,t,peak,dur){
   B.p.copy(f);B.prev.copy(f);
   const v=V();B.land=null;B.landS=1;for(let s=.3;s<4;s+=.004){posAt(s,v);if(v.y<=R){B.land={x:v.x,z:v.z};B.landS=s;break}}
 }
-function clearPeak(f,t,cap=.55){const s0=f.z/(f.z-t.z);if(!(s0>0&&s0<1))return Math.max(f.y,t.y)+.15;
+function clearPeak(f,t,cap=Math.abs(f.z)>2.5?1.8:.55){const s0=f.z/(f.z-t.z);if(!(s0>0&&s0<1))return Math.max(f.y,t.y)+.15;
   const yl=f.y+(t.y-f.y)*s0,h=clamp((NET+R+.12-yl)/(4*s0*(1-s0)),.12,cap);return Math.max(f.y,t.y)+h}
 const hd=p=>Math.hypot(p.pos.x-B.p.x,p.pos.z-B.p.z);
 const hand=p=>V(p.pos.x,p.y+2.0,p.pos.z+(p.team?.25:-.25));
@@ -331,7 +331,7 @@ function landed(){
   const w=B.dead?1-lastTeam:inb?1-side:1-lastTeam;
   score[w]++;$('sa').textContent=score[0];$('sb').textContent=score[1];
   flash(w===0?(inb&&!B.dead?'¡PUNTO!':'¡Punto! Falló el rival'):(B.dead?'Punto rival · red':inb?'Punto rival':'Punto rival · afuera'));
-  beep(w===0?660:220,.3,'triangle',.15);st='point';pause=1.7;nextW=w;landM.visible=false;setM.visible=false;mine=false;
+  beep(w===0?660:220,.3,'triangle',.15);st='point';pause=1.7;nextW=w;savedPow=0;savedT=0;charging=false;landM.visible=false;setM.visible=false;mine=false;
 }
 function contacts(){
   if(B.dead||cool>0||touches>=3)return;const side=B.p.z>0?0:1;if(side!==poss)return;
@@ -354,23 +354,29 @@ function receive(p){
   const err=side===1?(.08+(lastKind==='spike'?.2:0)+(lastKind==='serve'?SE[lastServe]:0)+q*.12):(p===ctrl?0:.06);
   touch(p);mine=false;
   const bad=Math.random()<err;
-  const spot=bad?V(rnd(-3.5,3.5),2.0,sg*rnd(2.5,5.5)):V(F.pass[0]+rnd(-.5,.5)+q*rnd(-1.6,1.6),2.0,sg*(F.pass[1]+q*rnd(0,1.4)));
+  const dev=.35+q*1.3+(lastKind==='spike'?.3+lastPow*.9:0)+(lastKind==='serve'&&lastServe==='fuerte'?.6:0)+(Math.random()<.2?1.1:0);
+  const spot=bad?V(rnd(-3.5,3.5),2.0,sg*rnd(2.5,5.5)):V(clamp(F.pass[0]+rnd(-1,1)*dev,-4,4),2.0,sg*clamp(F.pass[1]+rnd(-.2,1)*dev,1.0,7));
+  if(!bad&&side===0&&dev>1.4)flash('Recepción desviada');
   launch(B.p.clone(),spot,bad?3.6:4.3,1.15);touches=1;lastKind='pass';if(bad&&side===0)flash('Pase malo');
   assignResp(side,V(spot.x,0,spot.z),p,'¡Colócala tú!',1.15);
 }
+const SPOTS=[[-2.6,1.0],[2.6,1.0],[0,1.1],[-2.2,4.6],[2.2,4.6],[0,5.8]]; // 3 adelante, 3 de zaguero
 function doSet(s){
   const side=s.team,sg=side?-1:1;touch(s);mine=false;roles.resp=null;roles.pt=null;
-  const c=T[side].filter(x=>x!==s);let h;
-  if(side===0&&c.includes(ctrl))h=ctrl;
-  else{const pool=c.filter(x=>x!==ctrl);h=pool[Math.random()*pool.length|0]}
-  const X=h.base.x<-.5?-2.6:h.base.x>.5?2.6:(s.pos.x>0?-2.4:2.4);
-  launch(B.p.clone(),V(X,2.95,sg*1.0),4.8,1.2);touches=2;lastKind='set';roles.hitter=h;s.tgt=s.base.clone();
+  // quien remata es el dueño de la zona donde cae la colocación (nunca el colocador)
+  const cands=SPOTS.map((sp,i)=>({sp,i,o:T[side][zoneOf(side,sp[0],sp[1])]})).filter(c=>c.o!==s);
+  let pick=null;
+  if(side===0&&ctrl!==s&&Math.random()<.55){const m=cands.filter(c=>c.o===ctrl);if(m.length)pick=m[Math.random()*m.length|0]}
+  if(!pick&&cands.length){const w=cands.map(c=>c.i<3?3:1);let r=Math.random()*w.reduce((a,b)=>a+b,0);pick=cands.find((c,k)=>(r-=w[k])<0)||cands[0]}
+  if(!pick){const o=nearest(T[side].filter(p=>p!==s),V(0,0,sg));pick={sp:[o.base.x>0?2.6:-2.6,1.0],i:0,o}}
+  const h=pick.o,X=pick.sp[0],Z=sg*pick.sp[1],back=pick.i>=3,tT=back?1.3:1.2;
+  launch(B.p.clone(),V(X,2.95,Z),back?5.2:4.8,tT);touches=2;lastKind='set';roles.hitter=h;s.tgt=s.base.clone();
   const opp=T[1-side];
-  if(h===ctrl){mine=true;setM.position.set(X,.03,1.0);setM.visible=true;
+  if(h===ctrl){mine=true;setM.position.set(X,.03,Z);setM.visible=true;if(back)flash('¡Atrás! Remata de zaguero');
     const bl=blockerFor(1,X);if(bl){bl.tgt=V(X+rnd(-.6,.6),0,-.6);bl.react=.2;blockWatch=bl}}
-  else{h.tgt=V(X,0,sg*1.35);h.react=0;h.jumpAt=gt+1.2-.37;
+  else{h.tgt=V(X,0,Z+sg*.35);h.react=0;h.jumpAt=gt+tT-.37;
     const bl=blockerFor(1-side,X);
-    if(bl&&Math.random()<.6){bl.tgt=V(X+rnd(-.4,.4),0,-sg*.6);bl.react=0;bl.jumpAt=gt+1.2-.3}}
+    if(bl&&Math.random()<(back?.35:.6)){bl.tgt=V(X+rnd(-.4,.4),0,-sg*.6);bl.react=0;bl.jumpAt=gt+tT-.3}}
 }
 function attack(h){
   touch(h);const t1=h.team?1:-1,r=Math.random();let to,pk,t;
@@ -390,7 +396,7 @@ function playerHit(){
   const p=ctrl,d=hand(p).distanceTo(B.p);
   if(p.y>.3&&d<1.25&&B.p.y>2.0){
     const depth=clamp(5.5-inp.z*3,2.5,8.6),tx=clamp(p.pos.x+inp.x*4.5,-4.2,4.2),to=V(tx,R,-depth);
-    const pw=hitPow;
+    const pw=hitPow;savedPow=0;savedT=0;
     touch(p);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+depth*.035)*(1.25-.5*pw));touches=3;lastKind='spike';lastPow=pw;sendOver(0);
     flash(pw>.75?'¡REMATE FUERTE!':pw<.3?'Remate suave':'¡REMATE!');shake=.12+.28*pw;beep(220-80*pw,.18,'square',.14);return true;
   }
@@ -433,14 +439,16 @@ function hintText(){
   if(poss===1)return mine?'¡Es tuya! Corre al círculo azul':'Salta pegado a la red para bloquear';
   if(touches===0)return mine?'¡Es tuya! Párate en el círculo azul':'Tu compañero recibe…';
   if(touches===1)return mine?'¡Colócala tú! Párate en el círculo azul':'Tu compañero coloca…';
-  if(touches===2)return mine?'¡Al círculo azul! SALTO, mantén GOLPE y suéltalo en el aire':'Remata tu compañero…';
+  if(touches===2)return mine?'¡Al círculo azul! Carga GOLPE, SALTO y toca GOLPE en el aire':'Remata tu compañero…';
   return '';
 }
 function step(dt){
   gt+=dt;cool=Math.max(0,cool-dt);
   if(!joyOn){inp.x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);inp.z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)}
   if(jumpBuf>0){jumpBuf-=dt;if(ctrl&&ctrl.y===0&&!(st==='serve'&&serveTeam===0)&&st!=='point'){ctrl.vy=JV;jumpBuf=0;beep(500,.06,'sine',.08);if(blockWatch&&poss===0&&touches===2){if(Math.random()<.65)blockWatch.jumpAt=gt+.12;blockWatch=null}}}
-  if(charging){chargeT+=dt;$('chgf').style.width=Math.min(100,chargeT/.7*100)+'%'}
+  if(savedT>0){savedT-=dt;if(savedT<=0)savedPow=0}
+  {const show=st==='play'&&(charging||savedPow>0);$('chg').style.display=show?'flex':'none';
+   if(charging)chargeT+=dt;if(show){const v=charging?Math.max(Math.min(1,chargeT/.7),savedPow):savedPow;$('chgf').style.width=v*100+'%';$('chgl').textContent=charging?'Fuerza':'Fuerza lista'}}
   if(hitBuf>0){if(playerHit())hitBuf=0;else hitBuf-=dt}
   if(dashBuf>0){dashBuf-=dt;const c=ctrl;if(c&&st==='play'&&c.y===0&&!c.dashT&&!c.recT&&!c.dashCd){
     let dx=inp.x,dz=inp.z;if(Math.hypot(dx,dz)<.25){if(B.on&&B.p.z>0){dx=B.p.x-c.pos.x;dz=B.p.z-c.pos.z}else{dx=0;dz=-1}}
@@ -511,8 +519,10 @@ jz.addEventListener('pointerup',jEnd);jz.addEventListener('pointercancel',jEnd);
 const press=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');fn()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('on')))};
 press('bJump',()=>jumpBuf=.12);press('bDash',()=>dashBuf=.15);
-function startHit(){if(st==='serve'){hitBuf=.18;return}if(st!=='play')return;charging=true;chargeT=0;$('chgf').style.width='0';$('chg').style.display='flex'}
-function releaseHit(){if(!charging)return;charging=false;hitPow=Math.min(1,chargeT/.7);hitBuf=.18;setTimeout(()=>{if(!charging)$('chg').style.display='none'},250)}
+function startHit(){if(st==='serve'){hitBuf=.18;return}if(st!=='play')return;charging=true;chargeT=0}
+function releaseHit(){if(!charging)return;charging=false;const c=Math.min(1,chargeT/.7);
+  if(ctrl.y<=.3&&c>.15){savedPow=c;savedT=4;beep(700,.08,'sine',.06)} // en el piso: la fuerza se guarda
+  else{hitPow=Math.max(c,savedPow);hitBuf=.18}}
 function pickKind(k){serveKind=k;document.querySelectorAll('.kinds button').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));$('mg').style.width=(GZ[k]*200)+'%'}
 document.querySelectorAll('.kinds button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pickKind(b.dataset.k)}));
 pickKind('fuerte');{const b=$('bHit');b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}startHit()});
