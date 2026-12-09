@@ -1,0 +1,59 @@
+// ================= PERSONALIZAR (vitrina con tarjetas) =================
+const CZT=[{k:'hair',n:'Peinado',i:'💇'},{k:'eye',n:'Ojos',i:'👀'},{k:'acc',n:'Accesorio',i:'🎀'},{k:'skin',n:'Piel',i:'✋'},{k:'jersey',n:'Camiseta',i:'👕'},{k:'name',n:'Nombre',i:'🏷️'}];
+const CZC={hair:['#4f7bff','#2340c8'],eye:['#3fd17a','#1f8a4a'],acc:['#b56bff','#6a2bd1'],skin:['#ffc94d','#e08a12'],jersey:['#4fc8ff','#1f74d1']};
+let czTab='hair';
+// ---- escenario: fondo azul y podio con anillos (solo en esta pantalla) ----
+const czBg=(()=>{const c=document.createElement('canvas');c.width=512;c.height=384;const x=c.getContext('2d');
+  let g=x.createRadialGradient(256,170,20,256,190,340);g.addColorStop(0,'#5f86ff');g.addColorStop(.55,'#2d4fe6');g.addColorStop(1,'#1a2690');x.fillStyle=g;x.fillRect(0,0,512,384);
+  x.strokeStyle='rgba(160,190,255,.35)';x.lineWidth=6;[[120,40,200,300],[400,30,330,290],[40,200,230,250],[480,180,300,260]].forEach(([a,b,cc,d])=>{x.beginPath();x.moveTo(a,b);x.lineTo(cc,d);x.stroke()});
+  x.strokeStyle='rgba(120,160,255,.25)';x.lineWidth=14;for(let r=120;r<400;r+=70){x.beginPath();x.arc(256,200,r,0,7);x.stroke()}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(18,13.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),fog:false}));m.visible=false;scene.add(m);return m})();
+const czPod=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  const g=x.createRadialGradient(256,256,0,256,256,256);g.addColorStop(0,'#4a2fd0');g.addColorStop(1,'#7a3bf0');x.fillStyle=g;x.fillRect(0,0,512,512);
+  x.strokeStyle='rgba(30,10,110,.55)';x.lineWidth=7;[35,66,105,150,200,250].forEach(r=>{x.beginPath();x.arc(256,256,r,0,7);x.stroke()});
+  const m=new THREE.Mesh(new THREE.CircleGeometry(10,64),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),fog:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m})();
+let czOn=false;
+function czStage(p,on){
+  if(on){czBg.visible=czPod.visible=true;const gp=p.g.position;czBg.position.set(gp.x,3,gp.z-2.7);czPod.position.set(gp.x,.015,gp.z-.4);
+    ALL.forEach(q=>{if(q!==p)q.g.visible=false});p.tag.visible=false;ball.visible=false;if(typeof bsh!=='undefined')bsh.visible=false;if(zoneG)zoneG.visible=false;czOn=true}
+  else if(czOn){czOn=false;looksKey='';czBg.visible=czPod.visible=false;ALL.forEach(q=>q.g.visible=!q.out);ball.visible=true;if(typeof bsh!=='undefined')bsh.visible=true;if(zoneG)zoneG.visible=true}}
+// ---- fotos de las tarjetas: se dibuja el personaje en una textura aparte ----
+const czRT=new THREE.WebGLRenderTarget(192,192),czCam=new THREE.PerspectiveCamera(30,1,.1,50),czPix=new Uint8Array(192*192*4),czCache={};
+const czCv=document.createElement('canvas');czCv.width=czCv.height=192;const czCx=czCv.getContext('2d');
+function czPrev(){return TA[0][menuSlot]||TA[0][1]}
+function czSnap(look,jersey,full){
+  const key=JSON.stringify([look,jersey,full]);if(czCache[key])return czCache[key];
+  const p=czPrev(),gp=p.g.position,keep=[],rot=p.g.rotation.clone(),j0=p.body.material.color.getHex(),L0=p.look;
+  scene.children.forEach(o=>{if(o!==p.g&&!o.isLight&&o.visible){keep.push(o);o.visible=false}});const bg=scene.background,fg=scene.fog;scene.background=null;scene.fog=null;
+  setLook(p,look);drawFace(p,'n');p.body.material.color.set(jersey);p.g.rotation.set(0,full?.25:.45,0);
+  if(full){czCam.position.set(gp.x,gp.y+1.05,gp.z+4.4);czCam.lookAt(gp.x,gp.y+.9,gp.z)}else{czCam.position.set(gp.x,gp.y+1.45,gp.z+2.7);czCam.lookAt(gp.x,gp.y+1.2,gp.z)}
+  renderer.setRenderTarget(czRT);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,czCam);renderer.readRenderTargetPixels(czRT,0,0,192,192,czPix);renderer.setRenderTarget(null);renderer.setClearColor(0x000000,1);
+  scene.background=bg;scene.fog=fg;keep.forEach(o=>o.visible=true);p.g.rotation.copy(rot);p.body.material.color.setHex(j0);setLook(p,L0);
+  const im=czCx.createImageData(192,192);for(let y=0;y<192;y++)im.data.set(czPix.subarray((191-y)*768,(192-y)*768),y*768);czCx.putImageData(im,0,0);
+  return czCache[key]=czCv.toDataURL()}
+// ---- interfaz ----
+const czLook=o=>Object.assign({hair:CUS.hair,style:CUS.style,skin:CUS.skin,eye:CUS.eye,eyeC:CUS.eyeC,acc:CUS.acc,accC:CUS.accC},o);
+function czItems(){const J=CUS.jersey;
+  if(czTab==='hair')return {col:['hair',HAIRS],list:HSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({style:i,acc:0}),J)})),key:'style'};
+  if(czTab==='eye')return {col:['eyeC',EYEC],list:ESTY.map((n,i)=>({n,v:i,img:czSnap(czLook({eye:i}),J)})),key:'eye'};
+  if(czTab==='acc')return {col:CUS.acc&&CUS.acc!==4?['accC',ACCC]:null,list:ASTY.map((n,i)=>({n,v:i,img:czSnap(czLook({acc:i}),J)})),key:'acc'};
+  if(czTab==='skin')return {list:SKIN.map((c,i)=>({n:'Tono '+(i+1),v:i,img:czSnap(czLook({skin:i}),J)})),key:'skin'};
+  if(czTab==='jersey')return {list:JERS.map((c,i)=>({n:'',v:c,img:czSnap(czLook({}),c,true)})),key:'jersey'};
+  return null}
+function custUI(){if(SCR!=='custom')return;const T=CZT.find(t=>t.k===czTab);$('czCat').textContent=T.n;
+  $('czTabs').innerHTML=CZT.map(t=>`<button data-t="${t.k}" class="${t.k===czTab?'sel':''}" aria-label="${t.n}">${t.i}</button>`).join('');
+  const d=czItems(),[c1,c2]=CZC[czTab]||CZC.hair;
+  if(!d){$('czCol').innerHTML='';$('czGrid').innerHTML=`<div class="czName"><label>Nombre<input id="cname" maxlength="12" autocomplete="off"></label><label>Número de camiseta<input id="cnum" type="number" min="0" max="99" inputmode="numeric"></label><p style="opacity:.8;font-size:13px;margin:0">Tu equipo usa tu color de camiseta. Se guarda en este celular y tu rival lo ve en línea.</p></div>`;
+    $('cname').value=CUS.name;$('cnum').value=CUS.num;
+    $('cname').addEventListener('input',()=>{CUS.name=$('cname').value.trim().slice(0,12)||'Jugador';try{localStorage.setItem('v3d_cus',JSON.stringify(CUS))}catch(e){}looksKey='';$('czItem').textContent=CUS.name});
+    $('cnum').addEventListener('change',()=>{CUS.num=clamp(parseInt($('cnum').value)||0,0,99);saveCus()});
+    $('czItem').textContent=CUS.name;$('czSub').textContent='#'+CUS.num;return}
+  $('czCol').innerHTML=d.col?d.col[1].map(c=>`<button style="background:${c}" data-k="${d.col[0]}" data-c="${c}" class="${CUS[d.col[0]]===c?'sel':''}" aria-label="color"></button>`).join(''):'';
+  $('czGrid').innerHTML=d.list.map(it=>`<button class="cd ${CUS[d.key]===it.v?'sel':''}" style="--c1:${czTab==='jersey'?it.v:c1};--c2:${czTab==='jersey'?'#1a2266':c2}" data-k="${d.key}" data-c="${it.v}"><img src="${it.img}" alt=""><i>${it.n}</i></button>`).join('');
+  const cur=d.list.find(it=>it.v===CUS[d.key]);$('czItem').textContent=cur&&cur.n||T.n;$('czSub').textContent=T.n}
+$('czTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){czTab=b.dataset.t;custUI();$('czGrid').scrollTop=0}});
+['czCol','czGrid'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.c;CUS[k]=/^\d+$/.test(v)&&k!=='jersey'?+v:v;saveCus()}));
+$('crnd').addEventListener('click',()=>{const pk=a=>a[Math.random()*a.length|0],ri=n=>Math.random()*n|0;Object.assign(CUS,{hair:pk(HAIRS),style:ri(HSTY.length),skin:ri(SKIN.length),eye:ri(ESTY.length),eyeC:pk(EYEC),acc:ri(ASTY.length),accC:pk(ACCC)});saveCus()});
+$('czOk').addEventListener('click',()=>scr('home'));$('czBack').addEventListener('click',()=>scr('home'));
+{let dx=null;$('cz').addEventListener('pointerdown',e=>{if(!e.target.closest('.czR,button,input'))dx=e.clientX});
+ addEventListener('pointermove',e=>{if(dx!=null){custRot+=(e.clientX-dx)*.012;dx=e.clientX}});addEventListener('pointerup',()=>dx=null)}

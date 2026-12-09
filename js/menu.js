@@ -74,18 +74,6 @@ document.querySelectorAll('#opts2 [data-m]').forEach(b=>b.addEventListener('clic
 // ---- panel de personalización ----
 function saveCus(){try{localStorage.setItem('v3d_cus',JSON.stringify(CUS))}catch(e){}custUI();looksKey='';
   if(lobby&&lobby.role==='guest'&&conn&&conn.open)conn.send({t:'b',k:'cu',v:CUS});else if(LH()){LH().cus=CUS;lobbyChanged()}}
-function custUI(){$('cname').value=CUS.name;$('cnum').value=CUS.num;
-  const sw=(id,arr,cur,lab)=>$(id).innerHTML=arr.map((c,i)=>`<button style="background:${c}" data-c="${typeof cur==='number'?i:c}" class="${(typeof cur==='number'?i===cur:c===cur)?'sel':''}" aria-label="${lab} ${i+1}"></button>`).join('');
-  const bt=(id,arr,cur)=>$(id).innerHTML=arr.map((n,i)=>`<button data-c="${i}" class="${i===cur?'sel':''}">${n}</button>`).join('');
-  sw('swj',JERS,CUS.jersey,'camiseta');sw('swh',HAIRS,CUS.hair,'pelo');sw('sws',SKIN,CUS.skin,'piel');sw('swe',EYEC,CUS.eyeC,'ojos');sw('swa',ACCC,CUS.accC,'accesorio');
-  bt('sty',HSTY,CUS.style);bt('eys',ESTY,CUS.eye);bt('acs',ASTY,CUS.acc);$('accr').style.display=CUS.acc&&CUS.acc!==4?'flex':'none'}
-[['swj','jersey',0],['swh','hair',0],['sws','skin',1],['swe','eyeC',0],['swa','accC',0],['sty','style',1],['eys','eye',1],['acs','acc',1]].forEach(([id,k,n])=>$(id).addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c!=null){CUS[k]=n?+c:c;saveCus()}}));
-$('crnd').addEventListener('click',()=>{const pk=a=>a[Math.random()*a.length|0],ri=n=>Math.random()*n|0;Object.assign(CUS,{hair:pk(HAIRS),style:ri(HSTY.length),skin:ri(SKIN.length),eye:ri(ESTY.length),eyeC:pk(EYEC),acc:ri(ASTY.length),accC:pk(ACCC)});saveCus()});
-{let dx=null;$('ov').addEventListener('pointerdown',e=>{if(document.body.classList.contains('cv')&&!e.target.closest('.panel'))dx=e.clientX});
- addEventListener('pointermove',e=>{if(dx!=null){custRot+=(e.clientX-dx)*.012;dx=e.clientX}});addEventListener('pointerup',()=>dx=null)}
-$('cname').addEventListener('input',()=>{CUS.name=$('cname').value.trim().slice(0,12)||'Jugador';try{localStorage.setItem('v3d_cus',JSON.stringify(CUS))}catch(e){}looksKey=''});
-$('cname').addEventListener('change',saveCus);
-$('cnum').addEventListener('change',()=>{CUS.num=clamp(parseInt($('cnum').value)||0,0,99);saveCus()});
 
 // ---- opciones ----
 let QUAL='auto';try{SND=localStorage.getItem('v3d_snd')!=='0';QUAL=localStorage.getItem('v3d_q')||'auto'}catch(e){}

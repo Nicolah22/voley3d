@@ -25,6 +25,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `js/vista.js` | Cámara y HUD por frame |
 | `js/render.js` | Bucle principal (`loop`) |
 | `js/menu.js` | Pantallas del menú, opciones, pausa |
+| `js/personalizar.js` | Pantalla Personalizar: pestañas, tarjetas con foto, podio |
 | `js/online.js` | Multijugador: sala, código, partida rápida, snapshots, reconexión |
 | `js/entrada.js` | Teclado y controles configurables |
 | `js/main.js` | Arranque |

@@ -70,6 +70,15 @@
     <p id="rEditN" style="margin:0;font-size:13px;min-height:1.2em"></p>
     <div class="row"><button class="big" id="rEditOk">GUARDAR</button><button class="sm" id="rEditX">Cancelar</button></div></div></div>
 </div>
+<div id="cz">
+ <div class="czL">
+  <div class="czT"><button id="czBack" aria-label="Volver">◀</button><h2 id="czCat">Peinado</h2></div>
+  <div class="czTabs" id="czTabs"></div>
+  <div class="czTag"><b id="czItem">Corto</b><span id="czSub">Peinado</span></div>
+  <div class="czBot"><button id="crnd">🎲 Aleatorio</button><button id="czOk">LISTO</button></div>
+ </div>
+ <div class="czR"><div class="czCol" id="czCol"></div><div class="czGrid" id="czGrid"></div></div>
+</div>
 <div id="ov"><div class="card">
  <div class="colA">
   <h1 id="ovT">Voley 3D</h1>
@@ -136,20 +145,7 @@
     <div class="les" id="lesl"></div>
     <div class="row"><button class="sm bk">Volver</button></div>
   </div>
-  <div id="custp" class="panel">
-    <h2>Personalizar</h2>
-    <div class="cr"><b>Nombre</b><input id="cname" maxlength="12" autocomplete="off"><b style="min-width:0">Número</b><input id="cnum" type="number" min="0" max="99" inputmode="numeric"></div>
-    <div class="cr"><b>Camiseta</b><div class="sw" id="swj"></div></div>
-    <div class="cr"><b>Peinado</b><div class="fr" id="sty" style="margin:0"></div></div>
-    <div class="cr"><b>Pelo</b><div class="sw" id="swh"></div></div>
-    <div class="cr"><b>Piel</b><div class="sw" id="sws"></div></div>
-    <div class="cr"><b>Ojos</b><div class="fr" id="eys" style="margin:0"></div></div>
-    <div class="cr"><b>Color ojos</b><div class="sw" id="swe"></div></div>
-    <div class="cr"><b>Accesorio</b><div class="fr" id="acs" style="margin:0"></div></div>
-    <div class="cr" id="accr"><b>Color acc.</b><div class="sw" id="swa"></div></div>
-    <p style="font-size:13px;opacity:.8">Tu equipo usa tu color de camiseta. Se guarda en este celular y tu rival lo ve en línea.</p>
-    <div class="row"><button class="sm" id="crnd">🎲 Aleatorio</button><button class="sm bk">Listo</button></div>
-  </div>
+  <div id="custp" class="panel"></div>
   <div id="stats" class="panel"></div>
   <div id="createp" class="panel"><h2>Crear partida</h2><ul>
     <li>Elige el <b>modo</b> (cancha 3 vs 3 o playa 2 vs 2) y <b>cómo serán los sets</b>.</li>
@@ -176,6 +172,7 @@
 <script src="js/vista.js"></script>
 <script src="js/render.js"></script>
 <script src="js/menu.js"></script>
+<script src="js/personalizar.js"></script>
 <script src="js/online.js"></script>
 <script src="js/entrada.js"></script>
 <script src="js/main.js"></script>

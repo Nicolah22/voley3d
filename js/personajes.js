@@ -1,8 +1,8 @@
 // ================= PERSONAJES (estilo chibi) =================
 const SKIN=['#ffe6d2','#f8cba6','#e2a77a','#b97a4e','#7a4a2c'];
-const HSTY=['Corto','Pinchos','Cola','Esponjado','Largo','Coletas','Moño'],ESTY=['Redondos','Brillantes','Serios','Puntitos'],ASTY=['Nada','Lazo','Gorra','Audífonos','Orejitas','Corbatín'];
+const HSTY=['Corto','Pinchos','Cola','Esponjado','Largo','Coletas','Moño','Lobo','Rastas','Lados rapados','Mohicano','Raya al lado','Calvo'],ESTY=['Redondos','Brillantes','Serios','Puntitos'],ASTY=['Nada','Lazo','Gorra','Audífonos','Orejitas','Corbatín'];
 // sombreado tipo caricatura (3 tonos) y contorno negro
-const TG=(()=>{const t=new THREE.DataTexture(new Uint8Array([125,125,125,205,205,205,255,255,255]),3,1,THREE.RGBFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})();
+const TG=(()=>{const t=new THREE.DataTexture(new Uint8Array([100,100,100,145,145,145,180,180,180]),3,1,THREE.RGBFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})();
 const tmat=c=>new THREE.MeshToonMaterial({color:c,gradientMap:TG});
 const OLM=new THREE.MeshBasicMaterial({color:0x241a30,side:THREE.BackSide});
 const FW=256,FH=212;
@@ -24,8 +24,8 @@ function makeP(team,jersey,def){
   // peinados
   const hg=HSTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
   const capG=new THREE.SphereGeometry(.535,26,16,0,Math.PI*2,0,Math.PI*.56),bangG=S(.14,12,8),lockG=S(.12,10,8);
-  hg.forEach((q,i)=>{add(capG,hm,0,1.18,0,.53,q,0,[-.9,0,0]);
-    [-.27,-.09,.09,.27].forEach(x=>add(bangG,hm,x,1.45-.06*Math.abs(x)*3,Math.sqrt(Math.max(.02,.25-x*x-.07))+.03,.14,q,[1,1.3,.55],[0,0,x*.9]));
+  hg.forEach((q,i)=>{if(i<=8||i===11)add(capG,hm,0,1.18,0,.53,q,0,[i===8||i===11?-.6:-.9,0,0]);
+    if(i<=7)[-.27,-.09,.09,.27].forEach(x=>add(bangG,hm,x,1.45-.06*Math.abs(x)*3-(i===7?.05:0),Math.sqrt(Math.max(.02,.25-x*x-.07))+.03,.14,q,[1,i===7?1.6:1.3,.55],[0,0,x*.9]));
     if(i===4||i===5)[-1,1].forEach(k=>add(lockG,hm,k*.47,i===4||i===5?1.0:1.08,.12,.12,q,[1,i===4||i===5?2.4:1.6,.9],[0,0,k*.12]))});
   {const q=hg[1],cg=new THREE.ConeGeometry(.12,.34,10);[[0,1.72,-.05,-.3,0],[-.25,1.64,-.1,-.3,.55],[.25,1.64,-.1,-.3,-.55],[0,1.58,-.4,-1.1,0],[-.38,1.42,-.2,-.4,1.1],[.38,1.42,-.2,-.4,-1.1]].forEach(([x,y,z,rx,rz])=>add(cg,hm,x,y,z,.12,q,0,[rx,0,rz]))}
   add(S(.16),hm,0,1.32,-.55,.16,hg[2]);add(S(.15),hm,0,1.02,-.62,.15,hg[2],[1,2,1]);
@@ -33,6 +33,16 @@ function makeP(team,jersey,def){
   add(S(.5,20,14),hm,0,.98,-.27,.5,hg[4],[1.05,1.25,.55]);
   [-1,1].forEach(k=>{add(S(.17),hm,k*.6,1.08,-.12,.17,hg[5],[1,1.9,1],[0,0,k*.25]);add(S(.07,8,6),am,k*.53,1.32,-.1,.07,hg[5])});
   add(S(.2),hm,0,1.74,-.14,.2,hg[6]);
+  {const cd=new THREE.ConeGeometry(.12,.34,8);// lobo: capas desordenadas que caen
+   for(let a=70;a<=290;a+=30){const r=a*Math.PI/180;add(cd,hm,Math.sin(r)*.5,.98+Math.abs(Math.cos(r))*.04,Math.cos(r)*.47,.12,hg[7],0,[Math.PI+Math.cos(r)*.35,0,-Math.sin(r)*.35])}}
+  {const dg=new THREE.CylinderGeometry(.05,.045,1,8),tg=S(.05,8,6);// rastas
+   for(let a=50,n=0;a<=310;a+=14,n++){const r=a*Math.PI/180,len=n%2?.52:.42,q=new THREE.Group();q.position.set(Math.sin(r)*.5,1.18,Math.cos(r)*.48);q.rotation.set(Math.cos(r)*.28,0,-Math.sin(r)*.28);hg[8].add(q);
+     add(dg,hm,0,-len/2,0,.25,q,[1,len,1]);add(tg,hm,0,-len,0,.05,q)}
+   add(S(.09,8,6),am,0,1.6,-.38,.09,hg[8])}
+  add(new THREE.SphereGeometry(.54,24,10,0,Math.PI*2,0,Math.PI*.32),hm,0,1.18,0,.53,hg[9],0,[-.2,0,0]);add(S(.22),hm,0,1.6,.22,.22,hg[9],[1.4,.8,1.05]);
+  {const cm=new THREE.ConeGeometry(.12,.4,8);for(let a=-110;a<=50;a+=26){const r=a*Math.PI/180;add(cm,hm,0,1.18+Math.cos(r)*.5,Math.sin(r)*.5,.12,hg[10],0,[r,0,0])}
+   add(new THREE.TorusGeometry(.5,.09,8,24,Math.PI*.9),hm,0,1.18,0,.09,hg[10],[1,.94,1],[0,Math.PI/2,0])}
+  add(S(.3),hm,.12,1.5,.27,.3,hg[11],[1.3,.55,.75],[.2,0,-.3]);
   // accesorios (color propio)
   const ag=ASTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
   {const q=new THREE.Group();q.position.set(.33,1.6,.16);q.rotation.z=-.45;ag[1].add(q);[-1,1].forEach(k=>add(S(.1,10,8),am,k*.11,0,0,.1,q,[1.25,.85,.5]));add(S(.05,8,6),am,0,0,.02,.05,q)}
@@ -82,8 +92,8 @@ function updFaces(){const now=performance.now()/1000,S=mode==='guest'?gS.st:st,s
     if(now>p.blinkAt){if(now>p.blinkAt+.13)p.blinkAt=now+rnd(2,5);else if(ex==='n'||ex==='f')ex='b'}
     if(ex!==p.fk){p.fk=ex;drawFace(p,ex)}})}
 const T=[[],[]];
-const PRE=[[{hair:'#6b3b1f',style:0,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a'},{hair:'#1b1b1b',style:4,skin:2,eye:1,eyeC:'#8b5cf6',acc:1,accC:'#ff7ab6'},{hair:'#f2c94c',style:1,skin:0,eye:2,eyeC:'#3fbf7f',acc:3,accC:'#2b2b3a'}],
- [{hair:'#3fbf7f',style:5,skin:0,eye:1,eyeC:'#e0413a',acc:0,accC:'#ffffff'},{hair:'#8b5cf6',style:2,skin:3,eye:0,eyeC:'#f2a33c',acc:5,accC:'#e0413a'},{hair:'#2b2b2b',style:6,skin:1,eye:3,eyeC:'#1b1b1b',acc:4,accC:'#ffffff'}]];
+const PRE=[[{hair:'#6b3b1f',style:0,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a'},{hair:'#1b1b1b',style:4,skin:2,eye:1,eyeC:'#8b5cf6',acc:1,accC:'#ff7ab6'},{hair:'#f2c94c',style:9,skin:0,eye:2,eyeC:'#3fbf7f',acc:3,accC:'#2b2b3a'}],
+ [{hair:'#3fbf7f',style:5,skin:0,eye:1,eyeC:'#e0413a',acc:0,accC:'#ffffff'},{hair:'#8b5cf6',style:2,skin:3,eye:0,eyeC:'#f2a33c',acc:5,accC:'#e0413a'},{hair:'#2b2b2b',style:8,skin:3,eye:3,eyeC:'#1b1b1b',acc:4,accC:'#ffffff'}]];
 // formaciones en coordenadas locales de cada equipo (x a la derecha del jugador, d = distancia a la red)
 const FORMS={
  Y:{name:'Y',desc:'1 colocador adelante en el centro; 2 atrás reciben y rematan.',bases:[[-2.4,5.5],[2.4,5.5],[0,1.9]],pos:['Atrás izq.','Atrás der.','Colocador'],

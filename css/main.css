@@ -186,10 +186,41 @@ body.kb #kbl.show{display:block}
   .rcode small{font-size:12px}.rready{font-size:15px;padding:2px 14px}.rright{gap:5px}#room{gap:6px}#rShare{min-height:30px;font-size:12px}.rcopy{width:38px;height:38px}
   .rhead h1{font-size:22px}.rp{min-height:38px}.rav{width:32px;height:32px}.rn{font-size:15px}.rcode b{font-size:24px}.rb{font-size:18px;min-height:42px}.rlh{padding:5px 12px;font-size:17px}}
 
-/* personalizar: el personaje se ve detrás del panel */
-body.cv #ov{background:linear-gradient(90deg,rgba(8,10,24,.05) 0 42%,rgba(8,10,24,.9) 58%)}
-body.cv #ov .colA{visibility:hidden}
-body.cv #jz,body.cv #joy,body.cv .btn,body.cv #hint,body.cv #kbl{visibility:hidden}
-body.cv #custp{max-height:calc(100vh - 32px);overflow-y:auto}
-@media (max-width:759px){body.cv #ov{background:linear-gradient(180deg,rgba(8,10,24,0) 0 40%,rgba(8,10,24,.93) 48%);place-items:end center;padding-top:44vh}body.cv #ov .colA{display:none}body.cv #custp{max-height:none}}
-#custp .fr button{padding:6px 10px;font-size:13px}
+/* personalizar (pantalla tipo vitrina) */
+#cz{display:none;position:fixed;inset:0;z-index:12;color:#fff;font-family:inherit}
+body.cv #cz{display:flex}body.cv #ov{visibility:hidden}
+body.cv #jz,body.cv #joy,body.cv .btn,body.cv #hint,body.cv #kbl,body.cv #hud,body.cv #pauseB{visibility:hidden}
+.czL{flex:1;position:relative;padding:max(14px,env(safe-area-inset-top)) 18px 14px max(18px,env(safe-area-inset-left));pointer-events:none}
+.czL>*{pointer-events:auto}
+.czT{display:flex;align-items:center;gap:12px}
+.czT h2{margin:0;font-size:clamp(24px,4vw,36px);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 3px 0 #1b2a8a}
+#czBack{width:44px;height:40px;border:0;border-radius:8px;background:linear-gradient(#ff8a3c,#e2551c);color:#fff;font-size:18px;transform:skewX(-8deg);box-shadow:0 3px 0 #9c3410;cursor:pointer}
+.czTabs{display:flex;flex-direction:column;gap:8px;margin-top:14px;width:max-content}
+.czTabs button{width:56px;height:52px;border-radius:12px;border:3px solid rgba(255,255,255,.25);background:rgba(20,30,110,.55);font-size:24px;cursor:pointer;display:grid;place-items:center;padding:0}
+.czTabs button.sel{background:linear-gradient(#4f7bff,#2b4fe0);border-color:#fff;box-shadow:0 0 0 3px #1b2a8a}
+.czTag{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.czTag b{background:#fff;color:#1a1f3a;font-size:20px;font-weight:800;font-style:italic;text-transform:uppercase;padding:4px 22px;transform:skewX(-10deg);box-shadow:0 3px 0 rgba(0,0,0,.25);white-space:nowrap}
+.czTag span{background:linear-gradient(#3e6bff,#2448d8);font-size:14px;font-weight:700;padding:2px 18px;margin-top:-2px;transform:skewX(-10deg)}
+.czBot{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:14px;display:flex;gap:10px}
+.czBot button{border:0;border-radius:10px;font:800 16px "Baloo 2",sans-serif;padding:8px 16px;cursor:pointer;transform:skewX(-8deg)}
+#crnd{background:rgba(20,30,110,.75);color:#fff;border:2px solid rgba(255,255,255,.35)}
+#czOk{background:linear-gradient(#ffe14d,#ffb81c);color:#3a2400;font-size:20px;padding:8px 26px;box-shadow:0 4px 0 #b9790a}
+.czR{width:min(42vw,470px);background:linear-gradient(#22307e,#18225f);border-left:5px solid #3e6bff;box-shadow:-6px 0 0 rgba(10,14,50,.5);display:flex;flex-direction:column;padding:12px max(12px,env(safe-area-inset-right)) 12px 12px;overflow:hidden}
+.czCol{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.czCol:empty{display:none}
+.czCol button{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.3);padding:0;cursor:pointer}
+.czCol button.sel{border-color:#fff;box-shadow:0 0 0 2px #7cf29a}
+.czGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;overflow-y:auto;flex:1;min-height:0;grid-auto-rows:max-content;padding:4px 4px 20px;align-content:start}
+.czGrid .cd{position:relative;display:flex;flex-direction:column;border-radius:12px;border:3px solid rgba(255,255,255,.55);cursor:pointer;padding:0;overflow:hidden;
+  background:radial-gradient(rgba(255,255,255,.18) 1.5px,transparent 1.6px) 0 0/8px 8px,linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.czGrid .cd img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.czGrid .cd i{display:block;padding:0 2px 4px;font-style:normal;font-size:11.5px;font-weight:800;text-align:center;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden}
+.czGrid .cd.sel{border-color:#fff;box-shadow:0 0 0 3px #fff,0 4px 0 rgba(0,0,0,.3)}
+.czGrid .cd.sel::after{content:"✔";position:absolute;left:4px;top:2px;color:#3fe07f;font-size:26px;font-weight:900;text-shadow:0 0 3px #0a3,0 2px 0 #063}
+.czGrid .sw{aspect-ratio:1;border-radius:12px}
+.czName{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
+.czName label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+.czName input{font:700 18px "Baloo 2",sans-serif;padding:8px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:#fff}
+@media (max-width:759px){#cz{flex-direction:column}.czL{flex:0 0 46vh}.czR{width:auto;flex:1;border-left:0;border-top:5px solid #3e6bff}
+  .czTabs{flex-direction:row;position:absolute;left:0;right:0;bottom:-6px;justify-content:center;margin:0;width:auto}.czTabs button{width:48px;height:44px;font-size:20px}
+  .czTag{bottom:52px}.czBot{left:auto;right:12px;top:max(14px,env(safe-area-inset-top));bottom:auto}.czBot button{font-size:13px;padding:6px 10px}#czOk{font-size:15px;padding:6px 14px}}
+@media (max-height:480px) and (min-width:760px){.czTabs{gap:5px;margin-top:8px}.czTabs button{width:46px;height:40px;font-size:19px}.czT h2{font-size:26px}}

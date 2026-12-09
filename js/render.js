@@ -25,9 +25,9 @@ function render(dt){
     camLook.lerp(tv2.set(camX*.5,por?0:.6,s*(por?-.5:-1.5)),Math.min(1,dt*6));cam.lookAt(camLook)}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
   if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],gp=p.g.position,t=performance.now()/1000;
-    p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0);
-    cam.fov=por?50:34;cam.updateProjectionMatrix();cam.position.set(gp.x+(por?0:.85),gp.y+(por?1.6:1.25),gp.z+(por?4.8:4.2));
-    cam.lookAt(gp.x+(por?0:.85),gp.y+(por?.15:.95),gp.z)}
+    p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0);czStage(p,true);
+    cam.fov=por?50:34;cam.updateProjectionMatrix();cam.position.set(gp.x+(por?0:.85),gp.y+(por?1.5:1.25),gp.z+(por?5.6:4.2));
+    cam.lookAt(gp.x+(por?0:.85),gp.y+(por?-.35:.95),gp.z)}else czStage(null,false);
   renderer.render(scene,cam);
 }
 let custRot=0;
