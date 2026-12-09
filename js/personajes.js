@@ -23,10 +23,10 @@ function makeP(team,jersey,def){
   const hl=add(S(.1,12,10),sm,-.42,.72,.08,.1),hh=add(S(.1,12,10),sm,.42,.72,.08,.1);
   // peinados
   const hg=HSTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
-  const capG=new THREE.SphereGeometry(.535,26,16,0,Math.PI*2,0,Math.PI*.62),bangG=S(.14,12,8),lockG=S(.12,10,8);
+  const capG=new THREE.SphereGeometry(.535,26,16,0,Math.PI*2,0,Math.PI*.56),bangG=S(.14,12,8),lockG=S(.12,10,8);
   hg.forEach((q,i)=>{add(capG,hm,0,1.18,0,.53,q,0,[-.9,0,0]);
     [-.27,-.09,.09,.27].forEach(x=>add(bangG,hm,x,1.45-.06*Math.abs(x)*3,Math.sqrt(Math.max(.02,.25-x*x-.07))+.03,.14,q,[1,1.3,.55],[0,0,x*.9]));
-    if(i!==3&&i!==1)[-1,1].forEach(k=>add(lockG,hm,k*.47,i===4||i===5?1.0:1.08,.12,.12,q,[1,i===4||i===5?2.4:1.6,.9],[0,0,k*.12]))});
+    if(i===4||i===5)[-1,1].forEach(k=>add(lockG,hm,k*.47,i===4||i===5?1.0:1.08,.12,.12,q,[1,i===4||i===5?2.4:1.6,.9],[0,0,k*.12]))});
   {const q=hg[1],cg=new THREE.ConeGeometry(.12,.34,10);[[0,1.72,-.05,-.3,0],[-.25,1.64,-.1,-.3,.55],[.25,1.64,-.1,-.3,-.55],[0,1.58,-.4,-1.1,0],[-.38,1.42,-.2,-.4,1.1],[.38,1.42,-.2,-.4,-1.1]].forEach(([x,y,z,rx,rz])=>add(cg,hm,x,y,z,.12,q,0,[rx,0,rz]))}
   add(S(.16),hm,0,1.32,-.55,.16,hg[2]);add(S(.15),hm,0,1.02,-.62,.15,hg[2],[1,2,1]);
   add(S(.6,22,16),hm,0,1.36,-.1,.6,hg[3],[1.05,.88,.95]);
