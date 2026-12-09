@@ -240,7 +240,7 @@ function zoneOf(t,x,z){return FORMS[FORM[t]].zone(lx(t,x),Math.abs(z))}
 const zm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.4}),ztm=new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.16,depthWrite:false});
 let zoneG=null,zoneKey='';
 function drawZones(t,f,slot){
-  const key=t+'|'+f+'|'+slot;if(key===zoneKey)return;zoneKey=key;if(zoneG)scene.remove(zoneG);zoneG=new THREE.Group();
+  const key=t+'|'+f+'|'+slot;if(key===zoneKey)return;zoneKey=key;if(zoneG&&zoneG.parent)zoneG.parent.remove(zoneG);zoneG=new THREE.Group();
   const F=FORMS[f],m=t?-1:1;
   F.lines.forEach(([a,b,c,d])=>{const x1=m*a,z1=m*b,x2=m*c,z2=m*d,l=Math.hypot(x2-x1,z2-z1),g=new THREE.Group(),me=new THREE.Mesh(new THREE.PlaneGeometry(.07,l),zm);me.rotation.x=-Math.PI/2;g.add(me);g.rotation.y=Math.atan2(-(x2-x1),-(z2-z1));g.position.set((x1+x2)/2,.025,(z1+z2)/2);zoneG.add(g)});
   const tp=F.tz?F.tz[Math.min(slot,F.tz.length-1)]:slot===2?F.t2:slot===1?F.t1:F.t1.map(([x,z])=>[-x,z]);const sh=new THREE.Shape();
