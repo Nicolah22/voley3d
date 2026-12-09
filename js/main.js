@@ -6,3 +6,6 @@ setForm(0,'Y');setForm(1,'Y');ALL.forEach(p=>{p.pos.copy(p.base);p.tgt=p.base.cl
 if(Q.get('debug'))window.__g={B,HU,T,roles,get mode(){return mode},get LT(){return LT},get MYHID(){return MYHID},get st(){return st},get tut(){return tut},get touches(){return touches}};
 scr(Q.get('sala')?'online':'home');try{if(QUAL!=='auto')applyQ()}catch(e){}
 requestAnimationFrame(loop);
+
+// sin internet: guarda el juego para poder jugar contra la CPU (no aplica al abrirlo como archivo local)
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -48,3 +48,6 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 - La app carga el juego desde GitHub Pages: cada cambio del juego llega solo, sin reinstalar. Necesita internet.
 - Se construye sola con GitHub Actions (`.github/workflows/apk.yml`) cuando cambia algo en `app/`, o a mano desde la pestaña Actions → "APK Android" → Run workflow.
 - Configuración en `app/` (Capacitor): `capacitor.config.json`, pantalla de "sin internet" en `app/www/error.html`, pantalla completa en `app/android-extra/MainActivity.java`.
+
+## Sin internet
+`sw.js` guarda el juego la primera vez que se abre con internet. Después se puede jugar contra la CPU, el torneo, entrenar y el tutorial sin conexión (en el navegador y en la app). Con internet siempre carga la versión nueva.

@@ -10,7 +10,7 @@ function peerOpts(){const ps=Q.get('ps');const o={config:ICE,debug:0};if(ps){con
 function keepAlive(){if(peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAlive()});setInterval(keepAlive,3000);
 function newCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.random()*a.length|0];return s}
-function netOK(){if(!window.Peer){nstat('No se pudo cargar el modo en línea. Ábrelo desde nicolah22.github.io/voley3d');return false}return true}
+function netOK(){if(!navigator.onLine){nstat('Sin internet: puedes jugar contra la CPU, el torneo, entrenar o el tutorial.');return false}if(!window.Peer){nstat('No se pudo cargar el modo en línea. Ábrelo desde nicolah22.github.io/voley3d');return false}return true}
 function netAll(m){GUESTS.forEach(gu=>{if(gu.c&&gu.c.open)try{gu.c.send(m)}catch(e){}})}
 const maxPer=()=>NOF(menuGame);
 // ---- sala de espera (pantalla completa) ----
