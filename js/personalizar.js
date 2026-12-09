@@ -1,6 +1,6 @@
 // ================= PERSONALIZAR (vitrina con tarjetas) =================
-const CZT=[{k:'hair',n:'Peinado',i:'💇'},{k:'eye',n:'Ojos',i:'👀'},{k:'acc',n:'Accesorio',i:'🎀'},{k:'skin',n:'Piel',i:'✋'},{k:'jersey',n:'Camiseta',i:'👕'},{k:'name',n:'Nombre',i:'🏷️'}];
-const CZC={hair:['#4f7bff','#2340c8'],eye:['#3fd17a','#1f8a4a'],acc:['#b56bff','#6a2bd1'],skin:['#ffc94d','#e08a12'],jersey:['#4fc8ff','#1f74d1']};
+const CZT=[{k:'hair',n:'Peinado',i:'💇'},{k:'eye',n:'Ojos',i:'👀'},{k:'acc',n:'Accesorio',i:'🎀'},{k:'skin',n:'Piel',i:'✋'},{k:'jersey',n:'Camiseta',i:'👕'},{k:'ropa',n:'Short y tenis',i:'👟'},{k:'win',n:'Celebración',i:'🏆'},{k:'name',n:'Nombre',i:'🏷️'}];
+const CZC={ropa:['#ff8a5c','#d1431f'],win:['#ffd23f','#d18a12'],hair:['#4f7bff','#2340c8'],eye:['#3fd17a','#1f8a4a'],acc:['#b56bff','#6a2bd1'],skin:['#ffc94d','#e08a12'],jersey:['#4fc8ff','#1f74d1']};
 let czTab='hair';
 // ---- escenario: fondo azul y podio con anillos (solo en esta pantalla) ----
 const czBg=(()=>{const c=document.createElement('canvas');c.width=512;c.height=384;const x=c.getContext('2d');
@@ -21,24 +21,26 @@ function czStage(p,on){
 const czRT=new THREE.WebGLRenderTarget(192,192),czCam=new THREE.PerspectiveCamera(30,1,.1,50),czPix=new Uint8Array(192*192*4),czCache={};
 const czCv=document.createElement('canvas');czCv.width=czCv.height=192;const czCx=czCv.getContext('2d');
 function czPrev(){return TA[0][menuSlot]||TA[0][1]}
-function czSnap(look,jersey,full){
-  const key=JSON.stringify([look,jersey,full]);if(czCache[key])return czCache[key];
-  const p=czPrev(),gp=p.g.position,keep=[],rot=p.g.rotation.clone(),j0=p.body.material.color.getHex(),L0=p.look;
+function czSnap(look,jersey,full,pose){
+  const key=JSON.stringify([look,jersey,full,pose]);if(czCache[key])return czCache[key];
+  const p=czPrev(),gp=p.g.position.clone(),keep=[],rot=p.g.rotation.clone(),jb=p.jBase,L0=p.look,hl0=p.hl.position.clone(),hr0=p.hr.position.clone();
   scene.children.forEach(o=>{if(o!==p.g&&!o.isLight&&o.visible){keep.push(o);o.visible=false}});const bg=scene.background,fg=scene.fog;scene.background=null;scene.fog=null;
-  setLook(p,look);drawFace(p,'n');p.body.material.color.set(jersey);p.g.rotation.set(0,full?.25:.45,0);
-  if(full){czCam.position.set(gp.x,gp.y+1.05,gp.z+4.4);czCam.lookAt(gp.x,gp.y+.9,gp.z)}else{czCam.position.set(gp.x,gp.y+1.55,gp.z+2.9);czCam.lookAt(gp.x,gp.y+1.3,gp.z)}
+  p.jBase=jersey;setLook(p,look);drawFace(p,pose!=null?'h':'n');p.g.rotation.set(0,full?.25:.45,0);if(pose!=null){celebrate(p,pose,[.11,.3,.08,.26,.31,.2][pose],.25)}updArms(p);
+  if(full){const k=pose!=null;czCam.position.set(gp.x,gp.y+(k?1.15:.95),gp.z+(k?3.9:3.3));czCam.lookAt(gp.x,gp.y+(k?1.05:.85),gp.z)}else{czCam.position.set(gp.x,gp.y+1.55,gp.z+2.9);czCam.lookAt(gp.x,gp.y+1.3,gp.z)}
   renderer.setRenderTarget(czRT);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,czCam);renderer.readRenderTargetPixels(czRT,0,0,192,192,czPix);renderer.setRenderTarget(null);renderer.setClearColor(0x000000,1);
-  scene.background=bg;scene.fog=fg;keep.forEach(o=>o.visible=true);p.g.rotation.copy(rot);p.body.material.color.setHex(j0);setLook(p,L0);
+  scene.background=bg;scene.fog=fg;keep.forEach(o=>o.visible=true);p.g.rotation.copy(rot);p.g.position.copy(gp);p.g.userData.cx=p.g.userData.cz=null;p.g.scale.setScalar(1);p.hl.position.copy(hl0);p.hr.position.copy(hr0);p.jBase=jb;setLook(p,L0);p.fk='';
   const im=czCx.createImageData(192,192);for(let y=0;y<192;y++)im.data.set(czPix.subarray((191-y)*768,(192-y)*768),y*768);czCx.putImageData(im,0,0);
   return czCache[key]=czCv.toDataURL()}
 // ---- interfaz ----
-const czLook=o=>Object.assign({hair:CUS.hair,style:CUS.style,skin:CUS.skin,eye:CUS.eye,eyeC:CUS.eyeC,acc:CUS.acc,accC:CUS.accC},o);
+const czLook=o=>Object.assign({hair:CUS.hair,style:CUS.style,skin:CUS.skin,eye:CUS.eye,eyeC:CUS.eyeC,acc:CUS.acc,accC:CUS.accC,pat:CUS.pat,patC:CUS.patC,shC:CUS.shC,shoeC:CUS.shoeC,shoe:CUS.shoe},o);
 function czItems(){const J=CUS.jersey;
-  if(czTab==='hair')return {col:['hair',HAIRS],list:HSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({style:i,acc:0}),J)})),key:'style'};
-  if(czTab==='eye')return {col:['eyeC',EYEC],list:ESTY.map((n,i)=>({n,v:i,img:czSnap(czLook({eye:i}),J)})),key:'eye'};
-  if(czTab==='acc')return {col:CUS.acc&&CUS.acc!==4?['accC',ACCC]:null,list:ASTY.map((n,i)=>({n,v:i,img:czSnap(czLook({acc:i}),J)})),key:'acc'};
-  if(czTab==='skin')return {list:SKIN.map((c,i)=>({n:'Tono '+(i+1),v:i,img:czSnap(czLook({skin:i}),J)})),key:'skin'};
-  if(czTab==='jersey')return {list:JERS.map((c,i)=>({n:'',v:c,img:czSnap(czLook({}),c,true)})),key:'jersey'};
+  if(czTab==='hair')return {cols:[['Color','hair',HAIRS]],list:HSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({style:i,acc:0}),J)})),key:'style'};
+  if(czTab==='eye')return {cols:[['Color','eyeC',EYEC]],list:ESTY.map((n,i)=>({n,v:i,img:czSnap(czLook({eye:i}),J)})),key:'eye'};
+  if(czTab==='acc')return {cols:CUS.acc&&CUS.acc!==4&&CUS.acc!==6?[['Color','accC',ACCC]]:[],list:ASTY.map((n,i)=>({n,v:i,img:czSnap(czLook({acc:i}),J)})),key:'acc'};
+  if(czTab==='skin')return {cols:[],list:SKIN.map((c,i)=>({n:'Tono '+(i+1),v:i,img:czSnap(czLook({skin:i}),J)})),key:'skin'};
+  if(czTab==='jersey')return {cols:[['Camiseta','jersey',JERS],['Diseño','patC',PATC]],list:JPAT.map((n,i)=>({n,v:i,img:czSnap(czLook({pat:i}),J,true)})),key:'pat'};
+  if(czTab==='ropa')return {cols:[['Short','shC',SHC],['Calzado','shoeC',SHOC]],list:FSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({shoe:i}),J,true)})),key:'shoe'};
+  if(czTab==='win')return {cols:[],list:CEL.map((n,i)=>({n,v:i,img:czSnap(czLook({}),J,true,i)})),key:'cel'};
   return null}
 function custUI(){if(SCR!=='custom')return;const T=CZT.find(t=>t.k===czTab);$('czCat').textContent=T.n;
   $('czTabs').innerHTML=CZT.map(t=>`<button data-t="${t.k}" class="${t.k===czTab?'sel':''}" aria-label="${t.n}">${t.i}</button>`).join('');
@@ -48,12 +50,12 @@ function custUI(){if(SCR!=='custom')return;const T=CZT.find(t=>t.k===czTab);$('c
     $('cname').addEventListener('input',()=>{CUS.name=$('cname').value.trim().slice(0,12)||'Jugador';try{localStorage.setItem('v3d_cus',JSON.stringify(CUS))}catch(e){}looksKey='';$('czItem').textContent=CUS.name});
     $('cnum').addEventListener('change',()=>{CUS.num=clamp(parseInt($('cnum').value)||0,0,99);saveCus()});
     $('czItem').textContent=CUS.name;$('czSub').textContent='#'+CUS.num;return}
-  $('czCol').innerHTML=d.col?d.col[1].map(c=>`<button style="background:${c}" data-k="${d.col[0]}" data-c="${c}" class="${CUS[d.col[0]]===c?'sel':''}" aria-label="color"></button>`).join(''):'';
-  $('czGrid').innerHTML=d.list.map(it=>`<button class="cd ${CUS[d.key]===it.v?'sel':''}" style="--c1:${czTab==='jersey'?it.v:c1};--c2:${czTab==='jersey'?'#1a2266':c2}" data-k="${d.key}" data-c="${it.v}"><img src="${it.img}" alt=""><i>${it.n}</i></button>`).join('');
+  $('czCol').innerHTML=d.cols.map(([lb,k,pal])=>`<div class="czRow"><b>${lb}</b>${pal.map(c=>`<button style="background:${c}" data-k="${k}" data-c="${c}" class="${CUS[k]===c?'sel':''}" aria-label="${lb}"></button>`).join('')}</div>`).join('');
+  $('czGrid').innerHTML=d.list.map(it=>`<button class="cd ${CUS[d.key]===it.v?'sel':''}" style="--c1:${c1};--c2:${c2}" data-k="${d.key}" data-c="${it.v}"><img src="${it.img}" alt=""><i>${it.n}</i></button>`).join('');
   const cur=d.list.find(it=>it.v===CUS[d.key]);$('czItem').textContent=cur&&cur.n||T.n;$('czSub').textContent=T.n}
 $('czTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){czTab=b.dataset.t;custUI();$('czGrid').scrollTop=0}});
-['czCol','czGrid'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.c;CUS[k]=/^\d+$/.test(v)&&k!=='jersey'?+v:v;saveCus()}));
-$('crnd').addEventListener('click',()=>{const pk=a=>a[Math.random()*a.length|0],ri=n=>Math.random()*n|0;Object.assign(CUS,{hair:pk(HAIRS),style:ri(HSTY.length),skin:ri(SKIN.length),eye:ri(ESTY.length),eyeC:pk(EYEC),acc:ri(ASTY.length),accC:pk(ACCC)});saveCus()});
+['czCol','czGrid'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.c;CUS[k]=/^\d+$/.test(v)?+v:v;saveCus()}));
+$('crnd').addEventListener('click',()=>{const pk=a=>a[Math.random()*a.length|0],ri=n=>Math.random()*n|0;Object.assign(CUS,{hair:pk(HAIRS),style:ri(HSTY.length),skin:ri(SKIN.length),eye:ri(ESTY.length),eyeC:pk(EYEC),acc:ri(ASTY.length),accC:pk(ACCC),pat:ri(JPAT.length),patC:pk(PATC),shC:pk(SHC),shoeC:pk(SHOC),shoe:ri(FSTY.length),cel:ri(CEL.length)});saveCus()});
 $('czOk').addEventListener('click',()=>scr('home'));$('czBack').addEventListener('click',()=>scr('home'));
 {let dx=null;$('cz').addEventListener('pointerdown',e=>{if(!e.target.closest('.czR,button,input'))dx=e.clientX});
  addEventListener('pointermove',e=>{if(dx!=null){custRot+=(e.clientX-dx)*.012;dx=e.clientX}});addEventListener('pointerup',()=>dx=null)}

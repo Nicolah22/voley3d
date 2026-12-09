@@ -1,0 +1,54 @@
+// ================= SONIDO (todo generado por código, sin archivos) =================
+let MUS=true;try{MUS=localStorage.getItem('v3d_mus')!=='0'}catch(e){}
+let sMaster=null,sNoise=null,sAmb=null,sAmbG=null,sMusG=null,sMusT=0,sMusStep=0,sMusOn=false;
+function sInit(){if(!ac||sMaster)return!!sMaster;
+  sMaster=ac.createGain();sMaster.gain.value=.9;sMaster.connect(ac.destination);
+  const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;sNoise=n;
+  sMusG=ac.createGain();sMusG.gain.value=0;sMusG.connect(sMaster);return true}
+const sNow=()=>ac.currentTime;
+function sEnv(g,t,a,v,d){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function sOsc(type,f0,f1,t,d,v,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d);sEnv(g,t,.004,v,d);o.connect(g).connect(dest||sMaster);o.start(t);o.stop(t+d+.05);return o}
+function sNz(t,d,v,ft,f0,f1,q,dest){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=sNoise;s.loop=true;f.type=ft;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+d);f.Q.value=q||1;
+  sEnv(g,t,.003,v,d);s.connect(f).connect(g).connect(dest||sMaster);s.start(t,Math.random());s.stop(t+d+.05);return g}
+function sWhistle(t,d){const g=ac.createGain(),f=ac.createBiquadFilter(),lfo=ac.createOscillator(),lg=ac.createGain();f.type='bandpass';f.frequency.value=2900;f.Q.value=3;
+  lfo.frequency.value=38;lg.gain.value=180;lfo.connect(lg);[2850,2930].forEach(fr=>{const o=ac.createOscillator();o.type='square';o.frequency.value=fr;lg.connect(o.frequency);o.connect(f);o.start(t);o.stop(t+d+.05)});
+  lfo.start(t);lfo.stop(t+d+.05);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.setValueAtTime(.16,t+d-.05);g.gain.exponentialRampToValueAtTime(.0001,t+d);f.connect(g).connect(sMaster)}
+function sCrowd(t,v,d,down){// gente gritando: ruido filtrado que sube y baja + aplausos
+  const g=sNz(t,d,v,'bandpass',down?1100:700,down?420:1300,.8);g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.25);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  if(!down)for(let i=0;i<Math.round(d*14);i++)sNz(t+.1+Math.random()*d*.8,.05,v*.5,'highpass',1800+Math.random()*1500,0,.7)}
+function snd(k,a){if(!SND||!ac||!sInit())return;const t=sNow()+.005;try{
+  if(k==='rec'){sOsc('sine',150,70,t,.14,.5);sNz(t,.05,.35,'lowpass',900,300)}// recepción: golpe sordo
+  else if(k==='set'){sOsc('sine',520,380,t,.08,.28);sNz(t,.03,.22,'bandpass',2200,0,2)}// colocación: toque suave
+  else if(k==='tap'){sOsc('sine',260,160,t,.07,.3);sNz(t,.03,.25,'bandpass',1500,0,1)}
+  else if(k==='spk'){const p=a==null?.7:a;sNz(t,.12+p*.08,.35+p*.35,'bandpass',2400,700,.9);sOsc('sine',120,45,t,.22,.4+p*.4);sOsc('square',90,40,t,.05,.08)}// remate: chasquido + golpe
+  else if(k==='srv'){const p=a==null?.6:a;sOsc('sine',180,80,t,.12,.45);sNz(t,.07,.25+p*.25,'bandpass',1800,600,1)}
+  else if(k==='blk'){sOsc('sine',130,60,t,.12,.5);sOsc('sine',110,55,t+.06,.12,.35);sNz(t,.08,.4,'lowpass',1400,400)}
+  else if(k==='net'){sNz(t,.35,.3,'lowpass',600,150,4);sOsc('sawtooth',70,50,t,.25,.08)}
+  else if(k==='dash'){sNz(t,.22,.18,'bandpass',400,1800,2)}
+  else if(k==='land'){sNz(t,.05,.12,'lowpass',300,0)}
+  else if(k==='whi')sWhistle(t,a||.28);
+  else if(k==='pt'){sWhistle(t,.32);const mine=a===LT;sCrowd(t+.25,a==null?.12:.16,1.5,false);
+    (mine?[523,659,784]:[392,330]).forEach((f,i)=>sOsc('triangle',f,0,t+.35+i*.09,.18,.12))}
+  else if(k==='hl'){sCrowd(t,.26,2.2,false)}// jugada destacada: el público se emociona
+  else if(k==='ooh'){sCrowd(t,.14,1.1,true)}
+  else if(k==='win'){sWhistle(t,.6);sCrowd(t+.3,.3,3.2,false);[523,659,784,1047,784,1047].forEach((f,i)=>sOsc('triangle',f,0,t+.5+i*.13,i===5?.6:.16,.16))}
+  else if(k==='lose'){sWhistle(t,.6);[392,349,330,262].forEach((f,i)=>sOsc('triangle',f,0,t+.6+i*.22,.3,.12))}
+  else if(k==='click'){sOsc('sine',880,660,t,.05,.12)}
+  else if(k==='sel'){sOsc('sine',660,990,t,.08,.12)}
+}catch(e){}}
+// ---- público de fondo durante el partido y música del menú ----
+const MCH=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],MBASS=[131,110,87,98];
+function sTick(){if(!ac||!sInit())return;const t=sNow(),inMatch=mode!=='menu'&&!tut;
+  if(SND&&inMatch&&!sAmb){sAmbG=ac.createGain();sAmbG.gain.value=0;sAmbG.gain.linearRampToValueAtTime(.035,t+1.5);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type='bandpass';f.frequency.value=650;f.Q.value=.6;s.connect(f).connect(sAmbG).connect(sMaster);s.start();sAmb=s}
+  else if(sAmb&&(!SND||!inMatch)){const s=sAmb;sAmbG.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{try{s.stop()}catch(e){}},500);sAmb=null}
+  const musOn=SND&&MUS&&mode==='menu';
+  if(musOn!==sMusOn){sMusOn=musOn;sMusG.gain.cancelScheduledValues(t);sMusG.gain.setValueAtTime(sMusG.gain.value,t);sMusG.gain.linearRampToValueAtTime(musOn?.5:0,t+.6);if(musOn&&sMusT<t)sMusT=t+.1}
+  if(!sMusOn)return;const sp=60/116/2;// corcheas a 116 bpm
+  while(sMusT<t+.25){const st=sMusStep%32,bar=(sMusStep>>3)%4,ch=MCH[bar];
+    if(st%8===0||st%8===3||st%8===6)sOsc('triangle',MBASS[bar],0,sMusT,.22,.22,sMusG);
+    sOsc('triangle',ch[st%3]*(st%4===3?2:1),0,sMusT,.12,.07,sMusG);
+    if(st%2===1)sNz(sMusT,.03,.04,'highpass',7000,0,1,sMusG);
+    if(st%8===4)sNz(sMusT,.08,.09,'bandpass',1800,0,1.2,sMusG);
+    if(st%16===0)[ch[0]*2,ch[1]*2].forEach(f=>sOsc('sine',f,0,sMusT,.5,.035,sMusG));
+    sMusT+=sp;sMusStep++}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.classList.contains('btn'))snd(b.closest('.czGrid,.czCol,.czTabs')?'sel':'click')},true);

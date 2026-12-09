@@ -12,10 +12,11 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `css/main.css` | Todos los estilos |
 | `js/core.js` | Constantes base, utilidades |
 | `js/escena.js` | Renderer, cámara, luces, cancha, red |
-| `js/personajes.js` | Modelos de jugadores, personalización (`applyLooks`) |
+| `js/personajes.js` | Personajes chibi: cuerpo, brazos, cara, peinados, ropa, accesorios, celebraciones |
 | `js/balon-efectos.js` | Balón, trayectorias (`launch`, `clearPeak`), sombra |
 | `js/estado.js` | Estado de la partida, humanos (`HU`, `lobby`), equipos |
 | `js/fx.js` | Partículas, mensajes en pantalla, vibración |
+| `js/sonido.js` | Sonidos generados por código: golpes, silbato, público, música del menú |
 | `js/reglas.js` | Saque, recepción, colocación, remate, bloqueo, puntos, sets, IA |
 | `js/controles.js` | Joysticks y botones táctiles |
 | `js/tutorial.js` | Lecciones del tutorial |
@@ -31,7 +32,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `js/main.js` | Arranque |
 
 ## Dónde tocar
-- **Sonidos** → nuevo `js/sonido.js` (cargarlo después de `fx.js`)
+- **Sonidos** → `js/sonido.js` (se disparan con `fx('s', nombre)`)
 - **Balance de golpes / IA** → `reglas.js`
 - **Red / lag** → `online.js`
 - **Botones y pantallas** → `index.html` + `menu.js` + `css/main.css`

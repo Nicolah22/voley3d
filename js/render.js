@@ -9,7 +9,7 @@ function render(dt){
   bsh.position.set(ball.position.x,.025,ball.position.z);const kk=clamp(1.4-ball.position.y*.12,.5,1.4);bsh.scale.set(kk,kk,1);
   const lastB=bHist[(bHn+15)%16];const spd=lastB.distanceTo(ball.position)/Math.max(dt,.001);bHist[bHn].copy(ball.position);bHn=(bHn+1)%16;
   trail.forEach((m,i)=>{const hp=bHist[(bHn+16-1-(i+1)*2)%16];m.visible=spd>11&&S==='play';if(m.visible)m.position.copy(hp)});
-  updFx(dt);applyLooks();updFaces();const ovOn=$('ov').style.display!=='none';$('kbl').classList.toggle('show',!ovOn&&mode!=='menu');setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
+  updFx(dt);applyLooks();updFaces();sTick();const ovOn=$('ov').style.display!=='none';$('kbl').classList.toggle('show',!ovOn&&mode!=='menu');setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
   applyView(mode==='guest'?gS.v:(LH()?viewFor(LH()):null),dt);
   setUI('repl','display',S==='replay'?'block':'none');
   {const on=(mode==='host'||mode==='guest')&&pingMs!=null;setUI('lat','display',on?'block':'none');if(on){setTxt('lat',pingMs+' ms');setUI('lat','color',pingMs<100?'#7dff9a':pingMs<200?'#ffe14d':'#ff8a7a')}}
@@ -17,6 +17,12 @@ function render(dt){
   {const ss=mode==='guest'?gS.ss:sets,sn=mode==='guest'?gS.sn:setNo,multi=mode==='guest'?gS.mn>1:fmt.n>1;setUI('setl','display',multi&&mode!=='menu'?'inline':'none');if(multi)setTxt('setl',`Set ${sn} · ${ss[LT]}–${ss[1-LT]}`)}
   // cámara
   const por=innerWidth<innerHeight;cam.fov=por?72:52;cam.updateProjectionMatrix();
+  if(WIN&&(S!=='over'||mode==='menu'))WIN=null;
+  document.body.classList.toggle('winS',!!WIN);
+  if(WIN){[selM,arrow,landM,landO,aimM].forEach(m=>m.visible=false);const t=performance.now()/1000-WIN.t0,wp=T[WIN.w].filter(p=>!p.out),lp=T[1-WIN.w].filter(p=>!p.out),sz=WIN.w?-1:1,n=wp.length,zc=sz*4.2;
+    cam.fov=por?62:46;cam.updateProjectionMatrix();cam.position.lerp(tv.set(0,1.9,zc+sz*(por?7.5:5.2)),Math.min(1,dt*2.5));camLook.lerp(tv2.set(0,.95,zc),Math.min(1,dt*3));cam.lookAt(camLook);
+    wp.forEach((p,i)=>{const x=(i-(n-1)/2)*1.5;p.g.position.x=x;p.g.position.z=zc;celebrate(p,p.look.cel||0,t+i*.37,Math.atan2(cam.position.x-x,cam.position.z-zc))});
+    lp.forEach(p=>{p.g.position.set(p.pos.x,0,p.pos.z);sadPose(p,p.team?0:Math.PI)});renderer.render(scene,cam);return}
   if(S==='replay'){const b=ball.position;cam.position.lerp(tv.set(9.5,3.4,b.z*.7),Math.min(1,dt*3));camLook.lerp(tv2.set(b.x*.4,1.5,b.z),Math.min(1,dt*5));cam.lookAt(camLook)}
   else{const s=LT?-1:1,v=mode==='guest'?gS.v:(LH()?viewFor(LH()):null),cp=v&&ALL[v.ci]?ALL[v.ci].g.position:null;
     camX+=((cp?cp.x*.35:0)-camX)*Math.min(1,dt*3);camS+=((v&&v.sv!=null?1:0)-camS)*Math.min(1,dt*3);
@@ -25,7 +31,7 @@ function render(dt){
     camLook.lerp(tv2.set(camX*.5,por?0:.6,s*(por?-.5:-1.5)),Math.min(1,dt*6));cam.lookAt(camLook)}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
   if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],gp=p.g.position,t=performance.now()/1000;
-    p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0);czStage(p,true);
+    if(czTab==='win'){p.g.position.set(p.pos.x,0,p.pos.z);celebrate(p,CUS.cel||0,t,custRot)}else{p.g.scale.setScalar(1);p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0)}czStage(p,true);
     cam.fov=por?50:34;cam.updateProjectionMatrix();cam.position.set(gp.x+(por?0:.85),gp.y+(por?1.5:1.4),gp.z+(por?5.6:4.4));
     cam.lookAt(gp.x+(por?0:.85),gp.y+(por?-.35:1.1),gp.z)}else czStage(null,false);
   renderer.render(scene,cam);
