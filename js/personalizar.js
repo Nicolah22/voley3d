@@ -13,15 +13,17 @@ const czPod=(()=>{const c=document.createElement('canvas');c.width=c.height=512;
   x.strokeStyle='rgba(30,10,110,.55)';x.lineWidth=7;[35,66,105,150,200,250].forEach(r=>{x.beginPath();x.arc(256,256,r,0,7);x.stroke()});
   const m=new THREE.Mesh(new THREE.CircleGeometry(10,64),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),fog:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m})();
 let czOn=false;
+// luz neutra en la vitrina (si el escenario elegido es de noche o atardecer, la piel se vería gris o naranja)
+function czLights(){sun.intensity=.85;sun.color.set(0xffffff);if(HEMI)HEMI.intensity=.75}
 function czStage(p,on){
-  if(on){czBg.visible=czPod.visible=true;const gp=p.g.position;czBg.position.set(gp.x,3,gp.z-2.7);czPod.position.set(gp.x,.015,gp.z-.4);
+  if(on){czLights();czBg.visible=czPod.visible=true;const gp=p.g.position;czBg.position.set(gp.x,3,gp.z-2.7);czPod.position.set(gp.x,.015,gp.z-.4);
     ALL.forEach(q=>{if(q!==p)q.g.visible=false});p.tag.visible=false;ball.visible=false;if(typeof bsh!=='undefined')bsh.visible=false;if(zoneG)zoneG.visible=false;czOn=true}
-  else if(czOn){czOn=false;looksKey='';czBg.visible=czPod.visible=false;ALL.forEach(q=>q.g.visible=!q.out);ball.visible=true;if(typeof bsh!=='undefined')bsh.visible=true;if(zoneG)zoneG.visible=true}}
+  else if(czOn){czOn=false;looksKey='';applyArena();czBg.visible=czPod.visible=false;ALL.forEach(q=>q.g.visible=!q.out);ball.visible=true;if(typeof bsh!=='undefined')bsh.visible=true;if(zoneG)zoneG.visible=true}}
 // ---- fotos de las tarjetas: se dibuja el personaje en una textura aparte ----
 const czRT=new THREE.WebGLRenderTarget(192,192),czCam=new THREE.PerspectiveCamera(30,1,.1,50),czPix=new Uint8Array(192*192*4),czCache={};
 const czCv=document.createElement('canvas');czCv.width=czCv.height=192;const czCx=czCv.getContext('2d');
 function czPrev(){return TA[0][menuSlot]||TA[0][1]}
-function czSnap(look,jersey,full,pose){
+function czSnap(look,jersey,full,pose){czLights();
   const key=JSON.stringify([look,jersey,full,pose]);if(czCache[key])return czCache[key];
   const p=czPrev(),gp=p.g.position.clone(),keep=[],rot=p.g.rotation.clone(),jb=p.jBase,L0=p.look,hl0=p.hl.position.clone(),hr0=p.hr.position.clone();
   [...scene.children,...W.children].forEach(o=>{if(o!==p.g&&o!==W&&!o.isLight&&o.visible){keep.push(o);o.visible=false}});const gw=p.g.getWorldPosition(V());const bg=scene.background,fg=scene.fog;scene.background=null;scene.fog=null;

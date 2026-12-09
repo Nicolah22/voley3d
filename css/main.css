@@ -222,7 +222,7 @@ body.cv #jz,body.cv #joy,body.cv .btn,body.cv #hint,body.cv #kbl,body.cv #hud,bo
 .czName label{display:flex;flex-direction:column;gap:4px;font-weight:700}
 .czName input{font:700 18px "Baloo 2",sans-serif;padding:8px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:#fff}
 @media (max-width:759px){#cz{flex-direction:column}.czL{flex:0 0 46vh}.czR{width:auto;flex:1;border-left:0;border-top:5px solid #3e6bff}
-  .czTabs{display:flex;flex-direction:row;position:absolute;left:0;right:0;bottom:-6px;justify-content:center;margin:0;width:auto}.czTabs button{width:42px;height:40px;font-size:18px}
+  .czTabs{display:flex;flex-direction:row;position:absolute;left:0;right:0;bottom:-6px;justify-content:center;margin:0;width:auto}.czTabs button{width:min(42px,calc((100vw - 64px)/8));height:40px;font-size:18px}
   .czTag{bottom:52px}.czBot{left:auto;right:12px;top:max(14px,env(safe-area-inset-top));bottom:auto}.czBot button{font-size:13px;padding:6px 10px}#czOk{font-size:15px;padding:6px 14px}}
 @media (max-height:480px) and (min-width:760px){.czTabs{gap:5px;margin-top:8px;grid-template-columns:repeat(2,46px)}.czTabs button{width:46px;height:40px;font-size:19px}.czT h2{font-size:26px}}
 body.winS #jz,body.winS #joy,body.winS .btn,body.winS #hint,body.winS #pauseB,body.winS #kbl,body.winS #srv,body.winS #fbar,body.winS #chg{visibility:hidden}
