@@ -47,7 +47,7 @@ function toMenu(){torExit();if(lobby||mode==='host'||mode==='guest')leaveLobby()
   $('ov').style.display='grid';menuPreview();scr('home')}
 
 const SCRP={home:'homeart',help:'ovL',play:'ovL',online:'netp',create:'createp',tutorial:'tutp',custom:'custp',options:'optp',over:'stats',tour:'tourp',train:'trainp'};let SCR='home';
-function scr(n){SCR=n;document.querySelectorAll('.scr').forEach(e=>e.style.display=e.dataset.s.split(' ').includes(n)?'block':'none');
+function scr(n){SCR=n;document.body.classList.toggle('mz',n==='modes');if(n==='modes')setTimeout(modesUI,0);document.querySelectorAll('.scr').forEach(e=>e.style.display=e.dataset.s.split(' ').includes(n)?'block':'none');
   const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart','createp','tourp','trainp'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
   $('opts').style.display=n==='play'?'flex':'none';if(n==='create'){$('forms').style.display='none'}
   if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',create:'Configura tu partida',play:'Contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega'}[n]||''}
@@ -56,7 +56,7 @@ function scr(n){SCR=n;document.querySelectorAll('.scr').forEach(e=>e.style.displ
   if(n==='online'&&!lobby)nstat('Partida rápida, o crea una sala y pasa el código.')}
 function panel(id){const m={ovL:'home',netp:'online',tutp:'tutorial',custp:'custom',stats:'over',optp:'options'};scr(m[id]||'home')}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>scr(b.dataset.go)));
-document.querySelectorAll('.bk').forEach(b=>b.addEventListener('click',()=>{if(lobby)leaveLobby();scr('home')}));
+document.querySelectorAll('.bk').forEach(b=>b.addEventListener('click',()=>{if(lobby)leaveLobby();scr(SCR==='play'?'modes':'home')}));
 let menuGame='sala';
 const curMF=()=>menuGame==='playa'?'P':menuForm;
 function menuPreview(){if(mode!=='menu')return;setGame(menuGame);setForm(0,curMF());setForm(1,FL(menuGame)[0]);ALL.forEach(p=>{if(!p.out){p.pos.copy(p.base);p.tgt=p.base.clone()}});zoneKey='';drawZones(0,curMF(),menuSlot);looksKey=''}
