@@ -49,6 +49,18 @@ canvas{display:block;position:fixed;inset:0}
 </style>
 <div id="jz"></div>
 <div id="joy"><div id="knob"></div></div>
+<style>
+#srv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 40px);z-index:6;display:none;flex-direction:column;align-items:center;gap:8px}
+#meter{position:relative;width:min(240px,40vw);height:18px;border-radius:9px;background:#e0413a;border:2px solid rgba(255,255,255,.8);overflow:hidden}
+#my{position:absolute;left:25%;width:50%;top:0;bottom:0;background:#ffcf3f}
+#mg{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);background:#3fd66b;width:14%}
+#needle{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 4px #000;left:50%}
+.kinds{display:flex;gap:6px}
+.kinds button{font:800 14px "Baloo 2",sans-serif;border:0;border-radius:999px;padding:6px 14px;min-height:40px;background:rgba(10,14,32,.8);color:#fff;border:2px solid rgba(255,255,255,.3);touch-action:none}
+.kinds button.sel{background:var(--y);color:#1a1a2e;border-color:var(--y)}
+</style>
+<div id="srv"><div id="meter"><div id="my"></div><div id="mg"></div><div id="needle"></div></div>
+<div class="kinds"><button data-k="fuerte" class="sel">FUERTE</button><button data-k="suave">PASITO</button><button data-k="globo">GLOBO</button></div></div>
 <button class="btn" id="bJump">SALTO</button>
 <button class="btn" id="bHit">GOLPE</button>
 
@@ -75,7 +87,9 @@ canvas{display:block;position:fixed;inset:0}
   <p id="ovP">Prototipo · 3 contra 3 · partido a 15</p>
   <ul id="ovL">
     <li><b>Joystick</b> (lado izquierdo): mueve a tu jugador, el de la flecha amarilla. Siempre es el mismo.</li>
-    <li><b>Recibir:</b> si sale <b>"¡Tuya!"</b> y el círculo es amarillo, la recibes tú. Si es blanco, la recibe un compañero.</li>
+    <li><b>Zonas:</b> la cancha se divide en una Y. Tu zona es la amarilla: lo que caiga ahí lo tocas tú (recibir o colocar). Si ya la tocaste, va un compañero.</li>
+    <li><b>Círculo amarillo</b> = te toca a ti: párate ahí y el toque sale solo.</li>
+    <li><b>Saque:</b> elige Fuerte, Pasito o Globo, apunta con el joystick y toca GOLPE cuando la aguja esté en lo verde.</li>
     <li><b>Rematar:</b> cuando te coloquen, ve al círculo amarillo, <b>SALTO</b> y luego <b>GOLPE</b> en el aire. El joystick elige hacia dónde va el remate.</li>
     <li><b>Bloquear:</b> salta pegado a la red cuando rematen.</li>
   </ul>
@@ -138,7 +152,14 @@ function makeP(team,jersey,hair,skin){
 }
 const T=[[],[]];
 const hairs=[[0x6b3b1f,0x1b1b1b,0xf2c94c],[0x3fbf7f,0x8b5cf6,0x2b2b2b]];
-[[-2.4,2.3],[2.4,2.3],[0,6.3]].forEach(([x,z],i)=>{for(let t=0;t<2;t++){const p=makeP(t,t?0xff8a7a:0x8fd3f5,hairs[t][i],SKIN[(i+t)%3]);p.base.set(x,0,t?-z:z);T[t].push(p)}});
+const ZN=['L','R','S'];
+[[-2.4,5.5],[2.4,5.5],[0,1.9]].forEach(([x,z],i)=>{for(let t=0;t<2;t++){const p=makeP(t,t?0xff8a7a:0x8fd3f5,hairs[t][i],SKIN[(i+t)%3]);p.zone=ZN[i];p.base.set(x,0,t?-z:z);T[t].push(p)}});
+// zonas en Y (tu lado)
+{const zm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.4});
+ const seg=(x1,z1,x2,z2)=>{const l=Math.hypot(x2-x1,z2-z1),g=new THREE.Group(),m=new THREE.Mesh(new THREE.PlaneGeometry(.07,l),zm);m.rotation.x=-Math.PI/2;g.add(m);g.rotation.y=Math.atan2(-(x2-x1),-(z2-z1));g.position.set((x1+x2)/2,.025,(z1+z2)/2);scene.add(g)};
+ seg(0,5,4.5,0);seg(0,5,-4.5,0);seg(0,5,0,9);
+ const sh=new THREE.Shape();sh.moveTo(0,-5);sh.lineTo(4.5,0);sh.lineTo(4.5,-9);sh.lineTo(0,-9);sh.closePath();
+ const zt=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.16,depthWrite:false}));zt.rotation.x=-Math.PI/2;zt.position.y=.022;scene.add(zt);}
 
 // ---------- balón y marcadores ----------
 const bc=document.createElement('canvas');bc.width=256;bc.height=128;const bx=bc.getContext('2d');
@@ -150,8 +171,8 @@ const landM=ring(0xffffff,.5,.64),setM=ring(0xffe14d,.4,.78),aimM=ring(0xff4d6d,
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.15,.3,12),new THREE.MeshBasicMaterial({color:0xffe14d}));arrow.rotation.x=Math.PI;scene.add(arrow);
 
 // ---------- estado ----------
-let mine=false,st='menu',score=[0,0],poss=0,touches=0,lastTeam=0,lastKind='',ctrl=null,gt=0,pause=0,serveTeam=0,server=null,cool=0,shake=0,camX=0,flashT=0,nextW=0;
-const aim=V(0,0,-6),roles={setter:null,hitter:null},inp={x:0,z:0},keys={};
+let camS=0,mine=false,lastP=null,blockWatch=null,serveKind='fuerte',meterT=0,meterV=.5,lastServe='suave',st='menu',score=[0,0],poss=0,touches=0,lastTeam=0,lastKind='',ctrl=null,gt=0,pause=0,serveTeam=0,server=null,cool=0,shake=0,camX=0,flashT=0,nextW=0;
+const aim=V(0,0,-6),roles={resp:null,hitter:null,pt:null},inp={x:0,z:0},keys={};
 let hitBuf=0,jumpBuf=0,joyOn=false;
 const B={from:V(),to:V(),h:0,T:1,t:0,on:false,dead:false,land:null,p:V(),prev:V()};
 
@@ -161,8 +182,8 @@ function launch(f,t,peak,dur){
   B.p.copy(f);B.prev.copy(f);
   const v=V();B.land=null;for(let s=.3;s<4;s+=.004){posAt(s,v);if(v.y<=R){B.land={x:v.x,z:v.z};break}}
 }
-function clearPeak(f,t){const s0=f.z/(f.z-t.z);if(!(s0>0&&s0<1))return Math.max(f.y,t.y)+.15;
-  const yl=f.y+(t.y-f.y)*s0,h=clamp((NET+R+.12-yl)/(4*s0*(1-s0)),.12,.55);return Math.max(f.y,t.y)+h}
+function clearPeak(f,t,cap=.55){const s0=f.z/(f.z-t.z);if(!(s0>0&&s0<1))return Math.max(f.y,t.y)+.15;
+  const yl=f.y+(t.y-f.y)*s0,h=clamp((NET+R+.12-yl)/(4*s0*(1-s0)),.12,cap);return Math.max(f.y,t.y)+h}
 const hd=p=>Math.hypot(p.pos.x-B.p.x,p.pos.z-B.p.z);
 const hand=p=>V(p.pos.x,p.y+2.0,p.pos.z+(p.team?.25:-.25));
 const nearest=(arr,v)=>arr.reduce((a,p)=>Math.hypot(p.pos.x-v.x,p.pos.z-v.z)<Math.hypot(a.pos.x-v.x,a.pos.z-v.z)?p:a);
@@ -175,35 +196,54 @@ function flash(t){if(!t)return;$('flash').textContent=t;flashT=1.1}
 function setHint(t){const h=$('hint');if(h.textContent!==t)h.textContent=t;h.style.display=t?'block':'none'}
 
 // ---------- flujo del partido ----------
+const SE={fuerte:.24,suave:.07,globo:.03},GZ={fuerte:.07,suave:.11,globo:.13},SP={fuerte:1.5,suave:1.0,globo:.85};
+function zoneOf(x,z){return Math.abs(x)<4.5*(1-Math.abs(z)/5)?'S':x<0?'L':'R'}
 function setupServe(team){
-  serveTeam=team;st='serve';B.on=false;B.dead=false;roles.setter=roles.hitter=null;setM.visible=landM.visible=false;
+  serveTeam=team;st='serve';B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=null;setM.visible=landM.visible=false;mine=false;lastP=null;blockWatch=null;
   T.forEach(t=>t.forEach(p=>{p.pos.copy(p.base);p.y=p.vy=0;p.tgt=p.base.clone();p.jumpAt=0}));
-  ctrl=T[0][1];mine=false;
-  server=team?T[1][2]:ctrl;server.pos.set(team?0:2,0,team?-9.8:9.8);server.tgt=server.pos.clone();
-  aim.set(0,0,-5.8);pause=team?1.3:0;
+  ctrl=T[0][1];
+  server=team?T[1][0]:ctrl;server.pos.set(server.base.x,0,team?-9.8:9.8);server.tgt=server.pos.clone();
+  aim.set(0,0,-5.8);pause=team?1.3:0;meterT=0;$('srv').style.display=team?'none':'flex';
 }
-function touch(p){lastTeam=p.team;cool=.22;p.hitT=.28;beep(320+Math.random()*80,.09)}
+function touch(p){lastTeam=p.team;lastP=p;cool=.22;p.hitT=.28;beep(320+Math.random()*80,.09)}
 function sendOver(from){
-  T[from].forEach(p=>{if(p!==ctrl||from===1)p.tgt=p.base.clone()});
-  roles.setter=roles.hitter=null;setM.visible=false;
-  if(from===1)assignA();else assignAI();
+  T[from].forEach(p=>{if(p!==ctrl)p.tgt=p.base.clone()});
+  roles.resp=roles.hitter=roles.pt=null;setM.visible=false;mine=false;blockWatch=null;
+  assignRecv(1-from);
 }
-// tu equipo: siempre manejas al mismo jugador; la IA recibe lo que le quede más cerca
-function assignA(){
-  const L=B.land;mine=false;T[0].forEach(p=>{if(p!==ctrl&&!p.jumpAt)p.tgt=p.base.clone()});if(!L)return;
-  if(Math.abs(L.x)>4.8||Math.abs(L.z)>9.3)return; // va afuera: nadie la toca
-  const dist=p=>Math.hypot(p.pos.x-L.x,p.pos.z-L.z)-(p===ctrl?.6:0);
-  const r=T[0].reduce((a,p)=>dist(p)<dist(a)?p:a);
-  if(r===ctrl){mine=true;flash('¡Tuya!')}else{r.tgt=V(L.x,0,L.z);r.react=.08}
+function assignRecv(team){const L=B.land;
+  if(!L||Math.abs(L.x)>4.8||Math.abs(L.z)>9.3){T[team].forEach(p=>{if(p!==ctrl&&!p.jumpAt)p.tgt=p.base.clone()});roles.resp=null;roles.pt=null;mine=false;return}
+  assignResp(team,V(L.x,0,L.z),null,'¡Tuya!');
 }
-function assignAI(){const L=B.land;T[1].forEach(p=>p.tgt=p.base.clone());if(!L)return;
-  if(Math.abs(L.x)>4.8||Math.abs(L.z)>9.3)return; // la deja salir
-  const r=nearest(T[1],L);r.tgt=V(L.x,0,L.z);r.react=.14}
+// cada quien cuida su zona; si el dueño acaba de tocar, va el más cercano
+function assignResp(team,pt,ex,msg){
+  let o=T[team].find(p=>p.zone===zoneOf(pt.x,pt.z));
+  if(!o||o===ex)o=nearest(T[team].filter(p=>p!==ex),pt);
+  roles.resp=o;roles.pt=pt;
+  T[team].forEach(p=>{if(p!==ctrl&&p!==o&&!p.jumpAt)p.tgt=p.base.clone()});
+  if(team===0)mine=o===ctrl;
+  if(o!==ctrl){o.tgt=V(pt.x,0,pt.z);o.react=team?.14:.06}else if(msg)flash(msg);
+}
 function doServe(){
-  const s=server;let to;
-  if(serveTeam===0)to=V(aim.x,R,aim.z);else to=V(rnd(-3.8,3.8),R,rnd(2.5,8.3));
-  touch(s);launch(V(s.pos.x+.3,2.5,s.pos.z),to,4.6,1.6);
-  st='play';poss=serveTeam;touches=3;lastKind='serve';aimM.visible=false;s.tgt=s.base.clone();sendOver(serveTeam);
+  const s=server,sg=serveTeam?-1:1;let kind,q;
+  if(serveTeam===0){kind=serveKind;q=Math.abs(meterV-.5)}
+  else{kind=['fuerte','suave','globo'][Math.random()*3|0];q=Math.random()<.1?.4:Math.random()*.15}
+  let tx=serveTeam===0?aim.x:rnd(-3.8,3.8),tz=serveTeam===0?aim.z:-sg*rnd(2.5,8.3);
+  if(kind==='suave')tz=-sg*clamp(Math.abs(tz),1.5,4.2);
+  const from=V(s.pos.x+.3,kind==='fuerte'?3.1:2.5,s.pos.z),G=GZ[kind];
+  touch(s);if(kind==='fuerte'&&s.y===0)s.vy=JV;
+  if(q>=.25){ // saque fallado: a la red o afuera
+    if(Math.random()<.5)launch(from,V(tx,R,-sg*2),from.y+.02,1.0);
+    else launch(from,V(clamp(tx*1.4+rnd(-1,1),-7,7),R,-sg*rnd(10.3,12)),kind==='globo'?9:4.5,kind==='globo'?2.4:1.3);
+  }else{
+    if(q>=G){tx+=rnd(-1.3,1.3);tz+=rnd(-1.2,1.2)}
+    const to=V(tx,R,tz);
+    if(kind==='fuerte')launch(from,to,clearPeak(from,to,3),1.0);
+    else if(kind==='suave')launch(from,to,3.4,1.25);
+    else launch(from,to,9,2.5);
+  }
+  if(serveTeam===0)flash(q<G?'¡PERFECTO!':q<.25?'Bien':'¡Uy!');
+  st='play';poss=serveTeam;touches=3;lastKind='serve';lastServe=kind;aimM.visible=false;s.tgt=s.base.clone();$('srv').style.display='none';sendOver(serveTeam);
 }
 function updBall(dt){
   B.prev.copy(B.p);B.t+=dt;posAt(B.t/B.T,B.p);
@@ -222,56 +262,64 @@ function cross(side,xc,yc){
     if(bl&&Math.random()<(bl===ctrl?.8:.45)){
       const as=1-side,asg=as?-1:1;bl.hitT=.3;
       launch(V(xc,yc,asg*.25),V(clamp(xc+rnd(-1.5,1.5),-4.4,4.4),R,asg*rnd(1.3,4.5)),yc+.4,.7);
-      poss=as;touches=0;lastTeam=side;lastKind='block';cool=.15;flash('¡BLOQUEO!');beep(600,.15,'square',.1);shake=.2;
-      if(as===0)assignA();else assignAI();return;
+      poss=as;touches=0;lastTeam=side;lastP=bl;lastKind='block';cool=.15;flash('¡BLOQUEO!');beep(600,.15,'square',.1);shake=.2;
+      assignRecv(as);return;
     }
   }
-  poss=side;touches=0;roles.setter=roles.hitter=null;setM.visible=false;
+  poss=side;touches=0;setM.visible=false;
 }
 function landed(){
   B.on=false;const x=B.p.x,z=B.p.z,inb=Math.abs(x)<=4.5+R&&Math.abs(z)<=9+R,side=z>0?0:1;
   const w=B.dead?1-lastTeam:inb?1-side:1-lastTeam;
   score[w]++;$('sa').textContent=score[0];$('sb').textContent=score[1];
   flash(w===0?(inb&&!B.dead?'¡PUNTO!':'¡Punto! Falló el rival'):(B.dead?'Punto rival · red':inb?'Punto rival':'Punto rival · afuera'));
-  beep(w===0?660:220,.3,'triangle',.15);st='point';pause=1.7;nextW=w;landM.visible=false;setM.visible=false;
+  beep(w===0?660:220,.3,'triangle',.15);st='point';pause=1.7;nextW=w;landM.visible=false;setM.visible=false;mine=false;
 }
 function contacts(){
   if(B.dead||cool>0||touches>=3)return;const side=B.p.z>0?0:1;if(side!==poss)return;
   const desc=B.p.y<B.prev.y,team=T[side];
   if(touches===2){
-    if(side===1){const h=roles.hitter;if(h&&h.y>.25&&hand(h).distanceTo(B.p)<1.2){aiAttack(h);return}}
-    if(desc&&B.p.y<1.4)for(const p of team)if(hd(p)<.95){freeBall(p);return}
+    const h=roles.hitter;
+    if(h&&h!==ctrl&&h.y>.25&&hand(h).distanceTo(B.p)<1.2){attack(h);return}
+    if(desc&&B.p.y<1.4)for(const p of team)if(p!==lastP&&hd(p)<.95){freeBall(p);return}
     return;
   }
-  if(touches===1){const s=roles.setter;if(s&&desc&&B.p.y<2.7&&B.p.y>.6&&hd(s)<1.0)doSet(s);return}
-  if(desc&&B.p.y<1.5&&B.p.y>.25)for(const p of team)if(hd(p)<1.05){receive(p);return}
+  const lo=touches===0?.25:.6,hi=touches===0?1.5:2.7;
+  if(!desc||B.p.y<lo||B.p.y>hi)return;
+  const r=roles.resp;let p=r&&r.team===side&&hd(r)<1.05?r:null;
+  if(!p)for(const q of team)if(q!==lastP&&hd(q)<.7){p=q;break}
+  if(!p)return;
+  if(touches===0)receive(p);else doSet(p);
 }
 function receive(p){
   const side=p.team,sg=side?-1:1,q=Math.min(1,hd(p)/1.05);
-  const err=side===1?(.08+(lastKind==='spike'?.2:0)+q*.12):(p===ctrl?0:.06);
+  const err=side===1?(.08+(lastKind==='spike'?.2:0)+(lastKind==='serve'?SE[lastServe]:0)+q*.12):(p===ctrl?0:.06);
   touch(p);mine=false;
   const bad=Math.random()<err;
-  const spot=bad?V(rnd(-3.5,3.5),2.0,sg*rnd(3,5.5)):V(rnd(-.5,.5)+q*rnd(-1.6,1.6),2.0,sg*(1.6+q*rnd(0,1.4)));
-  launch(B.p.clone(),spot,bad?3.6:4.3,1.15);touches=1;lastKind='pass';if(bad)flash('Pase malo');
-  const ex=[p];if(side===0&&ctrl!==p)ex.push(ctrl);
-  const s=nearest(T[side].filter(x=>!ex.includes(x)),spot);roles.setter=s;s.tgt=V(spot.x,0,spot.z+sg*.15);s.react=.05;
+  const spot=bad?V(rnd(-3.5,3.5),2.0,sg*rnd(2.5,5.5)):V(rnd(-.5,.5)+q*rnd(-1.6,1.6),2.0,sg*(1.7+q*rnd(0,1.4)));
+  launch(B.p.clone(),spot,bad?3.6:4.3,1.15);touches=1;lastKind='pass';if(bad&&side===0)flash('Pase malo');
+  assignResp(side,V(spot.x,0,spot.z),p,'¡Colócala tú!');
 }
 function doSet(s){
-  const side=s.team,sg=side?-1:1;touch(s);
-  const others=T[side].filter(x=>x!==s);
-  const h=side===0?ctrl:others.reduce((a,p)=>Math.abs(p.pos.z)<Math.abs(a.pos.z)?p:a);
-  const X=Math.abs(h.pos.x)>1.2?clamp(h.pos.x,-3.2,3.2):(s.pos.x>0?-2.5:2.5);
-  launch(B.p.clone(),V(X,2.95,sg*1.0),4.8,1.2);touches=2;lastKind='set';roles.hitter=h;roles.setter=null;s.tgt=s.base.clone();
-  if(side===0){setM.position.set(X,.03,1.0);setM.visible=true}
-  else{h.tgt=V(X,0,-1.35);h.react=0;h.jumpAt=gt+1.2-.37;
-    const cand=T[0].filter(p=>p!==ctrl);if(cand.length&&Math.random()<.6){const bl=nearest(cand,V(X,0,.6));bl.tgt=V(X+rnd(-.4,.4),0,.6);bl.react=0;bl.jumpAt=gt+1.2-.3}}
+  const side=s.team,sg=side?-1:1;touch(s);mine=false;roles.resp=null;roles.pt=null;
+  const c=T[side].filter(x=>x!==s);let h;
+  if(side===0&&c.includes(ctrl))h=ctrl;
+  else{const hs=c.filter(x=>x.zone!=='S'&&x!==ctrl),pool=hs.length?hs:c;h=pool[Math.random()*pool.length|0]}
+  const X=h.zone==='L'?-2.6:h.zone==='R'?2.6:(s.pos.x>0?-2.4:2.4);
+  launch(B.p.clone(),V(X,2.95,sg*1.0),4.8,1.2);touches=2;lastKind='set';roles.hitter=h;s.tgt=s.base.clone();
+  const opp=T[1-side];
+  if(h===ctrl){mine=true;setM.position.set(X,.03,1.0);setM.visible=true;
+    const bl=opp.find(p=>p.zone==='S');bl.tgt=V(X+rnd(-.6,.6),0,-.6);bl.react=.2;blockWatch=bl;}
+  else{h.tgt=V(X,0,sg*1.35);h.react=0;h.jumpAt=gt+1.2-.37;
+    const cand=opp.filter(p=>p!==ctrl);
+    if(cand.length&&Math.random()<.6){const bl=nearest(cand,V(X,0,0));bl.tgt=V(X+rnd(-.4,.4),0,-sg*.6);bl.react=0;bl.jumpAt=gt+1.2-.3}}
 }
-function aiAttack(h){
-  touch(h);const r=Math.random();let to,pk,t;
-  if(r<.7){to=V(rnd(-4,4),R,rnd(1.5,8.5));t=rnd(.62,.85);lastKind='spike';pk=clearPeak(B.p,to);shake=.15;flash('¡Remate!')}
-  else if(r<.88){to=V(rnd(-3.5,3.5),R,rnd(1,3));t=.95;lastKind='tip';pk=Math.max(B.p.y,NET)+.9}
-  else{to=V(rnd(-4,4),R,rnd(5,8.5));t=1.3;lastKind='free';pk=4.5}
-  launch(B.p.clone(),to,pk,t);touches=3;sendOver(1);
+function attack(h){
+  touch(h);const t1=h.team?1:-1,r=Math.random();let to,pk,t;
+  if(r<.7){to=V(rnd(-4,4),R,t1*rnd(1.5,8.5));t=rnd(.62,.85);lastKind='spike';pk=clearPeak(B.p,to);shake=.15;flash('¡Remate!')}
+  else if(r<.88){to=V(rnd(-3.5,3.5),R,t1*rnd(1,3));t=.95;lastKind='tip';pk=Math.max(B.p.y,NET)+.9}
+  else{to=V(rnd(-4,4),R,t1*rnd(5,8.5));t=1.3;lastKind='free';pk=4.5}
+  launch(B.p.clone(),to,pk,t);touches=3;sendOver(h.team);
 }
 function freeBall(p){
   const sg=p.team?-1:1;touch(p);
@@ -280,7 +328,7 @@ function freeBall(p){
 }
 function playerHit(){
   if(st==='serve'&&serveTeam===0){doServe();return true}
-  if(st!=='play'||B.dead||poss!==0||touches>=3||cool>0||!B.on)return false;
+  if(st!=='play'||B.dead||poss!==0||touches>=3||cool>0||!B.on||lastP===ctrl)return false;
   const p=ctrl,d=hand(p).distanceTo(B.p);
   if(p.y>.3&&d<1.25&&B.p.y>2.0){
     const depth=clamp(5.5-inp.z*3,2.5,8.6),tx=clamp(p.pos.x+inp.x*4.5,-4.2,4.2),to=V(tx,R,-depth);
@@ -315,19 +363,21 @@ function updP(p,dt){
 
 // ---------- bucle ----------
 function hintText(){
-  if(st==='serve')return serveTeam===0?'Apunta con el joystick · GOLPE para sacar':'El rival va a sacar…';
+  if(st==='serve')return serveTeam===0?'Elige el saque, apunta y toca GOLPE en lo verde':'El rival va a sacar…';
   if(st!=='play')return '';
-  if(poss===1&&mine)return '¡Es tuya! Corre al círculo amarillo';
-  if(poss===0){if(touches===0)return mine?'¡Es tuya! Párate en el círculo amarillo':'Tu compañero recibe…';if(touches===1)return 'Tu compañero coloca…';if(touches===2)return '¡Al círculo amarillo! SALTO y GOLPE en el aire';return ''}
-  return 'Salta pegado a la red para bloquear';
+  if(poss===1)return mine?'¡Es tuya! Corre al círculo amarillo':'Salta pegado a la red para bloquear';
+  if(touches===0)return mine?'¡Es tuya! Párate en el círculo amarillo':'Tu compañero recibe…';
+  if(touches===1)return mine?'¡Colócala tú! Párate en el círculo amarillo':'Tu compañero coloca…';
+  if(touches===2)return mine?'¡Al círculo amarillo! SALTO y GOLPE en el aire':'Remata tu compañero…';
+  return '';
 }
 function step(dt){
   gt+=dt;cool=Math.max(0,cool-dt);
   if(!joyOn){inp.x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);inp.z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)}
-  if(jumpBuf>0){jumpBuf-=dt;if(ctrl&&ctrl.y===0&&!(st==='serve'&&serveTeam===0)&&st!=='point'){ctrl.vy=JV;jumpBuf=0;beep(500,.06,'sine',.08)}}
+  if(jumpBuf>0){jumpBuf-=dt;if(ctrl&&ctrl.y===0&&!(st==='serve'&&serveTeam===0)&&st!=='point'){ctrl.vy=JV;jumpBuf=0;beep(500,.06,'sine',.08);if(blockWatch&&poss===0&&touches===2){if(Math.random()<.65)blockWatch.jumpAt=gt+.12;blockWatch=null}}}
   if(hitBuf>0){if(playerHit())hitBuf=0;else hitBuf-=dt}
   if(st==='serve'){
-    if(serveTeam===0){aim.x=clamp(aim.x+inp.x*6*dt,-4.2,4.2);aim.z=clamp(aim.z+inp.z*6*dt,-8.6,-2);aimM.position.set(aim.x,.03,aim.z);aimM.visible=true}
+    if(serveTeam===0){aim.x=clamp(aim.x+inp.x*6*dt,-4.2,4.2);aim.z=clamp(aim.z+inp.z*6*dt,-8.6,-2);aimM.position.set(aim.x,.03,aim.z);aimM.visible=true;meterT+=dt;meterV=1-Math.abs(((meterT*SP[serveKind])%2)-1);$('needle').style.left=(meterV*100)+'%'}
     else{pause-=dt;if(pause<=0)doServe()}
     if(st==='serve')B.p.set(server.pos.x+.3,1.5+Math.abs(Math.sin(gt*4))*.5,server.pos.z+(serveTeam?.3:-.3));
   }else if(st==='play'&&B.on){updBall(dt);contacts()}
@@ -335,7 +385,7 @@ function step(dt){
     const w=nextW;if(score[w]>=15&&score[w]-score[1-w]>=2)gameOver(w);else setupServe(w)}}
   T.forEach(t=>t.forEach(p=>updP(p,dt)));
   landM.visible=st==='play'&&B.on&&!B.dead&&!!B.land;
-  if(landM.visible){landM.position.set(B.land.x,.03,B.land.z);landM.material.color.set(B.land.z>0?(mine?0xffe14d:0xffffff):0xffb3a8);const s=1+Math.sin(gt*10)*.08;landM.scale.set(s,s,1)}
+  if(landM.visible){const pt=touches<2&&roles.pt?roles.pt:B.land;landM.position.set(pt.x,.03,pt.z);landM.material.color.set(pt.z>0?(mine?0xffe14d:0xffffff):0xffb3a8);const s=1+Math.sin(gt*10)*.08;landM.scale.set(s,s,1)}
   setHint(hintText());
 }
 function render(dt){
@@ -344,7 +394,7 @@ function render(dt){
   if(ctrl){selM.visible=st!=='menu';selM.position.set(ctrl.pos.x,.03,ctrl.pos.z);arrow.visible=selM.visible;arrow.position.set(ctrl.pos.x,ctrl.y+2.35+Math.abs(Math.sin(gt*5))*.15,ctrl.pos.z)}
   const por=innerWidth<innerHeight;cam.fov=por?72:52;cam.updateProjectionMatrix();
   camX+=((ctrl?ctrl.pos.x*.35:0)-camX)*Math.min(1,dt*3);
-  cam.position.set(camX,por?10.5:7,por?19:15.5);
+  camS+=((st==='serve'&&serveTeam===0?1:0)-camS)*Math.min(1,dt*3);cam.position.set(camX,(por?10.5:7)+camS*1.8,(por?19:15.5)+camS*4.5);
   if(shake>0){shake-=dt;cam.position.x+=rnd(-.3,.3)*shake;cam.position.y+=rnd(-.3,.3)*shake}
   cam.lookAt(camX*.5,por?0:.6,por?-.5:-1.5);
   if(flashT>0){flashT-=dt;const f=$('flash');f.style.opacity=Math.min(1,flashT*2.5);f.style.transform=`scale(${1+Math.max(0,flashT-.8)*.8})`}
@@ -378,8 +428,11 @@ const jEnd=e=>{if(e.pointerId!==jid)return;jid=null;joyOn=false;inp.x=inp.z=0;jo
 jz.addEventListener('pointerup',jEnd);jz.addEventListener('pointercancel',jEnd);
 const press=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');fn()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('on')))};
-press('bJump',()=>jumpBuf=.12);press('bHit',()=>hitBuf=.18);
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k===' '){jumpBuf=.12;e.preventDefault()}if(k==='j'||k==='k')hitBuf=.18;if(k==='enter'&&$('ov').style.display!=='none')start()});
+press('bJump',()=>jumpBuf=.12);
+function pickKind(k){serveKind=k;document.querySelectorAll('.kinds button').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));$('mg').style.width=(GZ[k]*200)+'%'}
+document.querySelectorAll('.kinds button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pickKind(b.dataset.k)}));
+pickKind('fuerte');press('bHit',()=>hitBuf=.18);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k===' '){jumpBuf=.12;e.preventDefault()}if(k==='j'||k==='k')hitBuf=.18;if(k==='1')pickKind('fuerte');if(k==='2')pickKind('suave');if(k==='3')pickKind('globo');if(k==='enter'&&$('ov').style.display!=='none')start()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
