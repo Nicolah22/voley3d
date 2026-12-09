@@ -76,6 +76,8 @@ document.querySelectorAll('#forms [data-f]').forEach(b=>b.addEventListener('clic
 document.querySelectorAll('#slots [data-s]').forEach(b=>b.addEventListener('click',()=>pickMenuSlot(+b.dataset.s)));
 pickMenuForm('Y');pickMenuSlot(1);
 document.querySelectorAll('#opts [data-d]').forEach(b=>b.addEventListener('click',()=>{difficulty=b.dataset.d;document.querySelectorAll('#opts [data-d]').forEach(x=>x.classList.toggle('sel',x===b))}));
+function srvUI(){document.querySelectorAll('#opts3 [data-sv]').forEach(b=>b.classList.toggle('sel',b.dataset.sv===SRVM))}
+document.querySelectorAll('#opts3 [data-sv]').forEach(b=>b.addEventListener('click',()=>{SRVM=b.dataset.sv;try{localStorage.setItem('v3d_srvm',SRVM)}catch(e){}srvUI();if(lobby&&lobby.role==='host')lobbyChanged()}));srvUI();
 document.querySelectorAll('#opts2 [data-m]').forEach(b=>b.addEventListener('click',()=>{const [n,p]=b.dataset.m.split('-').map(Number);fmt={n,pts:p};document.querySelectorAll('#opts2 [data-m]').forEach(x=>x.classList.toggle('sel',x===b))}));
 // ---- panel de personalización ----
 function saveCus(){try{localStorage.setItem('v3d_cus',JSON.stringify(CUS))}catch(e){}custUI();looksKey='';

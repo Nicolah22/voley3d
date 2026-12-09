@@ -6,14 +6,20 @@ let difficulty='normal';const dif=t=>mode==='cpu'&&!teamHas(t)?DIFS[difficulty]:
 const SE={fuerte:.24,suave:.07,globo:.03},SFX={top:.22,flot:.3,sky:.1},GZ={fuerte:.07,suave:.11,globo:.13},SP={fuerte:1.5,suave:1.0,globo:.85};
 function blockerFor(t,X){const c=T[t].filter(p=>!isH(p));if(!c.length)return null;const fr=c.filter(p=>Math.abs(p.base.z)<3.2);return nearest(fr.length?fr:c,V(X,0,0))}
 function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6*VK,0,dz/l*6.6*VK);p.dashCd=.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
-let srvRot=[0,0];
+let srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
+// rotación real: todos sacan en orden (IA incluida); el que saca sigue mientras su equipo gane; al recuperar el saque rota al siguiente
+const SRVORD=n=>n===2?[1,0]:n===3?[1,0,2]:[1,0,3,2];
 function setupServe(team){
   serveTeam=team;st='serve';fx('s','whi');B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=roles.spot=null;lastP=null;blockWatch=null;
   T.forEach(t=>t.forEach(p=>{p.pos.copy(p.base);p.y=p.vy=0;p.tgt=p.base.clone();p.jumpAt=0;p.dashT=p.recT=0;p.g.rotation.x=0;p.hitT=0}));
   bindHumans();
   HU.forEach(h=>{if(!h.active||!h.p)return;const t=h.team;h.mine=false;h.charging=false;h.savedPow=0;h.attackPow=0;h.hitBuf=0;h.meterT=0;h.aimUsed=false;h.sAim.set(0,0,t?5.8:-5.8);h.fxPos=Math.random()<.5?rnd(.05,.12):rnd(.88,.95)});
-  const hs=humansOf(team);let sh=null;if(hs.length){sh=hs[srvRot[team]%hs.length];srvRot[team]++}
-  server=sh?sh.p:T[team][0];server.pos.set(server.base.x,0,team?-9.8:9.8);server.tgt=server.pos.clone();
+  let sh=null;
+  if(SRVM==='real'&&!tut){const o=SRVORD(T[team].length);if(srvDone[team]&&srvPrev!==team)srvIdx[team]=(srvIdx[team]+1)%o.length;srvDone[team]=true;srvPrev=team;
+    server=T[team][o[srvIdx[team]%o.length]]||T[team][0];sh=server.hum&&server.hum.active?server.hum:null;
+    if(!sh&&teamHas(team))say('Saca '+(NAMES[team][server.slot]||'la IA')+' (rotación)',team)}
+  else{const hs=humansOf(team);if(hs.length){sh=hs[srvRot[team]%hs.length];srvRot[team]++}server=sh?sh.p:T[team][0]}
+  server.pos.set(server.base.x,0,team?-9.8:9.8);server.tgt=server.pos.clone();
   pause=sh?0:2.4;
 }
 function specAdd(p,v){if(!isH(p)||tut)return;const h=p.hum,was=(h.spec||0)>=1;h.spec=Math.min(1,(h.spec||0)+v);if(!was&&h.spec>=1){sayH('⚡ ¡ESPECIAL LISTO! Toca ⚡',h);fx('s','sel')}}
@@ -123,7 +129,7 @@ function afterPoint(){const w=nextW;
   if(mode==='cpu'&&GAME!=='playa'&&!tut&&Math.random()<.4){const o=FL(GAME).filter(x=>x!==FORM[1]),nf=o[Math.random()*o.length|0];setForm(1,nf);say('CPU cambia a '+FORMS[nf].name,0)}
   setupServe(w);
 }
-function resetMatch(){score=[0,0];sets=[0,0];setNo=1;firstSrv=0;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=0});REC=[]}
+function resetMatch(){srvIdx=[0,0];srvDone=[false,false];srvPrev=-1;score=[0,0];sets=[0,0];setNo=1;firstSrv=0;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=0});REC=[]}
 function contacts(){
   if(B.dead||cool>0||touches>=3)return;const side=B.p.z>0?0:1;if(side!==poss)return;
   const desc=B.p.y<B.prev.y,team=T[side];
