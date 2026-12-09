@@ -1,5 +1,5 @@
 // ================= PERSONALIZAR (vitrina con tarjetas) =================
-const CZT=[{k:'hair',n:'Peinado',i:'💇'},{k:'eye',n:'Ojos',i:'👀'},{k:'acc',n:'Accesorio',i:'🎀'},{k:'skin',n:'Piel',i:'✋'},{k:'jersey',n:'Camiseta',i:'👕'},{k:'ropa',n:'Short y tenis',i:'👟'},{k:'win',n:'Celebración',i:'🏆'},{k:'name',n:'Nombre',i:'🏷️'}];
+const CZT=[{k:'hair',n:'Peinado',i:'💇'},{k:'eye',n:'Ojos',i:'👀'},{k:'acc',n:'Accesorio',i:'🎀'},{k:'skin',n:'Piel',i:'✋'},{k:'jersey',n:'Camiseta',i:'👕'},{k:'ropa',n:'Ropa',i:'👟'},{k:'win',n:'Celebración',i:'🏆'},{k:'name',n:'Nombre',i:'🏷️'}];
 const CZC={ropa:['#ff8a5c','#d1431f'],win:['#ffd23f','#d18a12'],hair:['#4f7bff','#2340c8'],eye:['#3fd17a','#1f8a4a'],acc:['#b56bff','#6a2bd1'],skin:['#ffc94d','#e08a12'],jersey:['#4fc8ff','#1f74d1']};
 let czTab='hair';
 // ---- escenario: fondo azul y podio con anillos (solo en esta pantalla) ----
@@ -32,14 +32,17 @@ function czSnap(look,jersey,full,pose){
   const im=czCx.createImageData(192,192);for(let y=0;y<192;y++)im.data.set(czPix.subarray((191-y)*768,(192-y)*768),y*768);czCx.putImageData(im,0,0);
   return czCache[key]=czCv.toDataURL()}
 // ---- interfaz ----
-const czLook=o=>Object.assign({hair:CUS.hair,style:CUS.style,skin:CUS.skin,eye:CUS.eye,eyeC:CUS.eyeC,acc:CUS.acc,accC:CUS.accC,pat:CUS.pat,patC:CUS.patC,shC:CUS.shC,shoeC:CUS.shoeC,shoe:CUS.shoe},o);
+const czLook=o=>Object.assign({top:CUS.top,bot:CUS.bot,hair:CUS.hair,style:CUS.style,skin:CUS.skin,eye:CUS.eye,eyeC:CUS.eyeC,acc:CUS.acc,accC:CUS.accC,pat:CUS.pat,patC:CUS.patC,shC:CUS.shC,shoeC:CUS.shoeC,shoe:CUS.shoe},o);
 function czItems(){const J=CUS.jersey;
   if(czTab==='hair')return {cols:[['Color','hair',HAIRS]],list:HSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({style:i,acc:0}),J)})),key:'style'};
   if(czTab==='eye')return {cols:[['Color','eyeC',EYEC]],list:ESTY.map((n,i)=>({n,v:i,img:czSnap(czLook({eye:i}),J)})),key:'eye'};
-  if(czTab==='acc')return {cols:CUS.acc&&CUS.acc!==4&&CUS.acc!==6?[['Color','accC',ACCC]]:[],list:ASTY.map((n,i)=>({n,v:i,img:czSnap(czLook({acc:i}),J)})),key:'acc'};
+  if(czTab==='acc')return {cols:CUS.acc&&CUS.acc!==4&&CUS.acc!==6?[['Color','accC',ACCC]]:[],list:ASTY.map((n,i)=>({n,v:i,img:czSnap(czLook({acc:i}),J,ACC_BODY.includes(i))})),key:'acc'};
   if(czTab==='skin')return {cols:[],list:SKIN.map((c,i)=>({n:'Tono '+(i+1),v:i,img:czSnap(czLook({skin:i}),J)})),key:'skin'};
   if(czTab==='jersey')return {cols:[['Camiseta','jersey',JERS],['Diseño','patC',PATC]],list:JPAT.map((n,i)=>({n,v:i,img:czSnap(czLook({pat:i}),J,true)})),key:'pat'};
-  if(czTab==='ropa')return {cols:[['Short','shC',SHC],['Calzado','shoeC',SHOC]],list:FSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({shoe:i}),J,true)})),key:'shoe'};
+  if(czTab==='ropa')return {cols:[['Abajo','shC',SHC],['Calzado','shoeC',SHOC]],secs:[
+    {t:'Parte de arriba',key:'top',list:TOPS.map((n,i)=>({n,v:i,img:czSnap(czLook({top:i}),J,true)}))},
+    {t:'Parte de abajo',key:'bot',list:BOTS.map((n,i)=>({n,v:i,img:czSnap(czLook({bot:i}),J,true)}))},
+    {t:'Calzado',key:'shoe',list:FSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({shoe:i}),J,true)}))}]};
   if(czTab==='win')return {cols:[],list:CEL.map((n,i)=>({n,v:i,img:czSnap(czLook({}),J,true,i)})),key:'cel'};
   return null}
 function custUI(){if(SCR!=='custom')return;const T=CZT.find(t=>t.k===czTab);$('czCat').textContent=T.n;
@@ -51,11 +54,12 @@ function custUI(){if(SCR!=='custom')return;const T=CZT.find(t=>t.k===czTab);$('c
     $('cnum').addEventListener('change',()=>{CUS.num=clamp(parseInt($('cnum').value)||0,0,99);saveCus()});
     $('czItem').textContent=CUS.name;$('czSub').textContent='#'+CUS.num;return}
   $('czCol').innerHTML=d.cols.map(([lb,k,pal])=>`<div class="czRow"><b>${lb}</b>${pal.map(c=>`<button style="background:${c}" data-k="${k}" data-c="${c}" class="${CUS[k]===c?'sel':''}" aria-label="${lb}"></button>`).join('')}</div>`).join('');
-  $('czGrid').innerHTML=d.list.map(it=>`<button class="cd ${CUS[d.key]===it.v?'sel':''}" style="--c1:${c1};--c2:${c2}" data-k="${d.key}" data-c="${it.v}"><img src="${it.img}" alt=""><i>${it.n}</i></button>`).join('');
-  const cur=d.list.find(it=>it.v===CUS[d.key]);$('czItem').textContent=cur&&cur.n||T.n;$('czSub').textContent=T.n}
+  const secs=d.secs||[{key:d.key,list:d.list}],card=(k,it)=>`<button class="cd ${CUS[k]===it.v?'sel':''}" style="--c1:${c1};--c2:${c2}" data-k="${k}" data-c="${it.v}"><img src="${it.img}" alt=""><i>${it.n}</i></button>`;
+  $('czGrid').innerHTML=secs.map(s=>(s.t?`<h4 class="czH">${s.t}</h4>`:'')+s.list.map(it=>card(s.key,it)).join('')).join('');
+  const s0=secs[0],cur=s0.list.find(it=>it.v===CUS[s0.key]);$('czItem').textContent=cur&&cur.n||T.n;$('czSub').textContent=T.n}
 $('czTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){czTab=b.dataset.t;custUI();$('czGrid').scrollTop=0}});
 ['czCol','czGrid'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.c;CUS[k]=/^\d+$/.test(v)?+v:v;saveCus()}));
-$('crnd').addEventListener('click',()=>{const pk=a=>a[Math.random()*a.length|0],ri=n=>Math.random()*n|0;Object.assign(CUS,{hair:pk(HAIRS),style:ri(HSTY.length),skin:ri(SKIN.length),eye:ri(ESTY.length),eyeC:pk(EYEC),acc:ri(ASTY.length),accC:pk(ACCC),pat:ri(JPAT.length),patC:pk(PATC),shC:pk(SHC),shoeC:pk(SHOC),shoe:ri(FSTY.length),cel:ri(CEL.length)});saveCus()});
+$('crnd').addEventListener('click',()=>{const pk=a=>a[Math.random()*a.length|0],ri=n=>Math.random()*n|0;Object.assign(CUS,{hair:pk(HAIRS),style:ri(HSTY.length),skin:ri(SKIN.length),eye:ri(ESTY.length),eyeC:pk(EYEC),acc:ri(ASTY.length),accC:pk(ACCC),pat:ri(JPAT.length),patC:pk(PATC),shC:pk(SHC),shoeC:pk(SHOC),shoe:ri(FSTY.length),cel:ri(CEL.length),top:ri(TOPS.length),bot:ri(BOTS.length)});saveCus()});
 $('czOk').addEventListener('click',()=>scr('home'));$('czBack').addEventListener('click',()=>scr('home'));
 {let dx=null;$('cz').addEventListener('pointerdown',e=>{if(!e.target.closest('.czR,button,input'))dx=e.clientX});
  addEventListener('pointermove',e=>{if(dx!=null){custRot+=(e.clientX-dx)*.012;dx=e.clientX}});addEventListener('pointerup',()=>dx=null)}

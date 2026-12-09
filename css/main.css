@@ -241,3 +241,4 @@ body.winS #bSp,body.cv #bSp{visibility:hidden}
 .trn.cur{border-color:#fff;background:rgba(255,255,255,.14);box-shadow:0 0 0 3px var(--rc)}.trn.ok i{color:#7dff9a}.trn.lock{opacity:.55}
 .trn.trophy .tre{background:linear-gradient(#ffe14d,#ffb21c)}.trn.trophy.ok{opacity:1;border-color:#ffd23f;box-shadow:0 0 18px #ffd23f}
 #tut .tsc{font-weight:800;color:#ffd23f}
+.czH{grid-column:1/-1;margin:6px 0 0;font-size:13px;font-weight:800;opacity:.85;text-transform:uppercase;letter-spacing:.5px}
