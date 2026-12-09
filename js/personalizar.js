@@ -32,11 +32,11 @@ function czSnap(look,jersey,full,pose){
   const im=czCx.createImageData(192,192);for(let y=0;y<192;y++)im.data.set(czPix.subarray((191-y)*768,(192-y)*768),y*768);czCx.putImageData(im,0,0);
   return czCache[key]=czCv.toDataURL()}
 // ---- interfaz ----
-const czLook=o=>Object.assign({top:CUS.top,bot:CUS.bot,hair:CUS.hair,style:CUS.style,skin:CUS.skin,eye:CUS.eye,eyeC:CUS.eyeC,acc:CUS.acc,accC:CUS.accC,pat:CUS.pat,patC:CUS.patC,shC:CUS.shC,shoeC:CUS.shoeC,shoe:CUS.shoe},o);
+const czLook=o=>Object.assign({beard:CUS.beard,top:CUS.top,bot:CUS.bot,hair:CUS.hair,style:CUS.style,skin:CUS.skin,eye:CUS.eye,eyeC:CUS.eyeC,acc:CUS.acc,accC:CUS.accC,pat:CUS.pat,patC:CUS.patC,shC:CUS.shC,shoeC:CUS.shoeC,shoe:CUS.shoe},o);
 function czItems(){const J=CUS.jersey;
-  if(czTab==='hair')return {cols:[['Color','hair',HAIRS]],list:HSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({style:i,acc:0}),J)})),key:'style'};
+  if(czTab==='hair')return {cols:[['Color','hair',HAIRS]],secs:[{t:'Peinado',key:'style',list:HSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({style:i,acc:0}),J)}))},{t:'Barba y bigote',key:'beard',list:BSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({beard:i,acc:0}),J)}))}]};
   if(czTab==='eye')return {cols:[['Color','eyeC',EYEC]],list:ESTY.map((n,i)=>({n,v:i,img:czSnap(czLook({eye:i}),J)})),key:'eye'};
-  if(czTab==='acc')return {cols:CUS.acc&&CUS.acc!==4&&CUS.acc!==6?[['Color','accC',ACCC]]:[],list:ASTY.map((n,i)=>({n,v:i,img:czSnap(czLook({acc:i}),J,ACC_BODY.includes(i))})),key:'acc'};
+  if(czTab==='acc')return {cols:CUS.acc&&![4,6,25].includes(CUS.acc)?[['Color','accC',ACCC]]:[],list:ASTY.map((n,i)=>({n,v:i,img:czSnap(czLook({acc:i}),J,ACC_BODY.includes(i))})),key:'acc'};
   if(czTab==='skin')return {cols:[],list:SKIN.map((c,i)=>({n:'Tono '+(i+1),v:i,img:czSnap(czLook({skin:i}),J)})),key:'skin'};
   if(czTab==='jersey')return {cols:[['Camiseta','jersey',JERS],['Diseño','patC',PATC]],list:JPAT.map((n,i)=>({n,v:i,img:czSnap(czLook({pat:i}),J,true)})),key:'pat'};
   if(czTab==='ropa')return {cols:[['Abajo','shC',SHC],['Calzado','shoeC',SHOC]],secs:[
