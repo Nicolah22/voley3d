@@ -42,3 +42,9 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 - **Golpe especial (meteoro)** → `specAdd` y `spike` en `reglas.js`
 - **Red / lag** → `online.js`
 - **Botones y pantallas** → `index.html` + `menu.js` + `css/main.css`
+
+## App de Android (APK)
+- Descarga: https://github.com/Nicolah22/voley3d/releases/tag/app-android (archivo **Voley3D.apk**).
+- La app carga el juego desde GitHub Pages: cada cambio del juego llega solo, sin reinstalar. Necesita internet.
+- Se construye sola con GitHub Actions (`.github/workflows/apk.yml`) cuando cambia algo en `app/`, o a mano desde la pestaña Actions → "APK Android" → Run workflow.
+- Configuración en `app/` (Capacitor): `capacitor.config.json`, pantalla de "sin internet" en `app/www/error.html`, pantalla completa en `app/android-extra/MainActivity.java`.
