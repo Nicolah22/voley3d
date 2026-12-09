@@ -1,0 +1,66 @@
+// ================= RENDER Y CÁMARA =================
+const UIc={};function setUI(id,prop,val){const k=id+'.'+prop;if(UIc[k]===val)return;UIc[k]=val;$(id).style[prop]=val}
+function setTxt(id,t){const k=id+'#';t=String(t);if(UIc[k]===t)return;UIc[k]=t;$(id).textContent=t}
+const camLook=V(0,.6,-1.5),tv2=V();cam.position.set(0,7.6,16.8);
+function render(dt){
+  const S=mode==='guest'?gS.st:st;
+  // balón: giro, sombra y estela
+  ball.rotation.x+=dt*9;ball.rotation.z+=dt*4;
+  bsh.position.set(ball.position.x,.025,ball.position.z);const kk=clamp(1.4-ball.position.y*.12,.5,1.4);bsh.scale.set(kk,kk,1);
+  const lastB=bHist[(bHn+15)%16];const spd=lastB.distanceTo(ball.position)/Math.max(dt,.001);bHist[bHn].copy(ball.position);bHn=(bHn+1)%16;
+  trail.forEach((m,i)=>{const hp=bHist[(bHn+16-1-(i+1)*2)%16];m.visible=spd>11&&S==='play';if(m.visible)m.position.copy(hp)});
+  updFx(dt);applyLooks();const ovOn=$('ov').style.display!=='none';$('kbl').classList.toggle('show',!ovOn&&mode!=='menu');setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
+  applyView(mode==='guest'?gS.v:(LH()?viewFor(LH()):null),dt);
+  setUI('repl','display',S==='replay'?'block':'none');
+  {const on=(mode==='host'||mode==='guest')&&pingMs!=null;setUI('lat','display',on?'block':'none');if(on){setTxt('lat',pingMs+' ms');setUI('lat','color',pingMs<100?'#7dff9a':pingMs<200?'#ffe14d':'#ff8a7a')}}
+  const sc=mode==='guest'?gS.sc:score;setTxt('sa',sc[LT]);setTxt('sb',sc[1-LT]);
+  {const ss=mode==='guest'?gS.ss:sets,sn=mode==='guest'?gS.sn:setNo,multi=mode==='guest'?gS.mn>1:fmt.n>1;setUI('setl','display',multi&&mode!=='menu'?'inline':'none');if(multi)setTxt('setl',`Set ${sn} · ${ss[LT]}–${ss[1-LT]}`)}
+  // cámara
+  const por=innerWidth<innerHeight;cam.fov=por?72:52;cam.updateProjectionMatrix();
+  if(S==='replay'){const b=ball.position;cam.position.lerp(tv.set(9.5,3.4,b.z*.7),Math.min(1,dt*3));camLook.lerp(tv2.set(b.x*.4,1.5,b.z),Math.min(1,dt*5));cam.lookAt(camLook)}
+  else{const s=LT?-1:1,v=mode==='guest'?gS.v:(LH()?viewFor(LH()):null),cp=v&&ALL[v.ci]?ALL[v.ci].g.position:null;
+    camX+=((cp?cp.x*.35:0)-camX)*Math.min(1,dt*3);camS+=((v&&v.sv!=null?1:0)-camS)*Math.min(1,dt*3);
+    cam.position.lerp(tv.set(camX,(por?10.5:7.6)+camS*1.8,s*((por?19:16.8)+camS*4.5)),Math.min(1,dt*6));
+    if(shake>0){shake-=dt;cam.position.x+=rnd(-.3,.3)*shake;cam.position.y+=rnd(-.3,.3)*shake}
+    camLook.lerp(tv2.set(camX*.5,por?0:.6,s*(por?-.5:-1.5)),Math.min(1,dt*6));cam.lookAt(camLook)}
+  renderer.render(scene,cam);
+}
+let perfAcc=0,perfN=0,lowQ=false;
+let last=performance.now(),lastSend=0,snapN=0,gSnapN=0;
+// ---- invitado: su jugador y el balón se calculan en su celular (sin esperar al anfitrión) ----
+const GB={from:V(),to:V(),h:0,T:1,t:0,on:false,wob:0,wf:0},gPred=V();let gPredOK=false;
+function guestFrame(dt){
+  if(!gS.c)return;const v=gS.v,me=v?v.ci:-1,p=ALL[me];
+  const replay=gS.st==='replay';
+  applyCap(gS.c,Math.min(1,dt*20),replay?-1:me,!replay&&GB.on);
+  // balón: trayectoria local
+  if(!replay&&GB.on){GB.t+=dt;const s=GB.t/GB.T,o=ball.position;o.lerpVectors(GB.from,GB.to,s);o.y=Math.max(R,GB.from.y+(GB.to.y-GB.from.y)*s+4*GB.h*s*(1-s));if(GB.wob&&s<1)o.x+=GB.wob*Math.sin(Math.PI*GB.wf*s)*Math.sin(Math.PI*s)}
+  // jugador propio: se mueve ya con el joystick y se corrige suave hacia lo que dice el anfitrión
+  if(p&&!replay){const a=gS.c.P[me],g=p.g;
+    if(!gPredOK){gPred.set(a[0],0,a[2]);gPredOK=true}
+    const diving=Math.abs(a[4])>.4,serving=v&&v.sv!=null;
+    const sm=LT?-1:1;let mx=sm*inp.x,mz=sm*inp.z;const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
+    if(!diving&&!serving&&gS.st==='play'||gS.st==='serve'&&!serving){const spd=6.2*(a[1]>.2?.6:1);gPred.x+=mx*spd*dt;gPred.z+=mz*spd*dt}
+    const ex=a[0]-gPred.x,ez=a[2]-gPred.z,err=Math.hypot(ex,ez),kc=err>1.6||diving||serving?1:Math.min(1,dt*3.5);
+    gPred.x+=ex*kc;gPred.z+=ez*kc;gPred.x=clamp(gPred.x,-7,7);gPred.z=LT?clamp(gPred.z,-11,-.35):clamp(gPred.z,.35,11);
+    g.position.x=gPred.x;g.position.z=gPred.z;
+    const face=l>.25&&a[1]<.15&&!diving?Math.atan2(mx,mz):a[3];g.rotation.y=lerpAng(g.rotation.y,face,Math.min(1,dt*12));
+  }else gPredOK=false;
+}
+function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;
+  if(!lowQ&&QUAL==='auto'&&(st==='play'||mode==='guest')){perfAcc+=raw;if(++perfN>=120){if(perfAcc/perfN>.024){lowQ=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.type=THREE.BasicShadowMap;sun.shadow.mapSize.set(512,512);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}resize()}perfAcc=0;perfN=0}}
+  if(mode==='cpu'||mode==='host'){if(st!=='over'&&!paused){
+      {const lh=LH();if(lh){const s=lh.team?-1:1;lh.inp.x=s*inp.x;lh.inp.z=s*inp.z;lh.aim.x=aimV.x;lh.aim.y=aimV.y;if(aimV.used)lh.aimUsed=true}}
+      step(dt)}}
+  else if(mode==='guest'){gt+=dt;guestFrame(dt)}
+  else{gt+=dt;ALL.forEach(p=>updP(p,dt))}
+  render(dt);
+  if(now-lastSend>33){lastSend=now;
+    if(mode==='host'&&GUESTS.length){const base={t:'s',n:++snapN,c:cap(),st,sc:score,gm:GAME,ss:sets,sn:setNo,mn:fmt.n,
+        bt:B.on&&st==='play'?[r2(B.from.x),r2(B.from.y),r2(B.from.z),r2(B.to.x),r2(B.to.y),r2(B.to.z),r2(B.h),r2(B.T),Math.round(B.t*1000)/1000,r2(B.wob),B.wf]:0};
+      const fxq=netQ.length?{t:'fx',a:netQ.splice(0)}:null;
+      GUESTS.forEach(gu=>{if(!gu.c||!gu.c.open)return;const fast=gu.u&&gu.u.open?gu.u:gu.c;base.v=viewFor(gu.h);try{fast.send(base);if(fxq)gu.c.send(fxq)}catch(e){}})}
+    else if(mode==='guest'&&conn&&conn.open){const fast=uconn&&uconn.open?uconn:conn;fast.send({t:'i',x:r2(inp.x),z:r2(inp.z),ax:r2(aimV.x),ay:r2(aimV.y),au:aimV.used?1:0})}}
+}
+function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();

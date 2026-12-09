@@ -1,7 +1,36 @@
 # Voley 3D
 
-Prototipo de juego de voleibol 3D (3 contra 3) para celular, hecho con Three.js.
+Juego de voleibol 3D para celular y PC (Three.js + PeerJS). Jugar: https://nicolah22.github.io/voley3d/
 
-Jugar: https://nicolah22.github.io/voley3d/
+## Mapa del código
 
-En el celular: abre el link y usa "Agregar a la pantalla principal" para jugarlo en pantalla completa.
+Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global, y se cargan en este orden desde `index.html`, porque ese orden importa:
+
+| Archivo | Qué hay ahí |
+|---|---|
+| `index.html` | Solo la estructura de la página (menús, HUD, sala, botones) |
+| `css/main.css` | Todos los estilos |
+| `js/core.js` | Constantes base, utilidades |
+| `js/escena.js` | Renderer, cámara, luces, cancha, red |
+| `js/personajes.js` | Modelos de jugadores, personalización (`applyLooks`) |
+| `js/balon-efectos.js` | Balón, trayectorias (`launch`, `clearPeak`), sombra |
+| `js/estado.js` | Estado de la partida, humanos (`HU`, `lobby`), equipos |
+| `js/fx.js` | Partículas, mensajes en pantalla, vibración |
+| `js/reglas.js` | Saque, recepción, colocación, remate, bloqueo, puntos, sets, IA |
+| `js/controles.js` | Joysticks y botones táctiles |
+| `js/tutorial.js` | Lecciones del tutorial |
+| `js/movimiento.js` | Movimiento de jugadores, dash, formaciones |
+| `js/repeticion.js` | Repetición corta del punto |
+| `js/simulacion.js` | Paso de simulación por frame |
+| `js/vista.js` | Cámara y HUD por frame |
+| `js/render.js` | Bucle principal (`loop`) |
+| `js/menu.js` | Pantallas del menú, opciones, pausa |
+| `js/online.js` | Multijugador: sala, código, partida rápida, snapshots, reconexión |
+| `js/entrada.js` | Teclado y controles configurables |
+| `js/main.js` | Arranque |
+
+## Dónde tocar
+- **Sonidos** → nuevo `js/sonido.js` (cargarlo después de `fx.js`)
+- **Balance de golpes / IA** → `reglas.js`
+- **Red / lag** → `online.js`
+- **Botones y pantallas** → `index.html` + `menu.js` + `css/main.css`
