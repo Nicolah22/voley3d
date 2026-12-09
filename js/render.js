@@ -52,7 +52,7 @@ function guestFrame(dt){
   const replay=gS.st==='replay';
   applyCap(gS.c,Math.min(1,dt*20),replay?-1:me,!replay&&GB.on);
   // balón: trayectoria local
-  if(!replay&&GB.on){GB.t+=dt;const s=GB.t/GB.T,o=ball.position;o.lerpVectors(GB.from,GB.to,s);o.y=Math.max(R,GB.from.y+(GB.to.y-GB.from.y)*s+4*GB.h*s*(1-s));if(GB.wob&&s<1)o.x+=GB.wob*Math.sin(Math.PI*GB.wf*s)*Math.sin(Math.PI*s)}
+  if(!replay&&GB.on){GB.t+=dt;const s=GB.t/GB.T,o=ball.position;o.lerpVectors(GB.from,GB.to,s);o.y=Math.max(R,GB.from.y+(GB.to.y-GB.from.y)*s+4*GB.h*s*(1-s));if(GB.wob&&s<1)o.x+=GB.wob*Math.sin(Math.PI*GB.wf*s)*Math.sin(Math.PI*s);if(GB.brk)o.x-=GB.brk*(1-brkS(s))}
   // jugador propio: se mueve ya con el joystick y se corrige suave hacia lo que dice el anfitrión
   if(p&&!replay){const a=gS.c.P[me],g=p.g;
     if(!gPredOK){gPred.set(a[0],0,a[2]);gPredOK=true}
@@ -75,7 +75,7 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
   render(dt);
   if(now-lastSend>33){lastSend=now;
     if(mode==='host'&&GUESTS.length){const base={t:'s',n:++snapN,c:cap(),st,sc:score,gm:GAME,ar:ARN[arenaKey(GAME)],ss:sets,sn:setNo,mn:fmt.n,
-        bt:B.on&&st==='play'?[r2(B.from.x),r2(B.from.y),r2(B.from.z),r2(B.to.x),r2(B.to.y),r2(B.to.z),r2(B.h),r2(B.T),Math.round(B.t*1000)/1000,r2(B.wob),B.wf,B.special?1:0]:0};
+        bt:B.on&&st==='play'?[r2(B.from.x),r2(B.from.y),r2(B.from.z),r2(B.to.x),r2(B.to.y),r2(B.to.z),r2(B.h),r2(B.T),Math.round(B.t*1000)/1000,r2(B.wob),B.wf,B.special?1:0,r2(B.brk||0)]:0};
       const fxq=netQ.length?{t:'fx',a:netQ.splice(0)}:null;
       GUESTS.forEach(gu=>{if(!gu.c||!gu.c.open)return;const fast=gu.u&&gu.u.open?gu.u:gu.c;base.v=viewFor(gu.h);try{fast.send(base);if(fxq)gu.c.send(fxq)}catch(e){}})}
     else if(mode==='guest'&&conn&&conn.open){const fast=uconn&&uconn.open?uconn:conn;fast.send({t:'i',x:r2(inp.x),z:r2(inp.z),ax:r2(aimV.x),ay:r2(aimV.y),au:aimV.used?1:0})}}

@@ -11,7 +11,7 @@ function hintFor(h){if(!h||!h.p)return '';const t=h.team;
 }
 function viewFor(h){if(!h||!h.p)return null;const t=h.team;
   const v={h:hintFor(h),tm:t,cp:isCap(h)?1:0,ci:h.p.idx,f:FORM[t],sl:h.slot,st,sc:[score[0],score[1]],fb:st==='serve'?1:0,sk:h.serveKind,sp:r2(h.spec||0),sa:h.specArm?1:0};
-  const hideFl=lastKind==='serve'&&lastSfx==='flot'&&B.t/B.T<.45;
+  const hideFl=lastKind==='serve'&&lastSfx==='flot'&&B.t/B.T<.62;
   if(st==='play'&&B.on&&!B.dead&&B.land&&!hideFl){const pt=touches<2&&roles.pt?roles.pt:B.land,ours=t?pt.z<0:pt.z>0;v.lm=[r2(pt.x),r2(pt.z),ours?(h.mine?2:1):0]}
   if(st==='play'&&h.mine&&touches===2&&poss===t&&roles.spot){v.sm=[r2(roles.spot.x),r2(roles.spot.z)];const a=aimTarget(h);v.rt=[r2(a.x),r2(a.z)]}
   if(st==='play'&&h.mine&&poss===t&&touches===1)v.sd=1;

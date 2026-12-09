@@ -61,7 +61,8 @@ function doServe(h){
   else if(q>=.25){launch(from,V(clamp(tx+rnd(-2.5,2.5),-6.5,6.5)*1.3,R,-sg*rnd(9.6,11)),3.8,1.4);B.wob=rnd(.5,.8)*(Math.random()<.5?-1:1);B.wf=3} // flotado que se va
   else{if(q>=G){tx+=rnd(-1.3,1.3);tz+=rnd(-1.2,1.2)}const to=V(tx,R,tz);
     if(eff==='top')launch(from,to,clearPeak(from,to,2.4),.82);
-    else if(eff==='flot'){launch(from,to,clearPeak(from,to,4)+.45,1.4);B.wob=rnd(.5,.85)*(Math.random()<.5?-1:1);B.wf=Math.random()<.5?2:3}
+    else if(eff==='flot'){launch(from,to,clearPeak(from,to,4)+.45,1.4);B.wob=rnd(.5,.85)*(Math.random()<.5?-1:1);B.wf=Math.random()<.5?2:3;
+      if(Math.random()<.6){const d=rnd(.9,1.9)*(Math.random()<.5?-1:1),nx=clamp(B.to.x+d,-5.3,5.3);B.brk=nx-B.to.x;B.to.x=nx;if(B.land)B.land.x+=B.brk;T[1-t].forEach(p=>{if(!isH(p))p.react+=.15})}}
     else if(eff==='sky')launch(from,V(tx,R,-sg*clamp(Math.abs(tz)+1.2,3,8.6)),11.5,3.0);
     else if(kind==='fuerte')launch(from,to,clearPeak(from,to,3),1.0);else if(kind==='suave')launch(from,to,clearPeak(from,to,4)+.5,1.25);else launch(from,to,9,2.5)}
   if(eff)say({top:'¡Saque con efecto!',flot:'Saque flotado',sky:'¡Globo al cielo!'}[eff],-1);
