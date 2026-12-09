@@ -29,6 +29,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `js/render.js` | Bucle principal (`loop`) |
 | `js/menu.js` | Pantallas del menú, opciones, pausa |
 | `js/balones.js` | Balones personalizados (texturas, miniaturas); en el partido se usa el del que saca |
+| `js/potencia.js` | Efecto del remate cargado: aura, rayo, pausa de impacto |
 | `js/ambiente.js` | Clima (lluvia, viento) y comentarista |
 | `js/torneo.js` | Torneo de 3 rondas (solo o con amigos en línea) y entrenamiento libre (usa el motor del tutorial) |
 | `js/personalizar.js` | Pantalla Personalizar: pestañas, tarjetas con foto, podio |

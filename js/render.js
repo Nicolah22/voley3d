@@ -11,9 +11,9 @@ function render(dt){
   ball.rotation.x+=dt*9;ball.rotation.z+=dt*4;
   bsh.position.set(ball.position.x,.025,ball.position.z);const kk=clamp(1.4-ball.position.y*.12,.5,1.4);bsh.scale.set(kk,kk,1);
   const lastB=bHist[(bHn+15)%16];const spd=lastB.distanceTo(ball.position)/Math.max(dt,.001);bHist[bHn].copy(ball.position);bHn=(bHn+1)%16;
-  {const met=(mode==='guest'?GB.special&&GB.on:B.special&&B.on)&&S==='play';if(met!==UIc.met){UIc.met=met;trail.forEach((m,i)=>m.material.color.set(met?(i<3?0xffe14d:0xff5a1a):0xfff1a8));ball.scale.set((met?1.25:1)/CS,met?1.25:1,(met?1.25:1)/CS);if(!met)trail.forEach(m=>m.scale.set(1/CS,1,1/CS))}
+  {const met=(mode==='guest'?GB.special&&GB.on:B.special&&B.on)&&S==='play',pw=!met&&(mode==='guest'?GB.strong&&GB.on:B.strong&&B.on)&&S==='play',tk=met?2:pw?1:0;if(tk!==UIc.met){UIc.met=tk;trail.forEach((m,i)=>m.material.color.set(met?(i<3?0xffe14d:0xff5a1a):pw?(i%2?0x7fe0ff:0xffffff):0xfff1a8));ball.scale.set((met?1.25:1)/CS,met?1.25:1,(met?1.25:1)/CS);if(!met)trail.forEach(m=>m.scale.set(1/CS,1,1/CS))}
   trail.forEach((m,i)=>{const hp=bHist[(bHn+16-1-(i+1)*2)%16];m.visible=(spd>11||met)&&S==='play';if(m.visible){m.position.copy(hp);if(met){const k=1.3+Math.random()*.4;m.scale.set(k/CS,k,k/CS)}}})}
-  updFx(dt);applyLooks();updFaces();sTick();updCrowd(dt);updWx(dt);const ovOn=$('ov').style.display!=='none';$('kbl').classList.toggle('show',!ovOn&&mode!=='menu');setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
+  updFx(dt);applyLooks();updFaces();sTick();updCrowd(dt);updWx(dt);updAura(performance.now()/1000);updBolts(dt);const ovOn=$('ov').style.display!=='none';$('kbl').classList.toggle('show',!ovOn&&mode!=='menu');setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
   applyView(mode==='guest'?gS.v:(LH()?viewFor(LH()):null),dt);
   setUI('repl','display',S==='replay'?'block':'none');
   {const on=(mode==='host'||mode==='guest')&&pingMs!=null;setUI('lat','display',on?'block':'none');if(on){setTxt('lat',pingMs+' ms');setUI('lat','color',pingMs<100?'#7dff9a':pingMs<200?'#ffe14d':'#ff8a7a')}}
@@ -34,7 +34,7 @@ function render(dt){
     camP.lerp(tv.set(camX,(por?10.5:7.6)+camS*1.8,s*((por?19:16.8)+camS*4.5+camZ)),Math.min(1,dt*6));
     if(shake>0){shake-=dt;camP.x+=rnd(-.3,.3)*shake;camP.y+=rnd(-.3,.3)*shake}
     camLook.lerp(tv2.set(camX*(CAMF?.65:.5),por?0:.6,s*((por?-.5:-1.5)+camZ*.55)),Math.min(1,dt*6))}
-  camApply(0);
+  camApply(0);if(camPunch>0){camPunch=Math.max(0,camPunch-dt*4);cam.fov-=8*camPunch;cam.updateProjectionMatrix()}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
   if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;
     if(czTab==='win'){p.g.position.set(p.pos.x,0,p.pos.z);celebrate(p,CUS.cel||0,t,custRot)}else{gsc(p.g,1);p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0)}czStage(p,true);
@@ -68,7 +68,7 @@ function guestFrame(dt){
 }
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;
   if(!lowQ&&QUAL==='auto'&&(st==='play'||mode==='guest')){perfAcc+=raw;if(++perfN>=120){if(perfAcc/perfN>.024){lowQ=true;applyQ()}perfAcc=0;perfN=0}}
-  if(mode==='cpu'||mode==='host'){if(st!=='over'&&!paused){
+  if(hitStop>0){hitStop-=raw}else if(mode==='cpu'||mode==='host'){if(st!=='over'&&!paused){
       {const lh=LH();if(lh){const s=lh.team?-1:1;lh.inp.x=s*inp.x;lh.inp.z=s*inp.z;lh.aim.x=aimV.x;lh.aim.y=aimV.y;if(aimV.used)lh.aimUsed=true}}
       step(dt)}}
   else if(mode==='guest'){gt+=dt;guestFrame(dt)}
@@ -76,7 +76,7 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
   render(dt);
   if(now-lastSend>33){lastSend=now;
     if(mode==='host'&&GUESTS.length){const base={t:'s',n:++snapN,c:cap(),st,sc:score,gm:GAME,ar:ARN[arenaKey(GAME)],bl:ballK,ss:sets,sn:setNo,mn:fmt.n,
-        bt:B.on&&st==='play'?[r2(B.from.x),r2(B.from.y),r2(B.from.z),r2(B.to.x),r2(B.to.y),r2(B.to.z),r2(B.h),r2(B.T),Math.round(B.t*1000)/1000,r2(B.wob),B.wf,B.special?1:0,r2(B.brk||0),r2(B.wx||0)]:0,wx:[WXK,r2(WIND)]};
+        bt:B.on&&st==='play'?[r2(B.from.x),r2(B.from.y),r2(B.from.z),r2(B.to.x),r2(B.to.y),r2(B.to.z),r2(B.h),r2(B.T),Math.round(B.t*1000)/1000,r2(B.wob),B.wf,B.special?1:0,r2(B.brk||0),r2(B.wx||0),B.strong?1:0]:0,cf:ALL.filter(p=>p.hum&&chargeFull(p.hum)).map(p=>p.idx),wx:[WXK,r2(WIND)]};
       const fxq=netQ.length?{t:'fx',a:netQ.splice(0)}:null;
       GUESTS.forEach(gu=>{if(!gu.c||!gu.c.open)return;const fast=gu.u&&gu.u.open?gu.u:gu.c;base.v=viewFor(gu.h);try{fast.send(base);if(fxq)gu.c.send(fxq)}catch(e){}})}
     else if(mode==='guest'&&conn&&conn.open){const fast=uconn&&uconn.open?uconn:conn;fast.send({t:'i',x:r2(inp.x),z:r2(inp.z),ax:r2(aimV.x),ay:r2(aimV.y),au:aimV.used?1:0})}}

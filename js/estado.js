@@ -23,7 +23,7 @@ function posAt(s,o){o.lerpVectors(B.from,B.to,s);o.y=B.from.y+(B.to.y-B.from.y)*
 // quiebre tardío del flotado: va hacia un lado y al final se cae hacia el otro
 const brkS=s=>{const u=clamp((s-.5)/.5,0,1);return u*u*(3-2*u)};
 function launch(f,t,peak,dur){
-  B.from.copy(f);B.to.copy(t);B.h=Math.max(.05,peak-Math.max(f.y,t.y));B.T=dur*DK;B.t=0;B.on=true;B.wob=0;B.wf=0;B.brk=0;B.special=false;B.lt=gt;B.p.copy(f);B.prev.copy(f);B.wx=windShift(B.T);
+  B.from.copy(f);B.to.copy(t);B.h=Math.max(.05,peak-Math.max(f.y,t.y));B.T=dur*DK;B.t=0;B.on=true;B.wob=0;B.wf=0;B.brk=0;B.special=false;B.strong=false;B.lt=gt;B.p.copy(f);B.prev.copy(f);B.wx=windShift(B.T);
   const v=V();B.land=null;B.landS=1;for(let s=.3;s<4;s+=.004){posAt(s,v);if(v.y<=R){B.land={x:v.x,z:v.z};B.landS=s;break}}
 }
 function clearPeak(f,t,cap=Math.abs(f.z)>2.5?1.8:.55){const s0=f.z/(f.z-t.z);if(!(s0>0&&s0<1))return Math.max(f.y,t.y)+.15;

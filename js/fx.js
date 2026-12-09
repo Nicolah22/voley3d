@@ -6,6 +6,7 @@ function runFx(a){const k=a[0];
   else if(k==='b')beep(a[1],a[2],a[3],a[4]);
   else if(k==='s'){crowdEv(a[1]);snd(a[1],a[2])}
   else if(k==='c')comShow(a[1]);
+  else if(k==='pw')powFx(a[1],a[2],a[3],a[4],a[5]);
   else if(k==='p')spawn(a[1],a[2],a[3],a[4],a[5],a[6]);
   else if(k==='r')spawnRing(a[1],a[2],a[3],a[4],a[5],a[6]);
   else if(k==='w'){const w=$('wf');w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}

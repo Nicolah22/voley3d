@@ -221,7 +221,8 @@ function spike(h,pw){
   else if(h.specArm){h.specArm=false;h.spec=0;const to=V(clamp(tg.x,-4.2,4.2),R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*.55);B.special=true;lastKind='spike';lastPow=1;
     say('☄️ ¡REMATE METEORO!');spikeFx(1);const b=B.p;fx('r',b.x,b.y,b.z,'o',0,2.6);fx('p',b.x,b.y,b.z,26,'o',6);fx('k',.6);fx('s','meteor');if(isH(p))fx('v',[60,30,90],h.id)}
   else{const to=V(tg.x,R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*(1.25-.5*pw));lastKind='spike';lastPow=pw;
-    say(pw>.75?'¡REMATE FUERTE!':pw<.35?'Remate suave':'¡REMATE!');spikeFx(pw)}
+    say(pw>.75?'⚡ ¡REMATE CARGADO!':pw<.35?'Remate suave':'¡REMATE!');spikeFx(pw);
+    if(pw>.75){B.strong=true;p.powT=.42;hitStop=.07;fx('pw',r2(B.p.x),r2(B.p.y),r2(B.p.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z))}}
   touches=3;sendOver(t);if(tut)tutEv('spike',{pw,tip:pw<.2});
 }
 function freeBall(p){

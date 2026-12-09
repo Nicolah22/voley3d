@@ -1,0 +1,23 @@
+// ================= REMATE CARGADO (efecto especial) =================
+// Aura eléctrica mientras tienes la fuerza llena, rayo + onda + pausa de impacto al rematar fuerte.
+let hitStop=0,camPunch=0;
+const chargeFull=h=>!!h&&((h.charging?chg(h):0)>=.75||h.savedPow>=.75||h.attackPow>=.75);
+// aura: cilindro abierto brillante + anillo en el piso, uno por jugador (se crea al usarse)
+const auraM=new THREE.MeshBasicMaterial({color:0x8fe8ff,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+const auraR=new THREE.MeshBasicMaterial({color:0xfff27a,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending});
+function auraOf(p){if(p.aura)return p.aura;const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,2.1,20,1,true),auraM);c.position.y=1.05;g.add(c);
+  const r=new THREE.Mesh(new THREE.RingGeometry(.6,.85,32),auraR);r.rotation.x=-Math.PI/2;r.position.y=.04;g.add(r);g.visible=false;p.g.add(g);p.aura=g;return g}
+function updAura(t){const S=mode==='guest'?gS.st:st;
+  ALL.forEach(p=>{const on=p.g.visible&&S==='play'&&(mode==='guest'?!!p.cfull:chargeFull(p.hum));if(!on&&!p.aura)return;const a=auraOf(p);a.visible=on;
+    if(on){if(Math.random()<.25)spawn(p.g.position.x+rnd(-.5,.5)*1,rnd(.3,1.8),p.g.position.z+rnd(-.5,.5),1,'c',1.5);a.rotation.y=t*6;const k=1+Math.sin(t*18)*.06;a.scale.set(k,1,k);a.children[1].scale.setScalar(1+Math.sin(t*9)*.15)}});
+  auraM.opacity=.4+Math.sin(t*20)*.12}
+// rayo desde el golpe hasta donde cae el balón
+const BOLTS=[];
+function bolt(x,y,z,tx,tz){const pts=[],n=9,seg=(ax,ay,az,bx,by,bz,j)=>{let px=ax,py=ay,pz=az;for(let i=1;i<=n;i++){const s=i/n,nx=ax+(bx-ax)*s+(i<n?rnd(-j,j):0),ny=ay+(by-ay)*s+(i<n?rnd(-j,j)*.6:0),nz=az+(bz-az)*s+(i<n?rnd(-j,j):0);pts.push(px,py,pz,nx,ny,nz);px=nx;py=ny;pz=nz}};
+  seg(x,y,z,tx,R,tz,.45);for(let k=0;k<2;k++){const s=rnd(.2,.6);seg(x+(tx-x)*s,y+(R-y)*s,z+(tz-z)*s,x+(tx-x)*s+rnd(-1.5,1.5),rnd(.3,1.5),z+(tz-z)*s+rnd(-1.5,1.5),.3)}
+  const glowM=new THREE.MeshBasicMaterial({color:0x4fb8ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}),grp=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false}),up=V(0,1,0),d=V();
+  for(let i=0;i<pts.length;i+=6){const a=V(pts[i],pts[i+1],pts[i+2]),b2=V(pts[i+3],pts[i+4],pts[i+5]);d.subVectors(b2,a);const l=d.length();if(l<.01)continue;
+    const q=new THREE.Quaternion().setFromUnitVectors(up,d.clone().normalize());[[.07,mat],[.2,glowM]].forEach(([r,m])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,6,1,true),m);c.position.copy(a).addScaledVector(d,.5);c.quaternion.copy(q);grp.add(c)})}
+  scene.add(grp);BOLTS.push({m:grp,mat,glowM,l:.4})}
+function updBolts(dt){for(let i=BOLTS.length-1;i>=0;i--){const b=BOLTS[i];b.l-=dt;const f=Math.max(0,b.l/.4)*(Math.random()<.3?.35:1);b.mat.opacity=f;b.glowM.opacity=f*.4;if(b.l<=0){b.m.parent&&b.m.parent.remove(b.m);b.m.children.forEach(c=>c.geometry.dispose());b.mat.dispose();b.glowM.dispose();BOLTS.splice(i,1)}}}
+function powFx(x,y,z,tx,tz){bolt(x,y,z,tx,tz);camPunch=1;spawnRing(x,y,z,'c',0,1.8);spawn(x,y,z,22,'c',5);snd('pow')}

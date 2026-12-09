@@ -33,6 +33,7 @@ function updP(p,dt){
   p.face=lerpAng(p.face,face,Math.min(1,dt*12));
   const dive=p.dashT>0||p.recT>0,tilt=p.dashT>0?1.25:p.recT>.12?1.25:0;
   p.g.rotation.x+=(tilt-p.g.rotation.x)*Math.min(1,dt*(tilt?22:10));
+  if(p.powT>0){p.powT-=dt;const u=1-Math.max(0,p.powT)/.42;p.g.rotation.x=u<.25?-.55*(u/.25):u<.6?-.55+(u-.25)/.35:.45*(1-(u-.6)/.4)}
   const run=sp>.6&&p.y===0&&!dive;
   p.g.position.set(p.pos.x,p.y+(run?Math.abs(Math.sin(gt*14))*.07:0),p.pos.z);p.g.rotation.y=p.face;
   p.hitT=Math.max(0,p.hitT-dt);
