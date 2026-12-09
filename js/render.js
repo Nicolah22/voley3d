@@ -30,10 +30,10 @@ function render(dt){
   if(S==='replay'){const b=ball.position;camP.lerp(tv.set(9.5/CS,3.4,b.z*.7),Math.min(1,dt*3));camLook.lerp(tv2.set(b.x*.4,1.5,b.z),Math.min(1,dt*5))}
   else{const s=LT?-1:1,v=mode==='guest'?gS.v:(LH()?viewFor(LH()):null),cp=v&&ALL[v.ci]?ALL[v.ci].g.position:null;
     const fol=CAMF&&cp&&S!=='menu',big=CS>1&&fol,dz=fol?clamp((Math.abs(cp.z)-5.5)*(big?.45+(CS-1)*1.6:.45),big?-2.8:-1.8,big?3:2.2):0;
-    camX+=((cp?cp.x*(fol?(big?.6+(CS-1)*1.2:.6):.35):0)-camX)*Math.min(1,dt*3);camS+=((v&&v.sv!=null?1:0)-camS)*Math.min(1,dt*3);camZ+=(dz-camZ)*Math.min(1,dt*2.5);
+    camX+=((cp?cp.x*(fol?(big?Math.min(.8,.6+(CS-1)*.8):.6):.35):0)-camX)*Math.min(1,dt*3);camS+=((v&&v.sv!=null?1:0)-camS)*Math.min(1,dt*3);camZ+=(dz-camZ)*Math.min(1,dt*2.5);
     camP.lerp(tv.set(camX,(por?10.5:7.6)+camS*1.8,s*((por?19:16.8)+camS*4.5+camZ)),Math.min(1,dt*6));
     if(shake>0){shake-=dt;camP.x+=rnd(-.3,.3)*shake;camP.y+=rnd(-.3,.3)*shake}
-    camLook.lerp(tv2.set(camX*(CAMF?.65:.5),por?0:.6,s*((por?-.5:-1.5)+camZ*.55)),Math.min(1,dt*6))}
+    camLook.lerp(tv2.set(camX*(CAMF?(CS>1?.9:.65):.5),por?0:.6,s*((por?-.5:-1.5)+camZ*.55)),Math.min(1,dt*6))}
   if(cineT>0&&S==='play'){const b=ball.position,hp=cineP?cineP.g.position:b,s=LT?-1:1;camP.lerp(tv.set(hp.x+2.6*s,hp.y+1.6,hp.z+3.2*s),Math.min(1,dt*7));camLook.lerp(tv2.set(b.x,b.y,b.z),Math.min(1,dt*9))}
   camApply(0);if(camPunch>0){camPunch=Math.max(0,camPunch-dt*4);cam.fov-=8*camPunch;cam.updateProjectionMatrix()}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');

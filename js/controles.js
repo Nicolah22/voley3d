@@ -30,7 +30,7 @@ function act(h,k,v){if(!h)return;
   else if(k==='cu'){h.cus=v;looksKey='';lobbyChanged()}
   else if(k==='ready'){if(mode==='menu'){h.ready=!!v;lobbyChanged()}}
   else if(k==='f'&&mode==='menu'){if(FORMS[v]&&FL(menuGame).includes(v)&&v!=='P'&&isCap(h)){h.form=v;lobbyChanged()}}
-  else if(k==='s'&&mode!=='menu'&&st==='serve'){if(v>=0&&v<T[h.team].length&&v!==h.slot){if(server===h.p){note(h,'Primero saca, después cambias de posición');return}const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o){if(server===o.p)return;o.slot=h.slot}h.slot=v;bindHumans();T[h.team].forEach(p=>{if(p!==server){p.pos.copy(p.base);p.tgt=p.base.clone()}});if(h.local)menuSlot=v}}
+  else if(k==='s'&&mode!=='menu'&&st==='serve'){if(v>=0&&v<T[h.team].length&&v!==h.slot){const wasSrv=server===h.p;const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o){if(server===o.p)return;o.slot=h.slot}h.slot=v;bindHumans();if(wasSrv){server=h.p;server.pos.set(server.base.x,0,h.team?-9.8:9.8);server.tgt=server.pos.clone()}T[h.team].forEach(p=>{if(p!==server){p.pos.copy(p.base);p.y=0;p.tgt=p.base.clone()}});sayH('Ahora juegas de '+FORMS[FORM[h.team]].pos[v],h);if(h.local)menuSlot=v}}
   else if(k==='s'&&mode==='menu'){if(v>=0&&v<NOF(menuGame)){const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o)o.slot=h.slot;h.slot=v;lobbyChanged()}}
   else if(k==='f'){if(st==='serve'&&FORMS[v]&&FL(GAME).includes(v)&&v!=='P'&&isCap(h)){h.form=v;setForm(h.team,v);T[h.team].forEach(p=>{if(p!==server){p.pos.copy(p.base);p.tgt=p.base.clone()}})}}
   else if(k==='s'){if(st==='serve'&&[0,1,2].includes(v)&&v<T[h.team].length){const o=humansOf(h.team).find(x=>x!==h&&x.slot===v);if(o)o.slot=h.slot;h.slot=v;const pz=pause;setupServe(serveTeam);pause=Math.max(pause,pz)}}
