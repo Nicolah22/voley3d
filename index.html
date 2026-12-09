@@ -60,12 +60,14 @@ canvas{display:block;position:fixed;inset:0}
 .kinds button.sel{background:var(--y);color:#1a1a2e;border-color:var(--y)}
 </style>
 <style>
-#fbar{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:6px;background:rgba(10,14,32,.78);border-radius:999px;padding:4px 6px 4px 12px;white-space:nowrap}
+#fbar{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%);z-index:6;display:none;flex-direction:column;gap:4px;background:rgba(10,14,32,.78);border-radius:16px;padding:5px 8px;white-space:nowrap}
+#fbar>div{display:flex;align-items:center;gap:5px}#fbar span{min-width:66px}
 #fbar span{font-weight:800;font-size:13px;margin-right:2px}
-#fbar button{font:800 13px "Baloo 2",sans-serif;border-radius:999px;padding:2px 12px;min-height:36px;background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.3);touch-action:none}
+#fbar button{font:800 12.5px "Baloo 2",sans-serif;border-radius:999px;padding:1px 10px;min-height:32px;background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.3);touch-action:none}
 #fbar button.sel{background:var(--a);color:#10223a;border-color:var(--a)}
 </style>
-<div id="fbar"><span>Formación</span><button data-f="Y">Y</button><button data-f="IY">Y invertida</button><button data-f="T">T</button></div>
+<div id="fbar"><div><span>Formación</span><button data-f="Y">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button></div>
+<div><span>Posición</span><button data-s="0"></button><button data-s="1"></button><button data-s="2"></button></div></div>
 <div id="srv"><div id="meter"><div id="my"></div><div id="mg"></div><div id="needle"></div></div>
 <div class="kinds"><button data-k="fuerte" class="sel">FUERTE</button><button data-k="suave">PASITO</button><button data-k="globo">GLOBO</button></div></div>
 <style>#bDash{width:62px;height:62px;right:calc(max(22px,env(safe-area-inset-right)) + 15px);bottom:calc(max(26px,env(safe-area-inset-bottom)) + 104px);background:#b7f36b;font-size:13px}</style>
@@ -82,17 +84,17 @@ canvas{display:block;position:fixed;inset:0}
 #ov li{margin:4px 0}
 #go{margin-top:14px;font:800 22px "Baloo 2",sans-serif;padding:10px 40px;border-radius:999px;border:0;background:var(--y);color:#1a1a2e;box-shadow:0 5px 0 #b3401a;cursor:pointer;min-height:44px}
 #ov small{display:block;margin-top:10px;opacity:.7;font-size:13px}
-#forms{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
-#forms span{font-weight:800;margin-right:4px}
-#forms button{font:800 15px "Baloo 2",sans-serif;border-radius:999px;padding:4px 14px;min-height:40px;background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.35);cursor:pointer}
-#forms button.sel{background:var(--a);color:#10223a;border-color:var(--a)}
+.fr{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
+.fr span{font-weight:800;margin-right:4px}
+.fr button{font:800 15px "Baloo 2",sans-serif;border-radius:999px;padding:4px 14px;min-height:40px;background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.35);cursor:pointer}
+#ov .fr button.sel{background:var(--a);color:#10223a;border-color:var(--a)}
 #fdesc{font-size:14px;min-height:2.6em}
 @media (max-height:520px){
   #ov{padding:10px 16px}
   #ov .card{max-width:760px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:6px 22px;align-items:center;text-align:left}
   #ov h1{font-size:34px;grid-column:1}#ov p{grid-column:1;font-size:14px;margin:0}
   #ov ul{grid-column:2;grid-row:1/span 4;font-size:13px;margin:0;line-height:1.3}
-  #forms{grid-column:1;justify-content:flex-start;margin-top:2px}#forms button{padding:2px 10px;font-size:13px;min-height:36px}#fdesc{grid-column:1;font-size:12.5px;min-height:0}
+  #ov .fr{grid-column:1;justify-content:flex-start;margin-top:2px}#ov .fr button{padding:2px 9px;font-size:12.5px;min-height:34px}#fdesc{grid-column:1;font-size:12.5px;min-height:0}
   #go{grid-column:1;margin-top:4px;padding:8px 30px;font-size:20px;justify-self:start}
   #ov small{grid-column:1;margin-top:2px;font-size:12px}
 }
@@ -107,7 +109,8 @@ canvas{display:block;position:fixed;inset:0}
     <li><b>DASH:</b> te tiras por el balón. Llegas más lejos, pero quedas en el piso un momento.</li>
     <li><b>Saque:</b> Fuerte, Pasito o Globo; GOLPE con la aguja en lo verde.</li>
   </ul>
-  <div id="forms"><span>Formación</span><button data-f="Y" class="sel">Y</button><button data-f="IY">Y invertida</button><button data-f="T">T</button></div>
+  <div id="forms" class="fr"><span>Formación</span><button data-f="Y" class="sel">Y</button><button data-f="IY">Y inv.</button><button data-f="T">T</button><button data-f="IT">T inv.</button></div>
+  <div id="slots" class="fr"><span>Posición</span><button data-s="0"></button><button data-s="1" class="sel"></button><button data-s="2"></button></div>
   <p id="fdesc"></p>
   <button id="go">JUGAR</button>
   <small>Mejor con el celular horizontal · En PC: WASD, Espacio = salto, J = golpe, Shift = dash</small>
@@ -170,12 +173,19 @@ const T=[[],[]];
 const hairs=[[0x6b3b1f,0x1b1b1b,0xf2c94c],[0x3fbf7f,0x8b5cf6,0x2b2b2b]];
 // formaciones: slot 0 = izquierda, 1 = derecha (tú), 2 = el especial
 const FORMS={
- Y:{name:'Y',desc:'1 colocador adelante en el centro. Tú y otro atrás reciben y rematan.',bases:[[-2.4,5.5],[2.4,5.5],[0,1.9]],
-    zone:(x,d)=>Math.abs(x)<4.5*(1-d/5)?2:x<0?0:1,pass:[0,1.8],lines:[[0,5,4.5,0],[0,5,-4.5,0],[0,5,0,9]],tint:[[0,5],[4.5,0],[4.5,9],[0,9]]},
- IY:{name:'Y invertida',desc:'2 adelante bloquean (tú a la derecha) y 1 atrás recibe todo el fondo.',bases:[[-2.3,1.6],[2.3,1.6],[0,6.6]],
-    zone:(x,d)=>d>4&&Math.abs(x)<4.5*(d-4)/5?2:x<0?0:1,pass:[-1.3,1.8],lines:[[0,4,4.5,9],[0,4,-4.5,9],[0,4,0,0]],tint:[[0,0],[4.5,0],[4.5,9],[0,4]]},
- T:{name:'T',desc:'1 adelante bloquea de lado a lado y coloca. Tú y otro atrás reciben y rematan.',bases:[[-2.4,6],[2.4,6],[0,1.5]],
-    zone:(x,d)=>d<3?2:x<0?0:1,pass:[0,1.8],lines:[[-4.5,3,4.5,3],[0,3,0,9]],tint:[[0,3],[4.5,3],[4.5,9],[0,9]]}};
+ Y:{name:'Y',desc:'1 colocador adelante en el centro; 2 atrás reciben y rematan.',bases:[[-2.4,5.5],[2.4,5.5],[0,1.9]],pos:['Atrás izq.','Atrás der.','Colocador'],
+    zone:(x,d)=>Math.abs(x)<4.5*(1-d/5)?2:x<0?0:1,pass:[0,1.8],lines:[[0,5,4.5,0],[0,5,-4.5,0],[0,5,0,9]],
+    t1:[[0,5],[4.5,0],[4.5,9],[0,9]],t2:[[0,5],[4.5,0],[-4.5,0]]},
+ IY:{name:'Y invertida',desc:'2 adelante bloquean; 1 atrás recibe todo el fondo (zona en triángulo).',bases:[[-2.3,1.6],[2.3,1.6],[0,6.6]],pos:['Bloqueo izq.','Bloqueo der.','Fondo'],
+    zone:(x,d)=>d>4&&Math.abs(x)<4.5*(d-4)/5?2:x<0?0:1,pass:[-1.3,1.8],lines:[[0,4,4.5,9],[0,4,-4.5,9],[0,4,0,0]],
+    t1:[[0,0],[4.5,0],[4.5,9],[0,4]],t2:[[0,4],[4.5,9],[-4.5,9]]},
+ T:{name:'T',desc:'1 adelante bloquea de lado a lado y coloca; 2 atrás reciben y rematan.',bases:[[-2.4,6],[2.4,6],[0,1.5]],pos:['Atrás izq.','Atrás der.','Bloqueo'],
+    zone:(x,d)=>d<3?2:x<0?0:1,pass:[0,1.8],lines:[[-4.5,3,4.5,3],[0,3,0,9]],
+    t1:[[0,3],[4.5,3],[4.5,9],[0,9]],t2:[[-4.5,0],[4.5,0],[4.5,3],[-4.5,3]]},
+ IT:{name:'T invertida',desc:'2 adelante bloquean; 1 atrás recibe toda la franja del fondo.',bases:[[-2.3,1.6],[2.3,1.6],[0,7.2]],pos:['Adelante izq.','Adelante der.','Fondo'],
+    zone:(x,d)=>d>5.5?2:x<0?0:1,pass:[-1.3,1.8],lines:[[-4.5,5.5,4.5,5.5],[0,5.5,0,0]],
+    t1:[[0,0],[4.5,0],[4.5,5.5],[0,5.5]],t2:[[-4.5,5.5],[4.5,5.5],[4.5,9],[-4.5,9]]}};
+let mySlot=1;
 const FORM=['Y','Y'];
 for(let i=0;i<3;i++)for(let t=0;t<2;t++){const p=makeP(t,t?0xff8a7a:0x8fd3f5,hairs[t][i],SKIN[(i+t)%3]);p.slot=i;T[t].push(p)}
 const zm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.4}),ztm=new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.16,depthWrite:false});
@@ -183,7 +193,7 @@ let zoneG=null;
 function drawZones(){
   if(zoneG)scene.remove(zoneG);zoneG=new THREE.Group();const F=FORMS[FORM[0]];
   F.lines.forEach(([x1,z1,x2,z2])=>{const l=Math.hypot(x2-x1,z2-z1),g=new THREE.Group(),m=new THREE.Mesh(new THREE.PlaneGeometry(.07,l),zm);m.rotation.x=-Math.PI/2;g.add(m);g.rotation.y=Math.atan2(-(x2-x1),-(z2-z1));g.position.set((x1+x2)/2,.025,(z1+z2)/2);zoneG.add(g)});
-  const sh=new THREE.Shape();F.tint.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();
+  const sh=new THREE.Shape();const tp=mySlot===2?F.t2:mySlot===1?F.t1:F.t1.map(([x,z])=>[-x,z]);tp.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();
   const zt=new THREE.Mesh(new THREE.ShapeGeometry(sh),ztm);zt.rotation.x=-Math.PI/2;zt.position.y=.022;zoneG.add(zt);scene.add(zoneG);
 }
 function setForm(team,f){FORM[team]=f;const F=FORMS[f];T[team].forEach((p,i)=>p.base.set(F.bases[i][0],0,(team?-1:1)*F.bases[i][1]));if(team===0)drawZones()}
@@ -235,7 +245,7 @@ function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.24;p.dashV.set
 function setupServe(team){
   serveTeam=team;st='serve';B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=null;setM.visible=landM.visible=false;mine=false;lastP=null;blockWatch=null;
   T.forEach(t=>t.forEach(p=>{p.pos.copy(p.base);p.y=p.vy=0;p.tgt=p.base.clone();p.jumpAt=0;p.dashT=p.recT=0;p.g.rotation.x=0}));
-  ctrl=T[0][1];
+  ctrl=T[0][mySlot];
   server=team?T[1][0]:ctrl;server.pos.set(server.base.x,0,team?-9.8:9.8);server.tgt=server.pos.clone();
   aim.set(0,0,-5.8);pause=team?2.4:0;$('fbar').style.display='flex';meterT=0;$('srv').style.display=team?'none':'flex';
 }
@@ -462,14 +472,18 @@ function start(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   try{const el=document.documentElement;const r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}
   score=[0,0];$('sa').textContent=0;$('sb').textContent=0;$('ov').style.display='none';
-  setForm(0,selF);const cf=['Y','IY','T'][Math.random()*3|0];setForm(1,cf);setupServe(0);flash('CPU juega en '+FORMS[cf].name);
+  setForm(0,selF);const cf=['Y','IY','T','IT'][Math.random()*4|0];setForm(1,cf);setupServe(0);flash('CPU juega en '+FORMS[cf].name);
 }
 $('go').addEventListener('click',start);
 let selF='Y';
-function pickForm(f){selF=f;document.querySelectorAll('#forms button,#fbar button').forEach(b=>b.classList.toggle('sel',b.dataset.f===f));$('fdesc').textContent=FORMS[f].desc;setForm(0,f);T[0].forEach(p=>{if(st==='menu'||st==='over'||(st==='serve'&&p!==server)){p.pos.copy(p.base);p.tgt=p.base.clone()}})}
+function pickForm(f){selF=f;document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('sel',b.dataset.f===f));document.querySelectorAll('[data-s]').forEach(b=>b.textContent=FORMS[f].pos[+b.dataset.s]);$('fdesc').textContent=FORMS[f].desc;setForm(0,f);T[0].forEach(p=>{if(st==='menu'||st==='over'||(st==='serve'&&p!==server)){p.pos.copy(p.base);p.tgt=p.base.clone()}})}
 document.querySelectorAll('#forms button').forEach(b=>b.addEventListener('click',()=>pickForm(b.dataset.f)));
-document.querySelectorAll('#fbar button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(st==='serve')pickForm(b.dataset.f)}));
-pickForm('Y');
+document.querySelectorAll('#fbar [data-f]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(st==='serve')pickForm(b.dataset.f)}));
+function pickSlot(n){mySlot=n;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('sel',+b.dataset.s===n));drawZones();
+  if(st==='serve')setupServe(serveTeam);else if(st==='menu'||st==='over')ctrl=T[0][n]}
+document.querySelectorAll('#slots [data-s]').forEach(b=>b.addEventListener('click',()=>pickSlot(+b.dataset.s)));
+document.querySelectorAll('#fbar [data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(st==='serve')pickSlot(+b.dataset.s)}));
+pickForm('Y');pickSlot(1);
 
 // ---------- controles ----------
 const joy=$('joy'),knob=$('knob'),jz=$('jz');let jid=null,ox=0,oy=0;
