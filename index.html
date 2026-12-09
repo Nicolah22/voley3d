@@ -111,7 +111,7 @@ canvas{display:block;position:fixed;inset:0}
   <ul id="ovL">
     <li><b>Joystick:</b> mueve a tu jugador (flecha amarilla).</li>
     <li><b>Círculo azul</b> = te toca: párate ahí y el toque sale solo. Tu zona está pintada de amarillo.</li>
-    <li><b>Rematar:</b> mantén GOLPE en el piso para cargar; la fuerza queda guardada 4 s. Luego SALTO y toca GOLPE en el aire. El joystick elige a dónde.</li>
+    <li><b>Rematar:</b> carga GOLPE (manteniéndolo o soltándolo, la fuerza se guarda 4 s) y SALTA: el remate sale solo cuando la pelota te llega a la mano. El joystick elige a dónde.</li>
     <li><b>DASH:</b> te tiras por el balón. Llegas más lejos, pero quedas en el piso un momento.</li>
     <li><b>Saque:</b> Fuerte, Pasito o Globo; GOLPE con la aguja en lo verde.</li>
   </ul>
@@ -439,7 +439,7 @@ function hintText(){
   if(poss===1)return mine?'¡Es tuya! Corre al círculo azul':'Salta pegado a la red para bloquear';
   if(touches===0)return mine?'¡Es tuya! Párate en el círculo azul':'Tu compañero recibe…';
   if(touches===1)return mine?'¡Colócala tú! Párate en el círculo azul':'Tu compañero coloca…';
-  if(touches===2)return mine?'¡Al círculo azul! Carga GOLPE, SALTO y toca GOLPE en el aire':'Remata tu compañero…';
+  if(touches===2)return mine?'¡Al círculo azul! Carga GOLPE y SALTA: remata solo':'Remata tu compañero…';
   return '';
 }
 function step(dt){
@@ -449,6 +449,9 @@ function step(dt){
   if(savedT>0){savedT-=dt;if(savedT<=0)savedPow=0}
   {const show=st==='play'&&(charging||savedPow>0);$('chg').style.display=show?'flex':'none';
    if(charging)chargeT+=dt;if(show){const v=charging?Math.max(Math.min(1,chargeT/.7),savedPow):savedPow;$('chgf').style.width=v*100+'%';$('chgl').textContent=charging?'Fuerza':'Fuerza lista'}}
+  // remate automático: si saltaste con fuerza cargada (o guardada), pega solo cuando la pelota llega a la mano
+  if(st==='play'&&ctrl.y>.3&&(charging||savedPow>0)&&poss===0&&touches<3&&B.on&&!B.dead&&!cool&&lastP!==ctrl&&B.p.y>2&&hand(ctrl).distanceTo(B.p)<1.15){
+    hitPow=charging?Math.max(Math.min(1,chargeT/.7),savedPow):savedPow;charging=false;if(playerHit())hitBuf=0}
   if(hitBuf>0){if(playerHit())hitBuf=0;else hitBuf-=dt}
   if(dashBuf>0){dashBuf-=dt;const c=ctrl;if(c&&st==='play'&&c.y===0&&!c.dashT&&!c.recT&&!c.dashCd){
     let dx=inp.x,dz=inp.z;if(Math.hypot(dx,dz)<.25){if(B.on&&B.p.z>0){dx=B.p.x-c.pos.x;dz=B.p.z-c.pos.z}else{dx=0;dz=-1}}
@@ -519,7 +522,9 @@ jz.addEventListener('pointerup',jEnd);jz.addEventListener('pointercancel',jEnd);
 const press=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');fn()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('on')))};
 press('bJump',()=>jumpBuf=.12);press('bDash',()=>dashBuf=.15);
-function startHit(){if(st==='serve'){hitBuf=.18;return}if(st!=='play')return;charging=true;chargeT=0}
+function startHit(){if(st==='serve'){hitBuf=.18;return}if(st!=='play')return;
+  if(ctrl.y>.3){hitPow=savedPow||.35;hitBuf=.18;return} // en el aire: golpea de una, no recarga
+  charging=true;chargeT=0}
 function releaseHit(){if(!charging)return;charging=false;const c=Math.min(1,chargeT/.7);
   if(ctrl.y<=.3&&c>.15){savedPow=c;savedT=4;beep(700,.08,'sine',.06)} // en el piso: la fuerza se guarda
   else{hitPow=Math.max(c,savedPow);hitBuf=.18}}
