@@ -42,6 +42,7 @@ canvas{display:block;position:fixed;inset:0}
 <div id="hud"><span class="t" id="la">TÚ</span><span class="a" id="sa">0</span><span>–</span><span class="b" id="sb">0</span><span class="t" id="lb">CPU</span></div>
 <div id="flash"></div>
 <div id="hint"></div>
+<div id="lat" style="position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:5;font-size:12px;font-weight:700;background:rgba(10,14,32,.7);padding:2px 8px;border-radius:8px;display:none"></div>
 <div id="repl">REPETICIÓN · toca para saltar</div>
 
 <style>
@@ -552,11 +553,11 @@ function updP(p,dt){
 // ================= REPETICIÓN =================
 function cap(){return {P:ALL.map(p=>{const g=p.g;return [r2(g.position.x),r2(g.position.y),r2(g.position.z),r2(g.rotation.y),r2(g.rotation.x),r2(p.hl.position.x),r2(p.hl.position.y),r2(p.hl.position.z),r2(p.hr.position.x),r2(p.hr.position.y),r2(p.hr.position.z)]}),
   b:[r2(ball.position.x),r2(ball.position.y),r2(ball.position.z)]}}
-function applyCap(c,k){c.P.forEach((a,i)=>{const p=ALL[i],g=p.g;
-  g.position.x+=(a[0]-g.position.x)*k;g.position.y+=(a[1]-g.position.y)*k;g.position.z+=(a[2]-g.position.z)*k;g.rotation.y=lerpAng(g.rotation.y,a[3],k);g.rotation.x+=(a[4]-g.rotation.x)*k;
+function applyCap(c,k,skip,noBall){c.P.forEach((a,i)=>{const p=ALL[i],g=p.g;
+  if(i!==skip){g.position.x+=(a[0]-g.position.x)*k;g.position.z+=(a[2]-g.position.z)*k;g.rotation.y=lerpAng(g.rotation.y,a[3],k)}g.position.y+=(a[1]-g.position.y)*k;g.rotation.x+=(a[4]-g.rotation.x)*k;
   p.hl.position.x+=(a[5]-p.hl.position.x)*k;p.hl.position.y+=(a[6]-p.hl.position.y)*k;p.hl.position.z+=(a[7]-p.hl.position.z)*k;
   p.hr.position.x+=(a[8]-p.hr.position.x)*k;p.hr.position.y+=(a[9]-p.hr.position.y)*k;p.hr.position.z+=(a[10]-p.hr.position.z)*k});
-  const kb=Math.min(1,k*1.5);ball.position.x+=(c.b[0]-ball.position.x)*kb;ball.position.y+=(c.b[1]-ball.position.y)*kb;ball.position.z+=(c.b[2]-ball.position.z)*kb}
+  if(noBall)return;const kb=Math.min(1,k*1.5);ball.position.x+=(c.b[0]-ball.position.x)*kb;ball.position.y+=(c.b[1]-ball.position.y)*kb;ball.position.z+=(c.b[2]-ball.position.z)*kb}
 let REC=[],rep=null;
 function startReplay(){const tEnd=REC.length?REC[REC.length-1].t:0,fr=REC.filter(f=>f.t>=tEnd-3.2);if(fr.length<20){afterPoint();return}
   rep={fr,t:fr[0].t,t1:tEnd,i:0,name:hlType};st='replay';hlType=null}
@@ -644,6 +645,7 @@ function render(dt){
   updFx(dt);
   applyView(mode==='guest'?gS.v:(H[LT]?viewFor(LT):null),dt);
   $('repl').style.display=S==='replay'?'block':'none';
+  {const on=(mode==='host'||mode==='guest')&&pingMs!=null,l=$('lat');l.style.display=on?'block':'none';if(on){l.textContent=pingMs+' ms';l.style.color=pingMs<100?'#7dff9a':pingMs<200?'#ffe14d':'#ff8a7a'}}
   const sc=mode==='guest'?gS.sc:score;$('sa').textContent=sc[LT];$('sb').textContent=sc[1-LT];
   // cámara
   const por=innerWidth<innerHeight;cam.fov=por?72:52;cam.updateProjectionMatrix();
@@ -657,17 +659,38 @@ function render(dt){
   if(wfT>0){wfT-=dt;$('wf').style.opacity=Math.max(0,wfT)}else $('wf').style.opacity=0;
   renderer.render(scene,cam);
 }
-let last=performance.now(),lastSend=0;
+let last=performance.now(),lastSend=0,snapN=0,gSnapN=0;
+// ---- invitado: su jugador y el balón se calculan en su celular (sin esperar al anfitrión) ----
+const GB={from:V(),to:V(),h:0,T:1,t:0,on:false},gPred=V();let gPredOK=false;
+function guestFrame(dt){
+  if(!gS.c)return;const v=gS.v,me=v?v.ci:-1,p=ALL[me];
+  const replay=gS.st==='replay';
+  applyCap(gS.c,Math.min(1,dt*20),replay?-1:me,!replay&&GB.on);
+  // balón: trayectoria local
+  if(!replay&&GB.on){GB.t+=dt;const s=GB.t/GB.T,o=ball.position;o.lerpVectors(GB.from,GB.to,s);o.y=Math.max(R,GB.from.y+(GB.to.y-GB.from.y)*s+4*GB.h*s*(1-s))}
+  // jugador propio: se mueve ya con el joystick y se corrige suave hacia lo que dice el anfitrión
+  if(p&&!replay){const a=gS.c.P[me],g=p.g;
+    if(!gPredOK){gPred.set(a[0],0,a[2]);gPredOK=true}
+    const diving=Math.abs(a[4])>.4,serving=v&&v.sv!=null;
+    let mx=-inp.x,mz=-inp.z;const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
+    if(!diving&&!serving&&gS.st==='play'||gS.st==='serve'&&!serving){const spd=6.2*(a[1]>.2?.6:1);gPred.x+=mx*spd*dt;gPred.z+=mz*spd*dt}
+    const ex=a[0]-gPred.x,ez=a[2]-gPred.z,err=Math.hypot(ex,ez),kc=err>1.6||diving||serving?1:Math.min(1,dt*3.5);
+    gPred.x+=ex*kc;gPred.z+=ez*kc;gPred.x=clamp(gPred.x,-7,7);gPred.z=clamp(gPred.z,-11,-.35);
+    g.position.x=gPred.x;g.position.z=gPred.z;
+    const face=l>.25&&a[1]<.15&&!diving?Math.atan2(mx,mz):a[3];g.rotation.y=lerpAng(g.rotation.y,face,Math.min(1,dt*12));
+  }else gPredOK=false;
+}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)/1000);last=now;
   if(mode==='cpu'||mode==='host'){if(st!=='over'){
       if(H[LT]&&mode!=='guest'){H[LT].inp.x=inp.x;H[LT].inp.z=inp.z;H[LT].aim.x=aimV.x;H[LT].aim.y=aimV.y;if(aimV.used)H[LT].aimUsed=true}
       step(dt)}}
-  else if(mode==='guest'){gt+=dt;if(gS.c)applyCap(gS.c,Math.min(1,dt*18))}
+  else if(mode==='guest'){gt+=dt;guestFrame(dt)}
   else{gt+=dt;ALL.forEach(p=>updP(p,dt))}
   render(dt);
-  if(conn&&conn.open&&now-lastSend>33){lastSend=now;
-    if(mode==='host')conn.send({t:'s',c:cap(),st,sc:score,v:viewFor(1),fx:netQ.splice(0)});
-    else if(mode==='guest')conn.send({t:'i',x:r2(inp.x),z:r2(inp.z),ax:r2(aimV.x),ay:r2(aimV.y),au:aimV.used?1:0});}
+  if(conn&&conn.open&&now-lastSend>33){lastSend=now;const fast=uconn&&uconn.open?uconn:conn;
+    if(mode==='host'){fast.send({t:'s',n:++snapN,c:cap(),st,sc:score,v:viewFor(1),bt:B.on&&st==='play'?[r2(B.from.x),r2(B.from.y),r2(B.from.z),r2(B.to.x),r2(B.to.y),r2(B.to.z),r2(B.h),r2(B.T),Math.round(B.t*1000)/1000]:0});
+      if(netQ.length)conn.send({t:'fx',a:netQ.splice(0)})}
+    else if(mode==='guest')fast.send({t:'i',x:r2(inp.x),z:r2(inp.z),ax:r2(aimV.x),ay:r2(aimV.y),au:aimV.used?1:0});}
 }
 function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
@@ -704,7 +727,7 @@ document.querySelectorAll('#slots [data-s]').forEach(b=>b.addEventListener('clic
 pickMenuForm('Y');pickMenuSlot(1);
 
 // ================= EN LÍNEA (PeerJS) =================
-let peer=null,conn=null;const gS={c:null,st:'menu',sc:[0,0],v:null};
+let peer=null,conn=null,uconn=null;const gS={c:null,st:'menu',sc:[0,0],v:null};
 function nstat(t){$('nstat').textContent=t}
 // servidores STUN/TURN públicos para que conecte también en datos móviles
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
@@ -731,7 +754,7 @@ function updLobby(){if(!lobby)return;const on=!!(conn&&conn.open);
     if(on)nstat('Conectado. Elige formación y posición; el anfitrión empieza el partido.')}
   $('png').textContent=on&&pingMs!=null?`Señal: ${pingMs} ms · ${pingMs<80?'excelente':pingMs<160?'buena':pingMs<300?'regular':'mala'}`:'';
 }
-function leaveLobby(){lobby=null;pingMs=null;try{conn&&conn.close()}catch(e){}conn=null;try{peer&&peer.destroy()}catch(e){}peer=null;
+function leaveLobby(){lobby=null;pingMs=null;try{uconn&&uconn.close()}catch(e){}uconn=null;try{conn&&conn.close()}catch(e){}conn=null;try{peer&&peer.destroy()}catch(e){}peer=null;
   $('lobby').style.display='none';$('joinrow').style.display='';$('mainb').style.display='';$('fdesc').style.display='';nstat('')}
 setInterval(()=>{if(conn&&conn.open)conn.send({t:'ping',ts:performance.now()})},1500);
 function roomLink(){return location.origin+location.pathname+'?sala='+lobby.code}
@@ -746,12 +769,13 @@ $('start').addEventListener('click',()=>{if(conn&&conn.open){initAudio();startHo
 addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}},{passive:true});
 
 function wire(c,role){conn=c;
-  c.on('open',()=>{clearTimeout(joinTimer);pingMs=null;updLobby();c.send({t:'ping',ts:performance.now()})});
+  c.on('open',()=>{clearTimeout(joinTimer);pingMs=null;updLobby();c.send({t:'ping',ts:performance.now()});
+    if(role==='guest'&&peer){try{uconn=peer.connect(c.peer,{reliable:false,serialization:'json',metadata:{ch:'u'}});uconn.on('data',onData)}catch(e){uconn=null}}});
   c.on('data',onData);
   c.on('close',lost);c.on('error',e=>nstat('Error en la conexión: '+(e&&e.type||e)));
 }
 function lost(){
-  const inGame=mode==='host'||mode==='guest';conn=null;pingMs=null;
+  const inGame=mode==='host'||mode==='guest';conn=null;pingMs=null;try{uconn&&uconn.close()}catch(e){}uconn=null;gSnapN=0;GB.on=false;
   if(inGame){mode='menu';st='menu';H[0]=H[1]=null;$('ovT').textContent='Se cortó la conexión';$('ovP').textContent='El otro jugador se desconectó.';
     $('ovL').style.display='';$('ov').style.display='grid';$('go').textContent='VS CPU';$('onl').style.display='';$('netp').style.display='block'}
   if(lobby){if(lobby.role==='host'){setS('s2','se desconectó','bad');updLobby();nstat('Tu amigo se desconectó. La sala sigue abierta: puede volver a unirse con el mismo código.')}
@@ -762,7 +786,7 @@ $('mk').addEventListener('click',()=>{if(!netOK())return;if(peer)try{peer.destro
   peer=new Peer('vly3d-'+code,peerOpts());
   peer.on('open',()=>{$('bigc').textContent=code;lobby.code=code;updLobby()});
   peer.on('disconnected',()=>{nstat('Reconectando la sala…');setTimeout(keepAlive,500)});
-  peer.on('connection',c=>{if(conn&&conn.open){c.close();return}$('s2').className='';wire(c,'host')});
+  peer.on('connection',c=>{if(c.metadata&&c.metadata.ch==='u'){uconn=c;c.on('data',onData);return}if(conn&&conn.open){c.close();return}$('s2').className='';wire(c,'host')});
   peer.on('error',e=>{if(e.type==='unavailable-id'){$('mk').click();return}
     if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){nstat('Se perdió la conexión con el servidor, reintentando…');setTimeout(keepAlive,1500);return}
     nstat('Error de conexión ('+e.type+'). Si estás en el chat de Claude, abre nicolah22.github.io/voley3d')});
@@ -783,7 +807,10 @@ function onData(d){if(!d||!d.t)return;
     if(d.t==='i'){h.inp.x=-d.x;h.inp.z=-d.z;h.aim.x=d.ax;h.aim.y=d.ay;if(d.au)h.aimUsed=true}
     else if(d.t==='b'){if(d.k==='f'||d.k==='s'){if(st==='serve'||st==='menu'){if(d.k==='f'){h.form=d.v}else h.slot=d.v}}act(h,d.k,d.v)}}
   else if(mode==='guest'||(lobby&&lobby.role==='guest')){
-    if(d.t==='s'){gS.c=d.c;gS.st=d.st;gS.sc=d.sc;gS.v=d.v;(d.fx||[]).forEach(runFx)}
+    if(d.t==='s'){if(d.n<=gSnapN)return;gSnapN=d.n;gS.c=d.c;gS.st=d.st;gS.sc=d.sc;gS.v=d.v;
+      if(d.bt){const b=d.bt,same=GB.on&&Math.abs(GB.from.x-b[0])<.01&&Math.abs(GB.from.z-b[2])<.01&&Math.abs(GB.T-b[7])<.01,tt=b[8]+(pingMs||60)/2000;
+        if(!same){GB.from.set(b[0],b[1],b[2]);GB.to.set(b[3],b[4],b[5]);GB.h=b[6];GB.T=b[7];GB.t=tt}else if(Math.abs(GB.t-tt)>.12)GB.t=tt;GB.on=true}else GB.on=false}
+    else if(d.t==='fx'){d.a.forEach(runFx)}
     else if(d.t==='go'){const first=mode!=='guest';mode='guest';LT=1;$('lb').textContent='RIVAL';hideMenu();$('ovL').style.display='';
       if(first){conn.send({t:'b',k:'f',v:menuForm});conn.send({t:'b',k:'s',v:menuSlot})}}
     else if(d.t==='over'){showOver(d.w===LT,d.sc)}}
