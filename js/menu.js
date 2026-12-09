@@ -13,7 +13,7 @@ function statsHTML(sd){
   const order=[...sd.filter(r=>r.t===LT),...sd.filter(r=>r.t!==LT)];
   return `<table><thead><tr><th>Jugador</th><th>Pts</th><th>Remates</th><th>Bloq.</th><th>Aces</th><th>Rec. perf.</th><th>Errores</th></tr></thead><tbody>${order.filter(r=>r.t===LT).map(row).join('')}${tot(LT)}${order.filter(r=>r.t!==LT).map(row).join('')}${tot(1-LT)}</tbody></table>`;
 }
-function showOver(won,sc,ss,mn,sd){snd(won?'win':'lose');WIN={w:won?LT:1-LT,t0:performance.now()/1000};$('ov').style.display='none';
+function showOver(won,sc,ss,mn,sd){snd(won?'win':'lose');crowdEv('win');WIN={w:won?LT:1-LT,t0:performance.now()/1000};$('ov').style.display='none';
   const tk=WIN;setTimeout(()=>{if(WIN===tk)showOver2(won,sc,ss,mn,sd)},4200)}
 function showOver2(won,sc,ss,mn,sd){
   $('ovT').textContent=won?'¡Ganaste!':'Perdiste';

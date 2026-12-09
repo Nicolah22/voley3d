@@ -12,6 +12,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `css/main.css` | Todos los estilos |
 | `js/core.js` | Constantes base, utilidades |
 | `js/escena.js` | Renderer, cámara, luces, cancha, red |
+| `js/publico.js` | Gradas y público animado de la cancha |
 | `js/personajes.js` | Personajes chibi: cuerpo, brazos, cara, peinados, ropa, accesorios, celebraciones |
 | `js/balon-efectos.js` | Balón, trayectorias (`launch`, `clearPeak`), sombra |
 | `js/estado.js` | Estado de la partida, humanos (`HU`, `lobby`), equipos |

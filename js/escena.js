@@ -25,7 +25,7 @@ box(26,.8,.2,0x1f8f5a,0,.4,-13),box(26,.8,.2,0x1f8f5a,0,.4,13),box(.2,.8,26,0x1f
 {const n=1100,pos=new Float32Array(n*3),col=new Float32Array(n*3),pal=[0xffe14d,0xff6b9a,0x6bf0ff,0x8dff6b,0xffffff,0xff9a3c].map(c=>new THREE.Color(c));
  for(let i=0;i<n;i++){const s=i%4;if(s<2){pos.set([rnd(-22,22),rnd(.5,12),s?21.9:-21.9],i*3)}else{pos.set([s===2?-15.9:15.9,rnd(.5,10),rnd(-26,26)],i*3)}const c=pal[i%pal.length];col.set([c.r,c.g,c.b],i*3)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
- const pts=new THREE.Points(g,new THREE.PointsMaterial({size:.28,vertexColors:true}));scene.add(pts);ARENA.push(pts);}
+ const pts=new THREE.Points(g,new THREE.PointsMaterial({size:3,sizeAttenuation:false,vertexColors:true}));scene.add(pts);ARENA.push(pts);}
 // playa: mar, palmeras y sombrillas (ocultos en cancha)
 const BEACH=[];
 {const sea=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:0x2a9fd6}));sea.rotation.x=-Math.PI/2;sea.position.y=-.05;scene.add(sea);BEACH.push(sea);
