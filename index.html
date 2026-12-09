@@ -59,6 +59,13 @@ canvas{display:block;position:fixed;inset:0}
 .kinds button{font:800 14px "Baloo 2",sans-serif;border:0;border-radius:999px;padding:6px 14px;min-height:40px;background:rgba(10,14,32,.8);color:#fff;border:2px solid rgba(255,255,255,.3);touch-action:none}
 .kinds button.sel{background:var(--y);color:#1a1a2e;border-color:var(--y)}
 </style>
+<style>
+#fbar{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:6px;background:rgba(10,14,32,.78);border-radius:999px;padding:4px 6px 4px 12px;white-space:nowrap}
+#fbar span{font-weight:800;font-size:13px;margin-right:2px}
+#fbar button{font:800 13px "Baloo 2",sans-serif;border-radius:999px;padding:2px 12px;min-height:36px;background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.3);touch-action:none}
+#fbar button.sel{background:var(--a);color:#10223a;border-color:var(--a)}
+</style>
+<div id="fbar"><span>Formación</span><button data-f="Y">Y</button><button data-f="IY">Y invertida</button><button data-f="T">T</button></div>
 <div id="srv"><div id="meter"><div id="my"></div><div id="mg"></div><div id="needle"></div></div>
 <div class="kinds"><button data-k="fuerte" class="sel">FUERTE</button><button data-k="suave">PASITO</button><button data-k="globo">GLOBO</button></div></div>
 <style>#bDash{width:62px;height:62px;right:calc(max(22px,env(safe-area-inset-right)) + 15px);bottom:calc(max(26px,env(safe-area-inset-bottom)) + 104px);background:#b7f36b;font-size:13px}</style>
@@ -230,7 +237,7 @@ function setupServe(team){
   T.forEach(t=>t.forEach(p=>{p.pos.copy(p.base);p.y=p.vy=0;p.tgt=p.base.clone();p.jumpAt=0;p.dashT=p.recT=0;p.g.rotation.x=0}));
   ctrl=T[0][1];
   server=team?T[1][0]:ctrl;server.pos.set(server.base.x,0,team?-9.8:9.8);server.tgt=server.pos.clone();
-  aim.set(0,0,-5.8);pause=team?1.3:0;meterT=0;$('srv').style.display=team?'none':'flex';
+  aim.set(0,0,-5.8);pause=team?2.4:0;$('fbar').style.display='flex';meterT=0;$('srv').style.display=team?'none':'flex';
 }
 function touch(p){lastTeam=p.team;lastP=p;cool=.22;p.hitT=.28;beep(320+Math.random()*80,.09)}
 function sendOver(from){
@@ -273,7 +280,7 @@ function doServe(){
     else launch(from,to,9,2.5);
   }
   if(serveTeam===0)flash(q<G?'¡PERFECTO!':q<.25?'Bien':'¡Uy!');
-  st='play';poss=serveTeam;touches=3;lastKind='serve';lastServe=kind;aimM.visible=false;s.tgt=s.base.clone();$('srv').style.display='none';sendOver(serveTeam);
+  st='play';poss=serveTeam;touches=3;lastKind='serve';lastServe=kind;aimM.visible=false;s.tgt=s.base.clone();$('srv').style.display='none';$('fbar').style.display='none';sendOver(serveTeam);
 }
 function updBall(dt){
   B.prev.copy(B.p);B.t+=dt;posAt(B.t/B.T,B.p);
@@ -448,7 +455,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)
 function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
-function gameOver(w){st='over';$('srv').style.display='none';
+function gameOver(w){st='over';$('srv').style.display='none';$('fbar').style.display='none';
   $('ovT').textContent=w===0?'¡Ganaste!':'Perdiste';
   $('ovP').textContent=`Marcador final ${score[0]} – ${score[1]}`;$('ovL').style.display='none';$('go').textContent='JUGAR OTRA VEZ';$('ov').style.display='grid'}
 function start(){
@@ -459,8 +466,9 @@ function start(){
 }
 $('go').addEventListener('click',start);
 let selF='Y';
-function pickForm(f){selF=f;document.querySelectorAll('#forms button').forEach(b=>b.classList.toggle('sel',b.dataset.f===f));$('fdesc').textContent=FORMS[f].desc;setForm(0,f);T[0].forEach(p=>{if(st==='menu'||st==='over'){p.pos.copy(p.base);p.tgt=p.base.clone()}})}
+function pickForm(f){selF=f;document.querySelectorAll('#forms button,#fbar button').forEach(b=>b.classList.toggle('sel',b.dataset.f===f));$('fdesc').textContent=FORMS[f].desc;setForm(0,f);T[0].forEach(p=>{if(st==='menu'||st==='over'||(st==='serve'&&p!==server)){p.pos.copy(p.base);p.tgt=p.base.clone()}})}
 document.querySelectorAll('#forms button').forEach(b=>b.addEventListener('click',()=>pickForm(b.dataset.f)));
+document.querySelectorAll('#fbar button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(st==='serve')pickForm(b.dataset.f)}));
 pickForm('Y');
 
 // ---------- controles ----------
@@ -482,7 +490,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
-setupServe(0);st='menu';$('srv').style.display='none';requestAnimationFrame(loop);
+setupServe(0);st='menu';$('srv').style.display='none';$('fbar').style.display='none';requestAnimationFrame(loop);
 }
 </script>
 </body>
