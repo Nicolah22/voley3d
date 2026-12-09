@@ -693,29 +693,40 @@ pickMenuForm('Y');pickMenuSlot(1);
 // ================= EN LÍNEA (PeerJS) =================
 let peer=null,conn=null;const gS={c:null,st:'menu',sc:[0,0],v:null};
 function nstat(t){$('nstat').textContent=t}
-function peerOpts(){const ps=Q.get('ps');if(!ps)return {};const [host,port]=ps.split(':');return {host,port:+port,path:'/',secure:false}}
+// servidores STUN/TURN públicos para que conecte también en datos móviles
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
+function peerOpts(){const ps=Q.get('ps');const o={config:ICE,debug:0};if(ps){const [host,port]=ps.split(':');Object.assign(o,{host,port:+port,path:'/',secure:false})}return o}
+// si el celular pausa la página (p. ej. al ir a WhatsApp a pasar el código), reconectar la sala
+function keepAlive(){if(peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAlive()});
+setInterval(keepAlive,3000);
+let joinTimer=0;
 function newCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.random()*a.length|0];return s}
 function netOK(){if(!window.Peer){nstat('No se pudo cargar el modo en línea. Ábrelo desde nicolah22.github.io/voley3d');return false}return true}
 function wire(c,role){conn=c;
-  c.on('open',()=>{initAudio();if(role==='host'){nstat('¡Conectado!');startHostMatch()}else{mode='guest';LT=1;$('lb').textContent='RIVAL';hideMenu();
+  c.on('open',()=>{clearTimeout(joinTimer);initAudio();if(role==='host'){nstat('¡Conectado!');startHostMatch()}else{mode='guest';LT=1;$('lb').textContent='RIVAL';hideMenu();
     c.send({t:'b',k:'f',v:menuForm});c.send({t:'b',k:'s',v:menuSlot})}});
   c.on('data',onData);
-  c.on('close',lost);c.on('error',lost);
+  c.on('close',lost);c.on('error',e=>nstat('Error en la conexión: '+(e&&e.type||e)));
 }
 function lost(){if(mode==='menu')return;const wasOn=mode==='host'||mode==='guest';mode='menu';st='menu';conn=null;H[0]=H[1]=null;
   if(wasOn){$('ovT').textContent='Se cortó la conexión';$('ovP').textContent='El otro jugador se desconectó.';$('ov').style.display='grid';$('mainb').style.display='';$('go').textContent='VS CPU';$('onl').style.display='';$('netp').style.display='block';nstat('Puedes crear otra sala.')}}
 $('mk').addEventListener('click',()=>{if(!netOK())return;if(peer)try{peer.destroy()}catch(e){}
   const code=newCode();nstat('Creando sala…');$('bigc').textContent='';
   peer=new Peer('vly3d-'+code,peerOpts());
-  peer.on('open',()=>{$('bigc').textContent=code;nstat('Pásale este código a tu amigo y espera a que se una.')});
+  peer.on('open',()=>{$('bigc').textContent=code;nstat('Pásale este código a tu amigo y vuelve a esta pantalla mientras se une.')});
+  peer.on('disconnected',()=>{nstat('Reconectando la sala…');setTimeout(keepAlive,500)});
   peer.on('connection',c=>{if(conn&&conn.open){c.close();return}wire(c,'host')});
-  peer.on('error',e=>nstat(e.type==='unavailable-id'?'Ese código ya existe, intenta de nuevo.':'Error de conexión ('+e.type+'). Si estás en el chat de Claude, abre nicolah22.github.io/voley3d'));
+  peer.on('error',e=>{if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){nstat('Se perdió la conexión con el servidor, reintentando…');setTimeout(keepAlive,1500);return}
+    nstat(e.type==='unavailable-id'?'Ese código ya existe, toca Crear sala otra vez.':'Error de conexión ('+e.type+'). Si estás en el chat de Claude, abre nicolah22.github.io/voley3d')});
 });
 $('jn').addEventListener('click',()=>{if(!netOK())return;const code=$('code').value.trim().toUpperCase();if(code.length!==4){nstat('El código tiene 4 letras.');return}
   if(peer)try{peer.destroy()}catch(e){}nstat('Conectando…');
   peer=new Peer(undefined,peerOpts());
-  peer.on('open',()=>{wire(peer.connect('vly3d-'+code,{reliable:true,serialization:'json'}),'guest')});
-  peer.on('error',e=>nstat(e.type==='peer-unavailable'?'No existe una sala con ese código.':'Error de conexión ('+e.type+').'));
+  peer.on('open',()=>{nstat('Buscando la sala '+code+'…');const c=peer.connect('vly3d-'+code,{reliable:true,serialization:'json'});wire(c,'guest');
+    clearTimeout(joinTimer);joinTimer=setTimeout(()=>{if(!c.open)nstat('No se pudo conectar. Revisa que tu amigo tenga la sala abierta en pantalla y prueben los dos en wifi.')},15000)});
+  peer.on('error',e=>{clearTimeout(joinTimer);nstat(e.type==='peer-unavailable'?'No encuentro esa sala. Revisa el código y que tu amigo tenga el juego abierto en la pantalla de la sala.':'Error de conexión ('+e.type+').')});
 });
 function onData(d){if(!d||!d.t)return;
   if(mode==='host'){const h=H[1];if(!h)return;
