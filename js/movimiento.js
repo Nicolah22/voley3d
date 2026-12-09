@@ -1,7 +1,23 @@
 // ================= JUGADORES: MOVIMIENTO Y POSES =================
 const POSE={idle:[[-.42,.72,.08],[.42,.72,.08]],recv:[[-.12,.8,.42],[.12,.8,.42]],set:[[-.2,1.98,.2],[.2,1.98,.2]],block:[[-.26,2.22,.14],[.26,2.22,.14]],
   wind:[[-.3,1.75,.3],[.34,2.08,-.34]],swing:[[-.3,1.15,.25],[.3,1.5,.58]],jump:[[-.32,1.7,.05],[.32,1.7,.05]],dive:[[-.16,.85,.62],[.16,.85,.62]],
-  toss:[[-.3,1.55,.32],[.42,.72,.08]],serve:[[-.3,1.1,.2],[.3,2.0,.4]]};
+  toss:[[-.3,1.55,.32],[.42,.72,.08]],serve:[[-.3,1.1,.2],[.3,2.0,.4]],ready:[[-.28,.6,.3],[.28,.6,.3]],cheer:[[-.36,1.9,.1],[.36,1.9,.1]],sad:[[-.3,.5,.16],[.3,.5,.16]]};
+// ---- IA viva: cuando no le toca, se acomoda según dónde está el balón, se prepara y da pasitos ----
+const idleOf=p=>!isH(p)&&p!==roles.resp&&p!==roles.hitter&&!p.jumpAt&&p.tgt&&(p.tgt===p.lt||Math.abs(p.tgt.x-p.base.x)+Math.abs(p.tgt.z-p.base.z)<.05);
+function liveTarget(p,dt){const lt=p.lt||(p.lt=V());p.ltT=(p.ltT||0)-dt;
+  if(p.ltT>0)return lt;p.ltT=.18;
+  const away=p.team?-1:1,front=Math.abs(p.base.z)<3.2,bx=B.on?B.p.x:(server?server.pos.x:0),ownSide=B.on?(B.p.z>0)===(p.team===0):serveTeam!==p.team;
+  if((p.jT=(p.jT||0)-.18)<=0){p.jT=rnd(.7,1.5);p.jx=rnd(-.28,.28);p.jz=rnd(-.2,.2)}
+  let dx=clamp((bx-p.base.x)*.22,-1,1),dz=0;
+  if(st==='play'&&B.on){
+    if(poss!==p.team&&touches>=1){// el rival arma el ataque
+      if(front){const sx=roles.spot?roles.spot.x:bx;dx=clamp(sx-p.base.x,-2.6,2.6)*.75;dz=-(Math.abs(p.base.z)-1.0)*.6}
+      else{dz=.55;dx=clamp(((roles.spot?roles.spot.x:bx)-p.base.x)*.3,-1.2,1.2)}}
+    else if(poss===p.team&&touches>=1&&roles.spot){// cubrir al que remata
+      const hx=roles.spot.x;dx=clamp((hx-p.base.x)*.3,-1.4,1.4);if(!front)dz=-.6}
+    else if(ownSide&&!front)dz=.25}
+  else if(st==='serve'&&!ownSide){dz=front?0:.3}
+  lt.set(p.base.x+dx+p.jx,0,p.base.z+away*(dz+p.jz));return lt}
 function poseOf(p){
   if(p.dashT>0||p.recT>0)return 'dive';
   if(p.hitT>0)return p.lastPose;
@@ -21,23 +37,29 @@ function updP(p,dt){
   else if(p.recT>0){p.recT-=dt}
   else if(hum){if(!(st==='serve'&&server===p)){mv.set(h.inp.x,0,h.inp.z);const l=mv.length();if(l>1)mv.multiplyScalar(1/l);mv.multiplyScalar(6.2*VK*(p.y>0?.6:1))}}
   else if(p.tgt){
-    if(p.react>0)p.react-=dt;
-    else{const dx=p.tgt.x-p.pos.x,dz=p.tgt.z-p.pos.z,l=Math.hypot(dx,dz),sp=(teamHas(p.team)?6.2:dif(p.team).spd)*VK;if(l>.04){const k=Math.min(sp,l/dt)/l;mv.set(dx*k,0,dz*k)}
+    const live=!tut&&(st==='play'||st==='serve')&&p!==server&&idleOf(p);if(live)p.tgt=liveTarget(p,dt);p.idleNow=live;
+    if(p.react>0&&!live)p.react-=dt;
+    else{const dx=p.tgt.x-p.pos.x,dz=p.tgt.z-p.pos.z,l=Math.hypot(dx,dz),sp=(live&&l<1.6?2.4:(teamHas(p.team)?6.2:dif(p.team).spd))*VK;if(l>.04){const k=Math.min(sp,l/dt)/l;mv.set(dx*k,0,dz*k)}
       if(p===roles.resp&&p.diveOK&&B.on&&st==='play'&&touches<2&&p.y===0&&!p.dashCd&&l>1.0&&l<2.3){const tl=touches===0?B.landS*B.T-B.t:B.T-B.t;if(tl<.38&&tl>.12)startDash(p,dx,dz)}}
   }
   p.pos.addScaledVector(mv,dt);
   p.pos.x=clamp(p.pos.x,-7,7);p.pos.z=p.team?clamp(p.pos.z,-11,-.35):clamp(p.pos.z,.35,11);
   if(p.jumpAt&&gt>=p.jumpAt){p.jumpAt=0;if(p.y===0)p.vy=JV}
   if(p.y>0||p.vy>0){p.vy+=GR*dt;p.y+=p.vy*dt;if(p.y<=0){p.y=0;p.vy=0;fx('p',p.pos.x,.05,p.pos.z,3,'s',1)}}
-  const sp=mv.length();let face=p.team?0:Math.PI;if(sp>.6&&p.y===0)face=Math.atan2(mv.x,mv.z);
+  const sp=mv.length();let face=p.team?0:Math.PI;
+  if((st==='play'||st==='serve')&&!(st==='serve'&&server===p)){const bp=B.on?B.p:(server?server.pos:null);if(bp){const fb=Math.atan2(bp.x-p.pos.x,bp.z-p.pos.z);let d=((fb-face+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;face+=clamp(d,-1.15,1.15)}}
+  if(sp>(p.idleNow?3:.6)&&p.y===0)face=Math.atan2(mv.x,mv.z);
   p.face=lerpAng(p.face,face,Math.min(1,dt*12));
   const dive=p.dashT>0||p.recT>0,tilt=p.dashT>0?1.25:p.recT>.12?1.25:0;
   p.g.rotation.x+=(tilt-p.g.rotation.x)*Math.min(1,dt*(tilt?22:10));
   if(p.powT>0){p.powT-=dt;const u=1-Math.max(0,p.powT)/.42;p.g.rotation.x=u<.25?-.55*(u/.25):u<.6?-.55+(u-.25)/.35:.45*(1-(u-.6)/.4)}
   const run=sp>.6&&p.y===0&&!dive;
-  p.g.position.set(p.pos.x,p.y+(run?Math.abs(Math.sin(gt*14))*.07:0),p.pos.z);p.g.rotation.y=p.face;
+  const ready=!run&&p.y===0&&!dive&&((st==='play'&&B.on)||(st==='serve'&&p!==server));
+  const cheer=st==='point'&&!tut&&p.y===0&&!dive,won=cheer&&p.team===nextW;
+  p.g.position.set(p.pos.x,p.y+(run?Math.abs(Math.sin(gt*14))*.07:ready?Math.abs(Math.sin(gt*8+p.idx*1.7))*.035:won?Math.abs(Math.sin(gt*9+p.idx))*.22:0),p.pos.z);p.g.rotation.y=p.face;
+  if(cheer&&!won)p.g.rotation.x+=(.18-p.g.rotation.x)*Math.min(1,dt*6);
   p.hitT=Math.max(0,p.hitT-dt);
-  const ps=poseOf(p),P=POSE[ps]||POSE.idle,k=Math.min(1,dt*18),sw=run&&ps==='idle'?Math.sin(gt*14)*.18:0;
+  let ps=poseOf(p);if(ps==='idle'){if(cheer)ps=won?'cheer':'sad';else if(ready)ps='ready'}const P=POSE[ps]||POSE.idle,k=Math.min(1,dt*18),sw=run&&ps==='idle'?Math.sin(gt*14)*.18:0;
   const lean=ps==='block'&&hum?(p.team?h.inp.x:-h.inp.x)*.38:0;
   p.hl.position.lerp(tv.set(P[0][0]+lean,P[0][1],P[0][2]+sw),k);p.hr.position.lerp(tv.set(P[1][0]+lean,P[1][1],P[1][2]-sw),k);
 }
