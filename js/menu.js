@@ -90,7 +90,10 @@ function optUI(){document.querySelectorAll('[data-o]').forEach(b=>{const o=b.dat
 function setOpt(o,v){try{if(o==='snd'){SND=v;localStorage.setItem('v3d_snd',v?'1':'0')}else if(o==='mus'){MUS=v;localStorage.setItem('v3d_mus',v?'1':'0')}else if(o==='cam'){CAMF=v;localStorage.setItem('v3d_cam',v?'1':'0')}else if(o==='com'){COM=v;localStorage.setItem('v3d_com',v);if(v!=='no')comShow(v==='voz'?'¡Hola! Así sueno durante el partido':'Así se ven los comentarios')}else if(o==='vib'){VIB=v;localStorage.setItem('v3d_vib',v?'1':'0');if(v&&navigator.vibrate)navigator.vibrate(30)}else{QUAL=v;localStorage.setItem('v3d_q',v);applyQ()}}catch(e){}optUI()}
 document.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{const o=b.dataset.o,v=b.dataset.v;setOpt(o,o==='q'||o==='com'?v:v==='1')}));
 document.querySelectorAll('#owx [data-wx]').forEach(b=>b.addEventListener('click',()=>{WXSEL=b.dataset.wx;try{localStorage.setItem('v3d_wx',WXSEL)}catch(e){}wxUI();WXK=WXSEL==='azar'?'sol':WXSEL;newWind();if(mode==='menu')applyArena()}));wxUI();
-function applyQ(){const low=QUAL==='baja'||(QUAL==='auto'&&lowQ);renderer.setPixelRatio(low?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,2));
+// calidad baja: menos píxeles, sombras simples, sin contornos, la mitad del público y de la lluvia
+function applyQ(){const low=QUAL==='baja'||(QUAL==='auto'&&lowQ);renderer.setPixelRatio(low?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,2));
+  OLM.visible=!low;CROWD.forEach(c=>[c.bodyM,c.headM,c.hairM,c.armM].forEach(m=>m.count=low?Math.ceil(c.seats.length/2):c.seats.length));
+  RAIN.geometry.setDrawRange(0,low?RAIN.geometry.attributes.position.count/2:Infinity);trail.forEach((m,i)=>m.visible=m.visible&&(!low||i<3));
   renderer.shadowMap.type=low?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(low?512:1024,low?512:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}resize()}
 // ---- pausa ----
 let paused=false;

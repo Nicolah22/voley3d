@@ -20,7 +20,7 @@ const CROWD=[];let crowdHype=0;
  seats.forEach((p,i)=>{bodyM.setColorAt(i,col.set(SH[i*7%SH.length]));headM.setColorAt(i,col.set(SKIN[i*3%SKIN.length]));hairM.setColorAt(i,col.set(HC[i*5%HC.length]));armM.setColorAt(i,col.set(SKIN[i*3%SKIN.length]))});
  [bodyM,headM,hairM,armM].forEach(m=>{if(m.instanceColor)m.instanceColor.needsUpdate=true});
  const o=new THREE.Object3D();let acc=0;
- CROWD.push({seats,bodyM,headM,hairM,armM,o,upd(dt,t){acc+=dt;if(acc<(lowQ?.066:.033))return;acc=0;
+ CROWD.push({seats,bodyM,headM,hairM,armM,o,upd(dt,t){acc+=dt;if(acc<(lowQ||QUAL==='baja'?.1:.033))return;acc=0;
    seats.forEach((p,i)=>{const hy=crowdHype*p.k,b=Math.abs(Math.sin(t*p.f*(hy>.15?1:.25)+p.ph))*(.03+hy*.32),ry=p.s>0?-Math.PI/2:Math.PI/2,y=p.y+b;
      o.rotation.set(0,ry,0);o.scale.set(1,1.1,.9);o.position.set(p.x,y+.3,p.z);o.updateMatrix();bodyM.setMatrixAt(i,o.matrix);
      o.scale.set(1,.95,1);o.position.set(p.x,y+.82,p.z);o.updateMatrix();headM.setMatrixAt(i,o.matrix);

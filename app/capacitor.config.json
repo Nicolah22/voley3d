@@ -1,0 +1,13 @@
+{
+  "appId": "com.nicolah22.voley3d",
+  "appName": "Voley 3D",
+  "webDir": "www",
+  "server": {
+    "url": "https://nicolah22.github.io/voley3d/",
+    "errorPath": "error.html",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#141a33"
+  }
+}

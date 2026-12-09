@@ -67,7 +67,7 @@ function guestFrame(dt){
   }else gPredOK=false;
 }
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;
-  if(!lowQ&&QUAL==='auto'&&(st==='play'||mode==='guest')){perfAcc+=raw;if(++perfN>=120){if(perfAcc/perfN>.024){lowQ=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.type=THREE.BasicShadowMap;sun.shadow.mapSize.set(512,512);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}resize()}perfAcc=0;perfN=0}}
+  if(!lowQ&&QUAL==='auto'&&(st==='play'||mode==='guest')){perfAcc+=raw;if(++perfN>=120){if(perfAcc/perfN>.024){lowQ=true;applyQ()}perfAcc=0;perfN=0}}
   if(mode==='cpu'||mode==='host'){if(st!=='over'&&!paused){
       {const lh=LH();if(lh){const s=lh.team?-1:1;lh.inp.x=s*inp.x;lh.inp.z=s*inp.z;lh.aim.x=aimV.x;lh.aim.y=aimV.y;if(aimV.used)lh.aimUsed=true}}
       step(dt)}}

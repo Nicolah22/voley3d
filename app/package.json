@@ -1,0 +1,11 @@
+{
+  "name": "voley3d-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App de Android de Voley 3D (carga el juego desde GitHub Pages)",
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
