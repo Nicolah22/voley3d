@@ -99,8 +99,16 @@ canvas{display:block;position:fixed;inset:0}
 .sm{font:800 15px "Baloo 2",sans-serif;padding:4px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;min-height:40px}
 #code{font:800 20px "Baloo 2",sans-serif;width:110px;text-align:center;letter-spacing:4px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.3);color:#fff;padding:2px 8px;min-height:40px;text-transform:uppercase;-webkit-user-select:text;user-select:text}
 #netp{display:none}
+#lobby{display:none;margin-top:4px}
+.lc{align-items:center}
+.pls{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.pl{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px 10px;font-weight:600;font-size:15px}
+.pl b{margin-left:auto;font-size:14px}.pl b.ok{color:#7dff9a}.pl b.wait{color:#ffe14d}.pl b.bad{color:#ff8a7a}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}.dot.a{background:var(--a)}.dot.b{background:var(--b)}
+#start:disabled{opacity:.4;cursor:default}
+#png{font-size:14px;margin:4px 0 0}
 #nstat{font-size:14px;min-height:1.4em}
-#bigc{font-size:38px;font-weight:800;letter-spacing:6px;color:var(--y);line-height:1.1}
+#bigc{font-size:34px;font-weight:800;letter-spacing:6px;color:var(--y);line-height:1.1;margin-right:4px}
 #ov small{display:block;margin-top:10px;opacity:.7;font-size:13px}
 .fr{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
 .fr span{font-weight:800;margin-right:4px}
@@ -133,8 +141,13 @@ canvas{display:block;position:fixed;inset:0}
   <p id="fdesc"></p>
   <div class="row" id="mainb"><button class="big" id="go">VS CPU</button><button class="big alt" id="onl">1 VS 1 EN LÍNEA</button></div>
   <div id="netp">
-    <div class="row"><button class="sm" id="mk">Crear sala</button><input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button class="sm" id="jn">Unirse</button></div>
-    <div id="bigc"></div>
+    <div class="row" id="joinrow"><button class="sm" id="mk">Crear sala</button><input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button class="sm" id="jn">Unirse</button></div>
+    <div id="lobby">
+      <div class="row lc"><span id="bigc"></span><button class="sm" id="cp">Copiar</button><button class="sm" id="sh">Compartir</button></div>
+      <div class="pls"><div class="pl"><i class="dot a"></i><span id="n1">Tú</span><b id="s1"></b></div><div class="pl"><i class="dot b"></i><span id="n2">Amigo</span><b id="s2"></b></div></div>
+      <p id="png"></p>
+      <div class="row"><button class="big" id="start" disabled>EMPEZAR</button><button class="sm" id="leave">Salir</button></div>
+    </div>
     <p id="nstat"></p>
   </div>
   <small>Mejor con el celular horizontal · En PC: WASD, Espacio salto, J golpe, Shift dash</small>
@@ -704,36 +717,75 @@ setInterval(keepAlive,3000);
 let joinTimer=0;
 function newCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.random()*a.length|0];return s}
 function netOK(){if(!window.Peer){nstat('No se pudo cargar el modo en línea. Ábrelo desde nicolah22.github.io/voley3d');return false}return true}
+// ---- sala de espera ----
+let lobby=null,pingMs=null;
+function setS(id,t,c){const e=$(id);e.textContent=t;e.className=c}
+function showLobby(role,code){lobby={role,code};$('mainb').style.display='none';$('joinrow').style.display='none';$('lobby').style.display='block';$('fdesc').style.display='none';$('bigc').textContent=code||'····';updLobby()}
+function updLobby(){if(!lobby)return;const on=!!(conn&&conn.open);
+  if(lobby.role==='host'){$('n1').textContent='Tú · azul · anfitrión';setS('s1',peer&&peer.open?'listo':'creando…',peer&&peer.open?'ok':'wait');
+    $('n2').textContent='Tu amigo · rojo';if(on)setS('s2','conectado','ok');else if($('s2').className!=='bad')setS('s2','esperando…','wait');
+    $('start').style.display='';$('start').disabled=!on;$('cp').style.display=$('sh').style.display='';
+    nstat(on?'¡Tu amigo está conectado! Elijan formación y posición, y toca EMPEZAR.':(peer&&peer.open?'Sala lista. Pásale el código y deja esta pantalla abierta.':'Creando sala…'))}
+  else{$('n1').textContent='Anfitrión · azul';setS('s1',on?'conectado':'buscando…',on?'ok':'wait');$('n2').textContent='Tú · rojo';setS('s2',on?'listo':'…',on?'ok':'wait');
+    $('start').style.display='none';$('cp').style.display=$('sh').style.display='none';
+    if(on)nstat('Conectado. Elige formación y posición; el anfitrión empieza el partido.')}
+  $('png').textContent=on&&pingMs!=null?`Señal: ${pingMs} ms · ${pingMs<80?'excelente':pingMs<160?'buena':pingMs<300?'regular':'mala'}`:'';
+}
+function leaveLobby(){lobby=null;pingMs=null;try{conn&&conn.close()}catch(e){}conn=null;try{peer&&peer.destroy()}catch(e){}peer=null;
+  $('lobby').style.display='none';$('joinrow').style.display='';$('mainb').style.display='';$('fdesc').style.display='';nstat('')}
+setInterval(()=>{if(conn&&conn.open)conn.send({t:'ping',ts:performance.now()})},1500);
+function roomLink(){return location.origin+location.pathname+'?sala='+lobby.code}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok}
+$('cp').addEventListener('click',async()=>{if(!lobby)return;const ok=await copyText(lobby.code);$('cp').textContent=ok?'¡Copiado!':'Cópialo a mano';setTimeout(()=>$('cp').textContent='Copiar',1800)});
+$('sh').addEventListener('click',async()=>{if(!lobby)return;const url=roomLink(),text='¡Juguemos Voley 3D! Código de sala: '+lobby.code;
+  if(navigator.share){try{await navigator.share({title:'Voley 3D',text,url})}catch(e){}return}
+  const ok=await copyText(text+' '+url);$('sh').textContent=ok?'¡Link copiado!':'No se pudo';setTimeout(()=>$('sh').textContent='Compartir',1800)});
+$('leave').addEventListener('click',leaveLobby);
+$('start').addEventListener('click',()=>{if(conn&&conn.open){initAudio();startHostMatch()}});
+addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}},{passive:true});
+
 function wire(c,role){conn=c;
-  c.on('open',()=>{clearTimeout(joinTimer);initAudio();if(role==='host'){nstat('¡Conectado!');startHostMatch()}else{mode='guest';LT=1;$('lb').textContent='RIVAL';hideMenu();
-    c.send({t:'b',k:'f',v:menuForm});c.send({t:'b',k:'s',v:menuSlot})}});
+  c.on('open',()=>{clearTimeout(joinTimer);pingMs=null;updLobby();c.send({t:'ping',ts:performance.now()})});
   c.on('data',onData);
   c.on('close',lost);c.on('error',e=>nstat('Error en la conexión: '+(e&&e.type||e)));
 }
-function lost(){if(mode==='menu')return;const wasOn=mode==='host'||mode==='guest';mode='menu';st='menu';conn=null;H[0]=H[1]=null;
-  if(wasOn){$('ovT').textContent='Se cortó la conexión';$('ovP').textContent='El otro jugador se desconectó.';$('ov').style.display='grid';$('mainb').style.display='';$('go').textContent='VS CPU';$('onl').style.display='';$('netp').style.display='block';nstat('Puedes crear otra sala.')}}
-$('mk').addEventListener('click',()=>{if(!netOK())return;if(peer)try{peer.destroy()}catch(e){}
-  const code=newCode();nstat('Creando sala…');$('bigc').textContent='';
+function lost(){
+  const inGame=mode==='host'||mode==='guest';conn=null;pingMs=null;
+  if(inGame){mode='menu';st='menu';H[0]=H[1]=null;$('ovT').textContent='Se cortó la conexión';$('ovP').textContent='El otro jugador se desconectó.';
+    $('ovL').style.display='';$('ov').style.display='grid';$('go').textContent='VS CPU';$('onl').style.display='';$('netp').style.display='block'}
+  if(lobby){if(lobby.role==='host'){setS('s2','se desconectó','bad');updLobby();nstat('Tu amigo se desconectó. La sala sigue abierta: puede volver a unirse con el mismo código.')}
+    else{setS('s1','desconectado','bad');nstat('Se cortó la conexión con la sala. Toca Salir e intenta de nuevo.')}}
+}
+$('mk').addEventListener('click',()=>{if(!netOK())return;if(peer)try{peer.destroy()}catch(e){}conn=null;
+  const code=newCode();showLobby('host',null);
   peer=new Peer('vly3d-'+code,peerOpts());
-  peer.on('open',()=>{$('bigc').textContent=code;nstat('Pásale este código a tu amigo y vuelve a esta pantalla mientras se une.')});
+  peer.on('open',()=>{$('bigc').textContent=code;lobby.code=code;updLobby()});
   peer.on('disconnected',()=>{nstat('Reconectando la sala…');setTimeout(keepAlive,500)});
-  peer.on('connection',c=>{if(conn&&conn.open){c.close();return}wire(c,'host')});
-  peer.on('error',e=>{if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){nstat('Se perdió la conexión con el servidor, reintentando…');setTimeout(keepAlive,1500);return}
-    nstat(e.type==='unavailable-id'?'Ese código ya existe, toca Crear sala otra vez.':'Error de conexión ('+e.type+'). Si estás en el chat de Claude, abre nicolah22.github.io/voley3d')});
+  peer.on('connection',c=>{if(conn&&conn.open){c.close();return}$('s2').className='';wire(c,'host')});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){$('mk').click();return}
+    if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){nstat('Se perdió la conexión con el servidor, reintentando…');setTimeout(keepAlive,1500);return}
+    nstat('Error de conexión ('+e.type+'). Si estás en el chat de Claude, abre nicolah22.github.io/voley3d')});
 });
 $('jn').addEventListener('click',()=>{if(!netOK())return;const code=$('code').value.trim().toUpperCase();if(code.length!==4){nstat('El código tiene 4 letras.');return}
-  if(peer)try{peer.destroy()}catch(e){}nstat('Conectando…');
+  if(peer)try{peer.destroy()}catch(e){}conn=null;initAudio();showLobby('guest',code);nstat('Conectando…');
   peer=new Peer(undefined,peerOpts());
   peer.on('open',()=>{nstat('Buscando la sala '+code+'…');const c=peer.connect('vly3d-'+code,{reliable:true,serialization:'json'});wire(c,'guest');
-    clearTimeout(joinTimer);joinTimer=setTimeout(()=>{if(!c.open)nstat('No se pudo conectar. Revisa que tu amigo tenga la sala abierta en pantalla y prueben los dos en wifi.')},15000)});
-  peer.on('error',e=>{clearTimeout(joinTimer);nstat(e.type==='peer-unavailable'?'No encuentro esa sala. Revisa el código y que tu amigo tenga el juego abierto en la pantalla de la sala.':'Error de conexión ('+e.type+').')});
+    clearTimeout(joinTimer);joinTimer=setTimeout(()=>{if(!c.open){setS('s1','no responde','bad');nstat('No se pudo conectar. Revisa que tu amigo tenga la sala abierta en pantalla y prueben los dos en wifi.')}},15000)});
+  peer.on('error',e=>{clearTimeout(joinTimer);setS('s1','no encontrado','bad');nstat(e.type==='peer-unavailable'?'No encuentro esa sala. Revisa el código y que tu amigo tenga la sala abierta en pantalla.':'Error de conexión ('+e.type+').')});
 });
+// link compartido: ?sala=CODIGO
+if(Q.get('sala')){$('netp').style.display='block';$('code').value=Q.get('sala').toUpperCase().slice(0,4);setTimeout(()=>{if(window.Peer)$('jn').click()},600)}
 function onData(d){if(!d||!d.t)return;
+  if(d.t==='ping'){if(conn&&conn.open)conn.send({t:'pong',ts:d.ts});return}
+  if(d.t==='pong'){pingMs=Math.round(performance.now()-d.ts);updLobby();return}
   if(mode==='host'){const h=H[1];if(!h)return;
     if(d.t==='i'){h.inp.x=-d.x;h.inp.z=-d.z;h.aim.x=d.ax;h.aim.y=d.ay;if(d.au)h.aimUsed=true}
     else if(d.t==='b'){if(d.k==='f'||d.k==='s'){if(st==='serve'||st==='menu'){if(d.k==='f'){h.form=d.v}else h.slot=d.v}}act(h,d.k,d.v)}}
-  else{if(d.t==='s'){gS.c=d.c;gS.st=d.st;gS.sc=d.sc;gS.v=d.v;(d.fx||[]).forEach(runFx)}
-    else if(d.t==='go'){hideMenu();$('ovL').style.display='';$('mainb').style.display=''}
+  else if(mode==='guest'||(lobby&&lobby.role==='guest')){
+    if(d.t==='s'){gS.c=d.c;gS.st=d.st;gS.sc=d.sc;gS.v=d.v;(d.fx||[]).forEach(runFx)}
+    else if(d.t==='go'){const first=mode!=='guest';mode='guest';LT=1;$('lb').textContent='RIVAL';hideMenu();$('ovL').style.display='';
+      if(first){conn.send({t:'b',k:'f',v:menuForm});conn.send({t:'b',k:'s',v:menuSlot})}}
     else if(d.t==='over'){showOver(d.w===LT,d.sc)}}
 }
 
