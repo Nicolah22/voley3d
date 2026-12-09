@@ -26,7 +26,7 @@ function czSnap(look,jersey,full){
   const p=czPrev(),gp=p.g.position,keep=[],rot=p.g.rotation.clone(),j0=p.body.material.color.getHex(),L0=p.look;
   scene.children.forEach(o=>{if(o!==p.g&&!o.isLight&&o.visible){keep.push(o);o.visible=false}});const bg=scene.background,fg=scene.fog;scene.background=null;scene.fog=null;
   setLook(p,look);drawFace(p,'n');p.body.material.color.set(jersey);p.g.rotation.set(0,full?.25:.45,0);
-  if(full){czCam.position.set(gp.x,gp.y+1.05,gp.z+4.4);czCam.lookAt(gp.x,gp.y+.9,gp.z)}else{czCam.position.set(gp.x,gp.y+1.45,gp.z+2.7);czCam.lookAt(gp.x,gp.y+1.2,gp.z)}
+  if(full){czCam.position.set(gp.x,gp.y+1.05,gp.z+4.4);czCam.lookAt(gp.x,gp.y+.9,gp.z)}else{czCam.position.set(gp.x,gp.y+1.55,gp.z+2.9);czCam.lookAt(gp.x,gp.y+1.3,gp.z)}
   renderer.setRenderTarget(czRT);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,czCam);renderer.readRenderTargetPixels(czRT,0,0,192,192,czPix);renderer.setRenderTarget(null);renderer.setClearColor(0x000000,1);
   scene.background=bg;scene.fog=fg;keep.forEach(o=>o.visible=true);p.g.rotation.copy(rot);p.body.material.color.setHex(j0);setLook(p,L0);
   const im=czCx.createImageData(192,192);for(let y=0;y<192;y++)im.data.set(czPix.subarray((191-y)*768,(192-y)*768),y*768);czCx.putImageData(im,0,0);

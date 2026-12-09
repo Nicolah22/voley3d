@@ -1,6 +1,6 @@
 // ================= PERSONAJES (estilo chibi) =================
 const SKIN=['#ffe6d2','#f8cba6','#e2a77a','#b97a4e','#7a4a2c'];
-const HSTY=['Corto','Pinchos','Cola','Esponjado','Largo','Coletas','Moño','Lobo','Rastas','Lados rapados','Mohicano','Raya al lado','Calvo'],ESTY=['Redondos','Brillantes','Serios','Puntitos'],ASTY=['Nada','Lazo','Gorra','Audífonos','Orejitas','Corbatín'];
+const HSTY=['Corto','Pinchos','Cola','Esponjado','Largo','Coletas','Moño','Lobo','Rastas','Lados rapados','Mohicano','Raya al lado','Calvo','Cresta alta'],ESTY=['Redondos','Brillantes','Serios','Puntitos'],ASTY=['Nada','Lazo','Gorra','Audífonos','Orejitas','Corbatín'];
 // sombreado tipo caricatura (3 tonos) y contorno negro
 const TG=(()=>{const t=new THREE.DataTexture(new Uint8Array([100,100,100,145,145,145,180,180,180]),3,1,THREE.RGBFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})();
 const tmat=c=>new THREE.MeshToonMaterial({color:c,gradientMap:TG});
@@ -24,7 +24,7 @@ function makeP(team,jersey,def){
   // peinados
   const hg=HSTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
   const capG=new THREE.SphereGeometry(.535,26,16,0,Math.PI*2,0,Math.PI*.56),bangG=S(.14,12,8),lockG=S(.12,10,8);
-  hg.forEach((q,i)=>{if(i<=8||i===11)add(capG,hm,0,1.18,0,.53,q,0,[i===8||i===11?-.6:-.9,0,0]);
+  hg.forEach((q,i)=>{if(i<=8||i===11||i===13)add(capG,hm,0,1.18,0,.53,q,0,[i===8||i===11?-.6:-.9,0,0]);
     if(i<=7)[-.27,-.09,.09,.27].forEach(x=>add(bangG,hm,x,1.45-.06*Math.abs(x)*3-(i===7?.05:0),Math.sqrt(Math.max(.02,.25-x*x-.07))+.03,.14,q,[1,i===7?1.6:1.3,.55],[0,0,x*.9]));
     if(i===4||i===5)[-1,1].forEach(k=>add(lockG,hm,k*.47,i===4||i===5?1.0:1.08,.12,.12,q,[1,i===4||i===5?2.4:1.6,.9],[0,0,k*.12]))});
   {const q=hg[1],cg=new THREE.ConeGeometry(.12,.34,10);[[0,1.72,-.05,-.3,0],[-.25,1.64,-.1,-.3,.55],[.25,1.64,-.1,-.3,-.55],[0,1.58,-.4,-1.1,0],[-.38,1.42,-.2,-.4,1.1],[.38,1.42,-.2,-.4,-1.1]].forEach(([x,y,z,rx,rz])=>add(cg,hm,x,y,z,.12,q,0,[rx,0,rz]))}
@@ -43,6 +43,9 @@ function makeP(team,jersey,def){
   {const cm=new THREE.ConeGeometry(.12,.4,8);for(let a=-110;a<=50;a+=26){const r=a*Math.PI/180;add(cm,hm,0,1.18+Math.cos(r)*.5,Math.sin(r)*.5,.12,hg[10],0,[r,0,0])}
    add(new THREE.TorusGeometry(.5,.09,8,24,Math.PI*.9),hm,0,1.18,0,.09,hg[10],[1,.94,1],[0,Math.PI/2,0])}
   add(S(.3),hm,.12,1.5,.27,.3,hg[11],[1.3,.55,.75],[.2,0,-.3]);
+  {const q=hg[13];// cresta alta hacia arriba y adelante
+   [[-.2,1.62,.2,.25],[0,1.72,.24,.05],[.2,1.64,.18,-.2],[-.1,1.7,0,.1],[.12,1.68,-.05,-.12]].forEach(([x,y,z,rz])=>add(S(.2),hm,x,y,z,.2,q,[1,1.9,.95],[.6,0,rz]));
+   const cc=new THREE.ConeGeometry(.1,.38,8);[[-.12,1.98,.36,.9,.3],[.1,2.0,.34,.95,-.35],[0,2.02,.2,.5,0]].forEach(([x,y,z,rx,rz])=>add(cc,hm,x,y,z,.1,q,0,[rx,0,rz]))}
   // accesorios (color propio)
   const ag=ASTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
   {const q=new THREE.Group();q.position.set(.33,1.6,.16);q.rotation.z=-.45;ag[1].add(q);[-1,1].forEach(k=>add(S(.1,10,8),am,k*.11,0,0,.1,q,[1.25,.85,.5]));add(S(.05,8,6),am,0,0,.02,.05,q)}
