@@ -25,10 +25,11 @@ function render(dt){
     lp.forEach(p=>{p.g.position.set(p.pos.x,0,p.pos.z);sadPose(p,p.team?0:Math.PI)});renderer.render(scene,cam);return}
   if(S==='replay'){const b=ball.position;cam.position.lerp(tv.set(9.5,3.4,b.z*.7),Math.min(1,dt*3));camLook.lerp(tv2.set(b.x*.4,1.5,b.z),Math.min(1,dt*5));cam.lookAt(camLook)}
   else{const s=LT?-1:1,v=mode==='guest'?gS.v:(LH()?viewFor(LH()):null),cp=v&&ALL[v.ci]?ALL[v.ci].g.position:null;
-    camX+=((cp?cp.x*.35:0)-camX)*Math.min(1,dt*3);camS+=((v&&v.sv!=null?1:0)-camS)*Math.min(1,dt*3);
-    cam.position.lerp(tv.set(camX,(por?10.5:7.6)+camS*1.8,s*((por?19:16.8)+camS*4.5)),Math.min(1,dt*6));
+    const fol=CAMF&&cp&&S!=='menu',dz=fol?clamp((Math.abs(cp.z)-5.5)*.45,-1.8,2.2):0;
+    camX+=((cp?cp.x*(fol?.6:.35):0)-camX)*Math.min(1,dt*3);camS+=((v&&v.sv!=null?1:0)-camS)*Math.min(1,dt*3);camZ+=(dz-camZ)*Math.min(1,dt*2.5);
+    cam.position.lerp(tv.set(camX,(por?10.5:7.6)+camS*1.8,s*((por?19:16.8)+camS*4.5+camZ)),Math.min(1,dt*6));
     if(shake>0){shake-=dt;cam.position.x+=rnd(-.3,.3)*shake;cam.position.y+=rnd(-.3,.3)*shake}
-    camLook.lerp(tv2.set(camX*.5,por?0:.6,s*(por?-.5:-1.5)),Math.min(1,dt*6));cam.lookAt(camLook)}
+    camLook.lerp(tv2.set(camX*(CAMF?.65:.5),por?0:.6,s*((por?-.5:-1.5)+camZ*.55)),Math.min(1,dt*6));cam.lookAt(camLook)}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
   if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],gp=p.g.position,t=performance.now()/1000;
     if(czTab==='win'){p.g.position.set(p.pos.x,0,p.pos.z);celebrate(p,CUS.cel||0,t,custRot)}else{p.g.scale.setScalar(1);p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0)}czStage(p,true);
@@ -36,7 +37,7 @@ function render(dt){
     cam.lookAt(gp.x+(por?0:.85),gp.y+(por?-.35:1.1),gp.z)}else czStage(null,false);
   renderer.render(scene,cam);
 }
-let custRot=0;
+let custRot=0,camZ=0,CAMF=true;try{CAMF=localStorage.getItem('v3d_cam')!=='0'}catch(e){}
 let perfAcc=0,perfN=0,lowQ=false;
 let last=performance.now(),lastSend=0,snapN=0,gSnapN=0;
 // ---- invitado: su jugador y el balón se calculan en su celular (sin esperar al anfitrión) ----

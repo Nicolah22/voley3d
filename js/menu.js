@@ -79,9 +79,9 @@ function saveCus(){try{localStorage.setItem('v3d_cus',JSON.stringify(CUS))}catch
 
 // ---- opciones ----
 let QUAL='auto';try{SND=localStorage.getItem('v3d_snd')!=='0';QUAL=localStorage.getItem('v3d_q')||'auto'}catch(e){}
-function optUI(){document.querySelectorAll('[data-o]').forEach(b=>{const o=b.dataset.o,v=b.dataset.v;b.classList.toggle('sel',o==='snd'?(v==='1')===SND:o==='mus'?(v==='1')===MUS:o==='vib'?(v==='1')===VIB:v===QUAL)});
+function optUI(){document.querySelectorAll('[data-o]').forEach(b=>{const o=b.dataset.o,v=b.dataset.v;b.classList.toggle('sel',o==='snd'?(v==='1')===SND:o==='mus'?(v==='1')===MUS:o==='cam'?(v==='1')===CAMF:o==='vib'?(v==='1')===VIB:v===QUAL)});
   $('pmS').textContent='Sonido: '+(SND?'sí':'no');$('pmV').textContent='Vibración: '+(VIB?'sí':'no')}
-function setOpt(o,v){try{if(o==='snd'){SND=v;localStorage.setItem('v3d_snd',v?'1':'0')}else if(o==='mus'){MUS=v;localStorage.setItem('v3d_mus',v?'1':'0')}else if(o==='vib'){VIB=v;localStorage.setItem('v3d_vib',v?'1':'0');if(v&&navigator.vibrate)navigator.vibrate(30)}else{QUAL=v;localStorage.setItem('v3d_q',v);applyQ()}}catch(e){}optUI()}
+function setOpt(o,v){try{if(o==='snd'){SND=v;localStorage.setItem('v3d_snd',v?'1':'0')}else if(o==='mus'){MUS=v;localStorage.setItem('v3d_mus',v?'1':'0')}else if(o==='cam'){CAMF=v;localStorage.setItem('v3d_cam',v?'1':'0')}else if(o==='vib'){VIB=v;localStorage.setItem('v3d_vib',v?'1':'0');if(v&&navigator.vibrate)navigator.vibrate(30)}else{QUAL=v;localStorage.setItem('v3d_q',v);applyQ()}}catch(e){}optUI()}
 document.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{const o=b.dataset.o,v=b.dataset.v;setOpt(o,o==='q'?v:v==='1')}));
 function applyQ(){const low=QUAL==='baja'||(QUAL==='auto'&&lowQ);renderer.setPixelRatio(low?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,2));
   renderer.shadowMap.type=low?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(low?512:1024,low?512:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}resize()}
