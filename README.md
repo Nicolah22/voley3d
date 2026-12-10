@@ -38,6 +38,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `js/entrada.js` | Teclado y controles configurables |
 | `js/ajustes.js` | Ajustes de controles táctiles: tamaño, opacidad, sensibilidad, zurdo y editor para mover botones |
 | `js/progreso.js` | Nivel, XP, monedas, desbloqueos con precio/nivel, misiones diarias y logros |
+| `js/liga.js` | Liga de 5 fechas (tabla, resultados simulados, campeón) y pantalla de Carrera |
 | `js/main.js` | Arranque |
 
 ## Dónde tocar

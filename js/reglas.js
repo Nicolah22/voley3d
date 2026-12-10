@@ -127,11 +127,15 @@ function landed(){
   else if(lastKind==='spike'&&w===lastTeam&&inb&&lastPow>.68&&Math.random()<.6)hlType='Remate';
   const msg=B.dead?'Red':inb?(hlType==='Ace'?'¡ACE!':''):'Afuera';
   for(let t=0;t<2;t++)if(teamHas(t))say((w===t?'¡PUNTO!':'Punto rival')+(msg?' · '+msg:''),t);
+  {ptN++;let sc=0,nm='';if(B.special&&w===lastTeam){sc=6;nm='Meteoro'}else if(hlType==='Bloqueo'){sc=4;nm='Bloqueo'}else if(hlType==='Ace'){sc=3.5;nm='Ace'}
+   else if(lastKind==='spike'&&w===lastTeam&&inb&&lastPow>.68){sc=3;nm='Remate'}if(rallyN>=4){const r=rallyN*.4;if(r>sc){sc=r;nm='Rally de '+rallyN+' pasadas'}else sc+=.5}
+   if(teamHas(w))sc+=.3;ptInfo={sc,name:nm,n:ptN}}
   fx('s','pt',w);if(hlType)fx('s','hl');comPoint(w,inb,B.special);
+  if(!tut&&Math.random()<.3){const cw=T[w].filter(p=>!isH(p)),cl=T[1-w].filter(p=>!isH(p));if(Math.random()<.6&&cw.length)emote(cw[Math.random()*cw.length|0],Math.random()<.75?0:2);else if(cl.length&&!teamHas(w))emote(cl[Math.random()*cl.length|0],3)}
   st='point';pause=hlType?.8:1.7;nextW=w;
 }
 function afterPoint(){const w=nextW;
-  if(score[w]>=setTarget()&&score[w]-score[1-w]>=2){sets[w]++;
+  if(score[w]>=setTarget()&&score[w]-score[1-w]>=2){if(!setRepDone&&!tut){setRepDone=true;if(startBest())return}setRepDone=false;bestRep=null;sets[w]++;
     if(sets[w]>=setsNeed()){gameOver(w);return}
     for(let t=0;t<2;t++)if(teamHas(t))say((w===t?'¡Ganaste el set ':'Set para el rival ')+sets[t]+'–'+sets[1-t]+'!',t);
     if(!teamHas(0)&&!teamHas(1))say('Set');
@@ -139,7 +143,7 @@ function afterPoint(){const w=nextW;
   if(mode==='cpu'&&GAME!=='playa'&&!tut&&Math.random()<.4){const o=FL(GAME).filter(x=>x!==FORM[1]),nf=o[Math.random()*o.length|0];setForm(1,nf);say('CPU cambia a '+FORMS[nf].name,0)}
   setupServe(w);
 }
-function resetMatch(){badRun=[0,0];srvIdx=[0,0];srvDone=[false,false];srvPrev=-1;score=[0,0];sets=[0,0];setNo=1;firstSrv=0;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=s.m=s.c=0});REC=[]}
+function resetMatch(){badRun=[0,0];srvIdx=[0,0];srvDone=[false,false];srvPrev=-1;score=[0,0];sets=[0,0];setNo=1;firstSrv=0;bestRep=null;ptInfo=null;setRepDone=false;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=s.m=s.c=0});REC=[]}
 function contacts(){
   if(B.dead||cool>0||touches>=3)return;const side=B.p.z>0?0:1;if(side!==poss)return;
   const desc=B.p.y<B.prev.y,team=T[side];

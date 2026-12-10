@@ -13,7 +13,7 @@
 <title>Voley 3D prototipo</title>
 <meta name="claude:search" content="Juego de voleibol 3D 3 contra 3 para el navegador del celular, con personajes chibi. Se juega contra la CPU o 1 contra 1 en línea con código de sala: mover con joystick, recibir con timing, colocar eligiendo rematador, rematar cargando y apuntando, finta, bloqueo, dash y saque con minijuego. Estilo arcade parecido a juegos de voley casuales, con repeticiones y efectos.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=2612101439">
+<link rel="stylesheet" href="css/main.css?v=2612101518">
 </head>
 <body>
 <div id="wf"></div>
@@ -22,7 +22,7 @@
 <div id="hint"></div>
 <div id="metB">☄️ ¡METEORO!</div><div id="windI"></div><div id="com"></div>
 <div id="lat" style="position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:5;font-size:12px;font-weight:700;background:rgba(10,14,32,.7);padding:2px 8px;border-radius:8px;display:none"></div>
-<button id="pauseB" aria-label="Pausa">II</button>
+<button id="pauseB" aria-label="Pausa">II</button><button id="emoB" aria-label="Emotes">😀</button><div id="emoBar"><button data-e="0">🎉</button><button data-e="1">👏</button><button data-e="2">😜</button><button data-e="3">😠</button></div>
 <div id="kbl"></div>
 <div id="pm"><div class="box"><h2>Pausa</h2><p id="pmP"></p>
   <button class="big" id="pmC">CONTINUAR</button>
@@ -110,7 +110,8 @@
       <button class="mmb p" data-go="train"><b>🎯 Entrenar</b><small>Práctica libre con puntaje</small></button>
       <button class="mmb a" id="onl" data-go="online"><b>En línea</b><small>Con amigos o partida rápida</small></button>
       <button class="mmb g" id="tutb" data-go="tutorial"><b>Tutorial</b><small>Aprende cada jugada</small></button>
-      <div class="mm2"><button class="sm" id="cusb" data-go="custom">Personalizar</button><button class="sm" data-go="options">Opciones</button><button class="sm" data-go="help">Cómo jugar</button><button class="sm" id="misb" data-go="missions">🎯 Misiones</button></div>
+      <button class="mmb r" data-go="league"><b>🏅 Liga</b><small>5 fechas y tabla de posiciones</small></button>
+      <div class="mm2"><button class="sm" id="cusb" data-go="custom">Personalizar</button><button class="sm" data-go="options">Opciones</button><button class="sm" data-go="help">Cómo jugar</button><button class="sm" id="misb" data-go="missions">🎯 Misiones</button><button class="sm" data-go="career">📊 Carrera</button></div>
     </div>
   </div>
   <div class="scr" data-s="create">
@@ -137,6 +138,8 @@
    <div class="scr" data-s="tour"><div class="row"><button class="big" id="trGo">JUGAR</button><button class="sm" id="trNew">Nuevo torneo</button><button class="sm" id="trBack">Volver</button></div></div>
   <div class="scr" data-s="train"><div class="row"><button class="sm bk">Volver</button></div></div>
   <div class="scr" data-s="missions"><div class="row"><button class="sm bk">Volver</button></div></div>
+  <div class="scr" data-s="career"><div class="row"><button class="sm bk">Volver</button></div></div>
+  <div class="scr" data-s="league"><button class="big" id="lgGo">JUGAR</button><div class="row"><button class="sm" id="lgBack">Volver</button><button class="sm" id="lgNew">Reiniciar temporada</button></div></div>
 </div>
  <div class="colB">
   <div id="optp" class="panel">
@@ -171,6 +174,7 @@
     <li><b>Saque:</b> GOLPE en lo verde; la <b>línea morada</b> da efecto. El <b>flotado</b> esconde su caída y puede quebrarse a un lado al final.</li>
     <li><b>Clima:</b> con <b>viento</b> la pelota se desvía (sigue el círculo); con <b>lluvia</b> la recepción puede resbalar.</li>
     <li><b>🙋 PIDE:</b> pide la pelota y tus compañeros te la pasan: si viene a tu lado la recibes tú y el colocador te la arma para rematar.</li>
+    <li><b>😀 Emotes:</b> toca la carita arriba a la izquierda para celebrar, aplaudir, burlarte o enojarte (PC: Z X C V).</li>
     <li><b>Puesto y formación:</b> se eligen dentro del partido, en la barra de arriba antes de cada saque. Con <b>rotación real</b> el saque rota entre todos.</li>
     <li><b>Controles:</b> en Opciones cambia tamaño, opacidad, sensibilidad, modo zurdo o mueve los botones a tu gusto.</li>
     <li>¿No sabes cómo? Entra al <b>TUTORIAL</b> y elige qué practicar.</li>
@@ -186,6 +190,8 @@
   </div>
   <div id="tourp" class="panel"></div>
   <div id="misp" class="panel"></div>
+  <div id="ligp" class="panel"></div>
+  <div id="carp" class="panel"></div>
   <div id="trainp" class="panel"><h2>Entrenamiento libre · 60 segundos</h2><p style="font-size:13px;opacity:.85;margin:0 0 6px">Haz todos los puntos que puedas. Si encadenas aciertos, la racha multiplica los puntos.</p><div class="les" id="trl"></div></div>
   <div id="tutp" class="panel">
     <h2>Tutorial · ¿qué quieres practicar?</h2>
@@ -204,34 +210,35 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/core.js?v=2612101439"></script>
-<script src="js/escena.js?v=2612101439"></script>
-<script src="js/personajes.js?v=2612101439"></script>
-<script src="js/publico.js?v=2612101439"></script>
-<script src="js/potencia.js?v=2612101439"></script>
-<script src="js/ambiente.js?v=2612101439"></script>
-<script src="js/escenarios.js?v=2612101439"></script>
-<script src="js/balon-efectos.js?v=2612101439"></script>
-<script src="js/balones.js?v=2612101439"></script>
-<script src="js/estado.js?v=2612101439"></script>
-<script src="js/fx.js?v=2612101439"></script>
-<script src="js/sonido.js?v=2612101439"></script>
-<script src="js/reglas.js?v=2612101439"></script>
-<script src="js/controles.js?v=2612101439"></script>
-<script src="js/tutorial.js?v=2612101439"></script>
-<script src="js/movimiento.js?v=2612101439"></script>
-<script src="js/repeticion.js?v=2612101439"></script>
-<script src="js/simulacion.js?v=2612101439"></script>
-<script src="js/vista.js?v=2612101439"></script>
-<script src="js/render.js?v=2612101439"></script>
-<script src="js/menu.js?v=2612101439"></script>
-<script src="js/personalizar.js?v=2612101439"></script>
-<script src="js/progreso.js?v=2612101439"></script>
-<script src="js/modos.js?v=2612101439"></script>
-<script src="js/torneo.js?v=2612101439"></script>
-<script src="js/online.js?v=2612101439"></script>
-<script src="js/entrada.js?v=2612101439"></script>
-<script src="js/ajustes.js?v=2612101439"></script>
-<script src="js/main.js?v=2612101439"></script>
+<script src="js/core.js?v=2612101518"></script>
+<script src="js/escena.js?v=2612101518"></script>
+<script src="js/personajes.js?v=2612101518"></script>
+<script src="js/publico.js?v=2612101518"></script>
+<script src="js/potencia.js?v=2612101518"></script>
+<script src="js/ambiente.js?v=2612101518"></script>
+<script src="js/escenarios.js?v=2612101518"></script>
+<script src="js/balon-efectos.js?v=2612101518"></script>
+<script src="js/balones.js?v=2612101518"></script>
+<script src="js/estado.js?v=2612101518"></script>
+<script src="js/fx.js?v=2612101518"></script>
+<script src="js/sonido.js?v=2612101518"></script>
+<script src="js/reglas.js?v=2612101518"></script>
+<script src="js/controles.js?v=2612101518"></script>
+<script src="js/tutorial.js?v=2612101518"></script>
+<script src="js/movimiento.js?v=2612101518"></script>
+<script src="js/repeticion.js?v=2612101518"></script>
+<script src="js/simulacion.js?v=2612101518"></script>
+<script src="js/vista.js?v=2612101518"></script>
+<script src="js/render.js?v=2612101518"></script>
+<script src="js/menu.js?v=2612101518"></script>
+<script src="js/personalizar.js?v=2612101518"></script>
+<script src="js/progreso.js?v=2612101518"></script>
+<script src="js/modos.js?v=2612101518"></script>
+<script src="js/torneo.js?v=2612101518"></script>
+<script src="js/liga.js?v=2612101518"></script>
+<script src="js/online.js?v=2612101518"></script>
+<script src="js/entrada.js?v=2612101518"></script>
+<script src="js/ajustes.js?v=2612101518"></script>
+<script src="js/main.js?v=2612101518"></script>
 </body>
 </html>

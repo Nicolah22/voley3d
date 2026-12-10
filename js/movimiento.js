@@ -1,7 +1,8 @@
 // ================= JUGADORES: MOVIMIENTO Y POSES =================
 const POSE={idle:[[-.42,.72,.08],[.42,.72,.08]],recv:[[-.12,.8,.42],[.12,.8,.42]],set:[[-.2,1.98,.2],[.2,1.98,.2]],block:[[-.26,2.22,.14],[.26,2.22,.14]],
   wind:[[-.3,1.75,.3],[.34,2.08,-.34]],swing:[[-.3,1.15,.25],[.3,1.5,.58]],jump:[[-.32,1.7,.05],[.32,1.7,.05]],dive:[[-.16,.85,.62],[.16,.85,.62]],
-  toss:[[-.3,1.55,.32],[.42,.72,.08]],serve:[[-.3,1.1,.2],[.3,2.0,.4]],ready:[[-.28,.6,.3],[.28,.6,.3]],cheer:[[-.36,1.9,.1],[.36,1.9,.1]],sad:[[-.3,.5,.16],[.3,.5,.16]]};
+  toss:[[-.3,1.55,.32],[.42,.72,.08]],serve:[[-.3,1.1,.2],[.3,2.0,.4]],ready:[[-.28,.6,.3],[.28,.6,.3]],cheer:[[-.36,1.9,.1],[.36,1.9,.1]],sad:[[-.3,.5,.16],[.3,.5,.16]],
+  clap:[[-.05,1.25,.45],[.05,1.25,.45]],clap2:[[-.3,1.25,.4],[.3,1.25,.4]],taunt:[[-.52,1.5,.12],[.52,1.5,.12]],taunt2:[[-.46,1.62,.2],[.46,1.62,.2]],angry:[[-.3,.92,.36],[.3,.92,.36]],angry2:[[-.3,1.02,.3],[.3,1.02,.3]]};
 // ---- IA viva: cuando no le toca, se acomoda según dónde está el balón, se prepara y da pasitos ----
 const idleOf=p=>!isH(p)&&p!==roles.resp&&p!==roles.hitter&&!p.jumpAt&&p.tgt&&(p.tgt===p.lt||Math.abs(p.tgt.x-p.base.x)+Math.abs(p.tgt.z-p.base.z)<.05);
 function liveTarget(p,dt){const lt=p.lt||(p.lt=V());p.ltT=(p.ltT||0)-dt;
@@ -23,6 +24,7 @@ function poseOf(p){
   if(p.hitT>0)return p.lastPose;
   const h=p.hum,hum=isH(p);
   if(p.y>.15){if(p===roles.hitter||(hum&&(h.charging||h.attackPow>0||h.savedPow>0)))return 'wind';return Math.abs(p.pos.z)<1.8?'block':'jump'}
+  if(p.emoU>gt&&!(st==='play'&&(p===roles.resp||p===roles.hitter))){const e=p.emo,a=Math.sin(gt*16)>0;return e===1?(a?'clap':'clap2'):e===2?(a?'taunt':'taunt2'):e===3?(a?'angry':'angry2'):'cheer'}
   if(st==='play'&&p===roles.resp){if(touches===1&&poss===p.team)return hd(p)<3?'set':'idle';return 'recv'}
   if(st==='serve'&&p===server)return 'toss';
   return 'idle';

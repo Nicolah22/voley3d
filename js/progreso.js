@@ -41,7 +41,7 @@ const ACH=[['win1','Primer triunfo','Gana tu primer partido','win',1,50],['win10
   ['play25','Veterano','Juega 25 partidos','play',25,150],['k50','Rematador','50 puntos de remate','k',50,120],['k250','Cañonero','250 puntos de remate','k',250,300],
   ['b20','Muralla','20 bloqueos punto','b',20,150],['a15','As del saque','15 aces','a',15,150],['rp50','Manos de seda','50 recepciones perfectas','rp',50,150],
   ['m10','Lluvia de meteoros','10 meteoros','m',10,200],['c25','Eléctrico','25 remates cargados','c',25,150],['mvp5','Figura','Sé MVP 5 veces','mvp',5,200],
-  ['tw1','Campeón','Gana un torneo','tw',1,300],['w6','Equipo completo','Gana un partido 6 vs 6','w6',1,120],['lv10','Nivel 10','Llega al nivel 10','lvl',10,300],['lv25','Nivel 25','Llega al nivel 25','lvl',25,600]];
+  ['tw1','Campeón','Gana un torneo','tw',1,300],['lg1','Rey de la liga','Gana una liga','lg',1,300],['st5','Imparable','Gana 5 partidos seguidos','best',5,250],['w6','Equipo completo','Gana un partido 6 vs 6','w6',1,120],['lv10','Nivel 10','Llega al nivel 10','lvl',10,300],['lv25','Nivel 25','Llega al nivel 25','lvl',25,600]];
 const achVal=a=>a[3]==='lvl'?PROG.lvl:(PROG.st[a[3]]||0);
 const claimable=()=>{dayCheck();return PROG.day.ms.filter(m=>m.p>=m.n&&!m.c).length+(PROG.day.ms.every(m=>m.c)&&!PROG.day.bonus?1:0)+ACH.filter(a=>achVal(a)>=a[4]&&!PROG.ach[a[0]]).length};
 
@@ -53,6 +53,7 @@ function prMatch(won,sd){if(tut)return null;dayCheck();
   const g={win:won?1:0,play:1,k:me.k|0,b:me.b|0,a:me.a|0,rp:me.rp|0,m:me.m|0,c:me.c|0,mvp:isMvp?1:0,big:GAME==='cuatro'||GAME==='seis'?1:0,beach:won&&GAME==='playa'?1:0,
     w6:won&&GAME==='seis'?1:0,tw:0};
   ['win','play','k','b','a','rp','m','c','mvp','w6','tw'].forEach(k=>PROG.st[k]=(PROG.st[k]||0)+g[k]);
+  PROG.st.cur=won?(PROG.st.cur||0)+1:0;PROG.st.best=Math.max(PROG.st.best||0,PROG.st.cur);if(won&&GAME)PROG.st['w_'+GAME]=(PROG.st['w_'+GAME]||0)+1;
   const done=[];PROG.day.ms.forEach(m=>{if(m.p>=m.n)return;m.p=Math.min(m.n,m.p+(g[m.id]||0));if(m.p>=m.n)done.push(m.t.replace('{n}',m.n))});
   const xp=40+(won?35:0)+4*(g.k+g.b+g.a)+2*g.rp+10*g.m+(isMvp?15:0),co=20+(won?25:0)+2*(g.k+g.b+g.a)+(isMvp?10:0);
   PROG.coins+=co;const ups=addXp(xp);PROG.last={xp,co,ups,done,mvp:isMvp};progSave();prHud();return PROG.last}

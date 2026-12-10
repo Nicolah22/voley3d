@@ -13,7 +13,7 @@ function render(dt){
   const lastB=bHist[(bHn+15)%16];const spd=lastB.distanceTo(ball.position)/Math.max(dt,.001);bHist[bHn].copy(ball.position);bHn=(bHn+1)%16;
   {const met=(mode==='guest'?GB.special&&GB.on:B.special&&B.on)&&S==='play',pw=!met&&(mode==='guest'?GB.strong&&GB.on:B.strong&&B.on)&&S==='play',tk=met?2:pw?1:0;if(tk!==UIc.met){UIc.met=tk;trail.forEach((m,i)=>m.material.color.set(met?(i<3?0xffe14d:0xff5a1a):pw?(i%2?0x7fe0ff:0xffffff):0xfff1a8));ball.scale.set((met?1.25:1)/CS,met?1.25:1,(met?1.25:1)/CS);if(!met)trail.forEach(m=>m.scale.set(1/CS,1,1/CS))}
   trail.forEach((m,i)=>{const hp=bHist[(bHn+16-1-(i+1)*2)%16];m.visible=(spd>11||met)&&S==='play';if(m.visible){m.position.copy(hp);if(met){const k=1.3+Math.random()*.4;m.scale.set(k/CS,k,k/CS)}}})}
-  updFx(dt);applyLooks();updFaces();sTick();updCrowd(dt);updWx(dt);updAura(performance.now()/1000);updBolts(dt);updFire(performance.now()/1000,dt);const ovOn=$('ov').style.display!=='none';$('kbl').classList.toggle('show',!ovOn&&mode!=='menu');setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');
+  updFx(dt);applyLooks();updFaces();sTick();updCrowd(dt);updWx(dt);updAura(performance.now()/1000);updBolts(dt);updFire(performance.now()/1000,dt);const ovOn=$('ov').style.display!=='none';$('kbl').classList.toggle('show',!ovOn&&mode!=='menu');setUI('hud','display',tut||ovOn?'none':'flex');setUI('pauseB','display',(mode==='cpu'&&!tut)||mode==='host'||mode==='guest'?(($('ov').style.display==='none')?'block':'none'):'none');setUI('emoB','display',UIc['pauseB.display']==='block'?'block':'none');if(UIc['pauseB.display']!=='block')$('emoBar').classList.remove('on');
   applyView(mode==='guest'?gS.v:(LH()?viewFor(LH()):null),dt);
   setUI('repl','display',S==='replay'?'block':'none');
   {const on=(mode==='host'||mode==='guest')&&pingMs!=null;setUI('lat','display',on?'block':'none');if(on){setTxt('lat',pingMs+' ms');setUI('lat','color',pingMs<100?'#7dff9a':pingMs<200?'#ffe14d':'#ff8a7a')}}
@@ -29,13 +29,14 @@ function render(dt){
     lp.forEach(p=>{p.g.position.set(p.pos.x,0,p.pos.z);sadPose(p,p.team?0:Math.PI)});camApply(1);renderer.render(scene,cam);return}
   if(S==='replay'){const b=ball.position;camP.lerp(tv.set(9.5/CS,3.4,b.z*.7),Math.min(1,dt*3));camLook.lerp(tv2.set(b.x*.4,1.5,b.z),Math.min(1,dt*5))}
   else{const s=LT?-1:1,v=mode==='guest'?gS.v:(LH()?viewFor(LH()):null),cp=v&&ALL[v.ci]?ALL[v.ci].g.position:null;
-    const fol=CAMF&&cp&&S!=='menu',big=CS>1&&fol,dz=fol?clamp((Math.abs(cp.z)-5.5)*(big?.45+(CS-1)*1.6:.45),big?-2.8:-1.8,big?3:2.2):0;
+    const fol=CAMF&&cp&&S!=='menu',big=CS>1.2&&fol,dz=fol?clamp((Math.abs(cp.z)-5.5)*(big?.45+(CS-1)*1.6:.45),big?-2.8:-1.8,big?3:2.2):0;
     camX+=((cp?cp.x*(fol?(big?Math.min(.8,.6+(CS-1)*.8):.6):.35):0)-camX)*Math.min(1,dt*3);camS+=((v&&v.sv!=null?1:0)-camS)*Math.min(1,dt*3);camZ+=(dz-camZ)*Math.min(1,dt*2.5);
     camP.lerp(tv.set(camX,(por?10.5:7.6)+camS*1.8,s*((por?19:16.8)+camS*4.5+camZ)),Math.min(1,dt*6));
     if(shake>0){shake-=dt;camP.x+=rnd(-.3,.3)*shake;camP.y+=rnd(-.3,.3)*shake}
-    camLook.lerp(tv2.set(camX*(CAMF?(CS>1?.9:.65):.5),por?0:.6,s*((por?-.5:-1.5)+camZ*.55)),Math.min(1,dt*6))}
+    camLook.lerp(tv2.set(camX*(CAMF?(CS>1.2?.9:.65):.5),por?0:.6,s*((por?-.5:-1.5)+camZ*.55)),Math.min(1,dt*6))}
   if(cineT>0&&S==='play'){const b=ball.position,hp=cineP?cineP.g.position:b,s=LT?-1:1;camP.lerp(tv.set(hp.x+2.6*s,hp.y+1.6,hp.z+3.2*s),Math.min(1,dt*7));camLook.lerp(tv2.set(b.x,b.y,b.z),Math.min(1,dt*9))}
-  camApply(0);if(camPunch>0){camPunch=Math.max(0,camPunch-dt*4);cam.fov-=8*camPunch;cam.updateProjectionMatrix()}
+  camApply(0);if(ARN[arenaKey(GAME)]==='gimnasio'&&GAME!=='playa')PROPS.gimnasio.slice(0,2).forEach(g=>g.visible=Math.sign(g.position.z)!==Math.sign(cam.position.z)); // tablero del lado de la cámara no tapa la vista
+  if(camPunch>0){camPunch=Math.max(0,camPunch-dt*4);cam.fov-=8*camPunch;cam.updateProjectionMatrix()}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
   if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;
     if(czTab==='win'){p.g.position.set(p.pos.x,0,p.pos.z);celebrate(p,CUS.cel||0,t,custRot)}else{gsc(p.g,1);p.b.rotation.set(0,0,0);p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0)}czStage(p,true);

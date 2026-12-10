@@ -11,7 +11,7 @@ function step(dt){
     else{pause-=dt;if(pause<=0)doServe(null)}
     if(st==='serve'){const sg=serveTeam?-1:1;B.p.set(server.pos.x+.3*sg,1.5+Math.abs(Math.sin(gt*4))*.5,server.pos.z-.3*sg)}
   }else if(st==='play'&&B.on){updBall(dt);contacts();HU.forEach(h=>h.active&&st==='play'&&humanHit(h,dt))}
-  else if(st==='point'&&!tut){pause-=dt;if(pause<=0){if(nextAfter){nextAfter=false;afterPoint()}else if(hlType)startReplay();else afterPoint()}}
+  else if(st==='point'&&!tut){pause-=dt;if(pause<=0){if(!nextAfter)bestCheck();if(nextAfter){nextAfter=false;afterPoint()}else if(hlType)startReplay();else afterPoint()}}
   if(st==='replay')return;
   ALL.forEach(p=>updP(p,dt));
   ball.position.copy(B.p);

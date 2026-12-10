@@ -7,7 +7,13 @@ function applyCap(c,k,skip,noBall){c.P.forEach((a,i)=>{const p=ALL[i],g=p.g;
   p.hr.position.x+=(a[8]-p.hr.position.x)*k;p.hr.position.y+=(a[9]-p.hr.position.y)*k;p.hr.position.z+=(a[10]-p.hr.position.z)*k});
   if(noBall)return;const kb=Math.min(1,k*1.5);ball.position.x+=(c.b[0]-ball.position.x)*kb;ball.position.y+=(c.b[1]-ball.position.y)*kb;ball.position.z+=(c.b[2]-ball.position.z)*kb}
 let REC=[],rep=null,recSkip=false;
-function startReplay(){const tEnd=REC.length?REC[REC.length-1].t:0,fr=REC.filter(f=>f.t>=tEnd-3.2);if(fr.length<20){afterPoint();return}
+// ---- mejor punto del set: se guarda el punto más vistoso y se repite al terminar el set ----
+let bestRep=null,ptInfo=null,ptN=0,lastRepN=-1,setRepDone=false;
+function bestCheck(){const P=ptInfo;ptInfo=null;if(!P||tut||P.sc<2.5)return;if(bestRep&&bestRep.sc>=P.sc)return;
+  const tEnd=REC.length?REC[REC.length-1].t:0,fr=REC.filter(f=>f.t>=tEnd-3.4);if(fr.length<20)return;bestRep={fr,sc:P.sc,name:P.name,n:P.n}}
+function startBest(){const B0=bestRep;bestRep=null;if(!B0||B0.n===lastRepN)return false;
+  rep={fr:B0.fr,t:B0.fr[0].t,t1:B0.fr[B0.fr.length-1].t,i:0,name:B0.name};st='replay';$('repl').textContent='⭐ MEJOR PUNTO DEL SET · '+B0.name.toUpperCase()+' · toca para saltar';fx('s','hl');return true}
+function startReplay(){lastRepN=ptN;$('repl').textContent='REPETICIÓN · toca para saltar';const tEnd=REC.length?REC[REC.length-1].t:0,fr=REC.filter(f=>f.t>=tEnd-3.2);if(fr.length<20){afterPoint();return}
   rep={fr,t:fr[0].t,t1:tEnd,i:0,name:hlType};st='replay';hlType=null}
 function updReplay(dt){rep.t+=dt*.5;while(rep.i<rep.fr.length-1&&rep.fr[rep.i+1].t<=rep.t)rep.i++;applyCap(rep.fr[rep.i].c,1);if(rep.t>=rep.t1)endReplay()}
 function endReplay(){if(!rep)return;rep=null;st='point';pause=.01;nextAfter=true}

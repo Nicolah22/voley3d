@@ -9,6 +9,7 @@ function runFx(a){const k=a[0];
   else if(k==='pw')powFx(a[1],a[2],a[3],a[4],a[5]);
   else if(k==='met')metFx(a[1],a[2],a[3],a[4],a[5],a[6]);
   else if(k==='mimp')metImpact(a[1],a[2]);
+  else if(k==='emo')emoFx(a[1],a[2]);
   else if(k==='p')spawn(a[1],a[2],a[3],a[4],a[5],a[6]);
   else if(k==='r')spawnRing(a[1],a[2],a[3],a[4],a[5],a[6]);
   else if(k==='w'){const w=$('wf');w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
@@ -19,3 +20,13 @@ function fx(...a){runFx(a);if(mode==='host')netQ.push(a.map(v=>typeof v==='numbe
 const say=(t,team)=>fx('f',t,team==null||team<0?-1:100+team);
 const sayH=(t,h)=>fx('f',t,h?h.id:-1);
 function forMe(c){return c===-1||c===MYHID||c===100+LT}
+
+// ---- emotes: globo con emoji sobre la cabeza + gesto del jugador ----
+const EMO=['🎉','👏','😜','😠'],emoTex=EMO.map(e=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.strokeStyle='#241a30';x.lineWidth=6;x.beginPath();x.arc(64,58,50,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(52,104);x.lineTo(64,124);x.lineTo(76,104);x.fill();
+  x.font='62px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,62);const t=new THREE.CanvasTexture(c);return t});
+function emote(p,i){if(!p)return;p.emo=i;p.emoU=gt+1.8;fx('emo',p.idx,i)}
+function emoFx(idx,i){const p=ALL[idx];if(!p||!emoTex[i])return;if(mode==='guest'){p.emo=i;p.emoU=gt+1.8}
+  if(p.emoS){p.g.remove(p.emoS);clearTimeout(p.emoTO)}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoTex[i],depthTest:false,transparent:true}));
+  s.scale.set(1.25,1.25,1.25);s.position.set(0,3.0,0);s.renderOrder=9;p.g.add(s);p.emoS=s;let t0=performance.now();
+  const up=()=>{if(p.emoS!==s)return;const k=(performance.now()-t0)/1800;if(k>=1){p.g.remove(s);p.emoS=null;return}s.position.y=3.0+Math.min(k*4,1)*.25;s.material.opacity=k>.8?(1-k)*5:1;requestAnimationFrame(up)};up()}
