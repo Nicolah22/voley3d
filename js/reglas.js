@@ -194,7 +194,7 @@ function doSet(s){
     else if(r<.3&&q<.5&&Math.abs(backP.base.z)>3.5){type='pipe';hit=backP}
     else{const hc=c.filter(isH),ak=hc.filter(p=>p.hum.ask&&gt-p.hum.ask<4);
       if(ak.length){hit=ak[0];type='alta';sayH('¡Ahí va! Te la colocan',hit.hum)}
-      else hit=(hc.length&&Math.random()<.8)?hc[Math.random()*hc.length|0]:c[Math.random()*c.length|0]}}
+      else hit=(hc.length&&Math.random()<.65)?hc[Math.random()*hc.length|0]:c[Math.random()*c.length|0]}}
   if(q>.6&&type!=='alta'){type='alta';sayH('Con ese pase solo se puede colocar alta',h)}
   const bxl=lx(side,hit.base.x),sxl=lx(side,s.pos.x);
   let spl,tT,pk;
