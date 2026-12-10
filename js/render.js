@@ -35,7 +35,7 @@ function render(dt){
     if(shake>0){shake-=dt;camP.x+=rnd(-.3,.3)*shake;camP.y+=rnd(-.3,.3)*shake}
     camLook.lerp(tv2.set(camX*(CAMF?(CS>1.2?.9:.65):.5),por?0:.6,s*((por?-.5:-1.5)+camZ*.55)),Math.min(1,dt*6))}
   if(cineT>0&&S==='play'){const b=ball.position,hp=cineP?cineP.g.position:b,s=LT?-1:1;camP.lerp(tv.set(hp.x+2.6*s,hp.y+1.6,hp.z+3.2*s),Math.min(1,dt*7));camLook.lerp(tv2.set(b.x,b.y,b.z),Math.min(1,dt*9))}
-  camApply(0);if(ARN[arenaKey(GAME)]==='gimnasio'&&GAME!=='playa')PROPS.gimnasio.slice(0,2).forEach(g=>g.visible=Math.sign(g.position.z)!==Math.sign(cam.position.z)); // tablero del lado de la cámara no tapa la vista
+  camApply(0);decorTick(dt,performance.now()/1000); // decorado animado; lo del lado de la cámara se oculta
   if(camPunch>0){camPunch=Math.max(0,camPunch-dt*4);cam.fov-=8*camPunch;cam.updateProjectionMatrix()}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
   if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;
