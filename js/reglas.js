@@ -1,8 +1,11 @@
 // ================= FLUJO DEL PARTIDO =================
 const DIFS={facil:{react:[.28,.42],dive:.3,err:1.5,spd:4.8,blkTry:.45,blk:.4,strong:.5,sFail:.18,sFx:.05},
   normal:{react:[.12,.26],dive:.55,err:1,spd:5.5,blkTry:.72,blk:.55,strong:.78,sFail:.1,sFx:.15},
-  dificil:{react:[.06,.14],dive:.78,err:.65,spd:6.0,blkTry:.85,blk:.66,strong:.88,sFail:.05,sFx:.25}};
-let difficulty='normal';const dif=t=>(mode==='cpu'||(mode==='host'&&TOR.active))&&!teamHas(t)?DIFS[difficulty]:DIFS.normal;
+  dificil:{react:[.04,.1],dive:.86,err:.5,spd:6.3,blkTry:.9,blk:.72,strong:.93,sFail:.04,sFx:.3}};
+// compañeros CPU de un humano: en Fácil te ayudan mucho; en Difícil juegan igual que el rival (así la pelea es pareja)
+const MATE={facil:{...DIFS.normal,react:[.05,.09],dive:.75,spd:6.2,err:.6,dev:.6,strong:.82},normal:{...DIFS.normal,react:[.07,.13],dive:.68,spd:6.0,err:.8,dev:.75,strong:.82},
+  dificil:{...DIFS.dificil,dev:.8}};
+let difficulty='normal';const dif=t=>{const k=(mode==='cpu'||(mode==='host'&&TOR.active))?difficulty:'normal';return teamHas(t)?MATE[k]:DIFS[k]};
 const SE={fuerte:.24,suave:.07,globo:.03},SFX={top:.22,flot:.3,sky:.1},GZ={fuerte:.07,suave:.11,globo:.13},SP={fuerte:1.5,suave:1.0,globo:.85};
 function blockerFor(t,X){const c=T[t].filter(p=>!isH(p));if(!c.length)return null;const fr=c.filter(p=>Math.abs(p.base.z)<3.2);return nearest(fr.length?fr:c,V(X,0,0))}
 function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6*VK,0,dz/l*6.6*VK);p.dashCd=.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
@@ -41,12 +44,12 @@ function assignResp(t,pt,ex,msg,tArr){
   if(!o||o===ex)o=nearest(T[t].filter(p=>p!==ex),pt);
   {const ak=humansOf(t).find(h=>h.p&&h.p!==ex&&h.ask&&gt-h.ask<3.5&&Math.hypot(h.p.pos.x-pt.x,h.p.pos.z-pt.z)<4.5);if(ak&&!isH(o))o=ak.p} // la pediste
   const RF=rallyF(t);
-  const late=p=>p.y>.3||Math.hypot(p.pos.x-pt.x,p.pos.z-pt.z)-1.3>(tArr-.05)*(teamHas(t)?6.2:5.5)*VK;
+  const late=p=>p.y>.3||Math.hypot(p.pos.x-pt.x,p.pos.z-pt.z)-1.3>(tArr-.05)*dif(t).spd*VK;
   if(!isH(o)&&late(o)){const alt=T[t].filter(p=>p!==ex&&p!==o&&!isH(p)&&!late(p));if(alt.length){o=nearest(alt,pt);if(teamHas(t))say('¡Apoyo!',t)}}
   roles.resp=o;roles.pt=pt;
   T[t].forEach(p=>{if(!isH(p)&&p!==o&&!p.jumpAt)p.tgt=p.base.clone()});
   humansOf(t).forEach(h=>h.mine=o===h.p);
-  if(!isH(o)){const D=dif(t);o.tgt=V(pt.x,0,pt.z);o.react=(teamHas(t)?.08:rnd(D.react[0],D.react[1]))+(1-RF)*.32;o.diveOK=Math.random()<(teamHas(t)?.7:D.dive)*RF}else if(msg)sayH(msg,o.hum);
+  if(!isH(o)){const D=dif(t);o.tgt=V(pt.x,0,pt.z);o.react=rnd(D.react[0],D.react[1])+(1-RF)*.32;o.diveOK=Math.random()<D.dive*RF}else if(msg)sayH(msg,o.hum);
 }
 function doServe(h){
   const s=server,t=serveTeam,sg=t?-1:1;let kind,q,eff=null;
@@ -156,11 +159,12 @@ function contacts(){
 function receive(p){
   const side=p.team,sg=side?-1:1,q=Math.min(1,hd(p)/reach(p)),F=FORMS[FORM[side]],h=p.hum,hum=isH(p),hasT=teamHas(side);
   const sfx=lastKind==='serve'&&lastSfx?SFX[lastSfx]:0;
-  const err=hum?0:(!hasT?(.08+(lastKind==='spike'?.2:0)+(lastKind==='serve'?SE[lastServe]:0)+sfx+q*.12)*dif(side).err:.06+sfx*.5);
+  const err=hum?0:(!hasT?(.08+(lastKind==='spike'?.2:0)+(lastKind==='serve'?SE[lastServe]:0)+sfx+q*.12)*dif(side).err+(rallyN>=5?Math.min(.15,(rallyN-4)*.03):0):(.06+sfx*.5)*dif(side).err);
   touch(p,'recv');
   let shank=false,perf=false;
   let dev=.35+q*1.3+(lastKind==='spike'?.3+lastPow*.9:0)+(lastKind==='serve'&&lastServe==='fuerte'?.6:0)+(Math.random()<.2?1.1:0);
   if(sfx)dev+=.5;
+  if(hasT&&!hum)dev*=dif(side).dev||1; // tus compañeros pasan más limpio
   const met=B.special;if(met)dev+=1.3;
   if(hum){perf=gt-h.recvT<.45;if(perf){dev=.15;STAT[p.idx].rp++;specAdd(p,.2);if(!tut)sayH('¡Recepción perfecta! Colocada limpia',h);fx('p',B.p.x,B.p.y,B.p.z,10,'c',3)}
     else{dev+=.9;if((lastKind==='spike'&&lastPow>.6||sfx)&&Math.random()<(met?.65:.3))shank=true}

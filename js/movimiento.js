@@ -39,7 +39,7 @@ function updP(p,dt){
   else if(p.tgt){
     const live=!tut&&(st==='play'||st==='serve')&&p!==server&&idleOf(p);if(live)p.tgt=liveTarget(p,dt);p.idleNow=live;
     if(p.react>0&&!live)p.react-=dt;
-    else{const dx=p.tgt.x-p.pos.x,dz=p.tgt.z-p.pos.z,l=Math.hypot(dx,dz),sp=(live&&l<1.6?2.4:(teamHas(p.team)?6.2:dif(p.team).spd))*VK;if(l>.04){const k=Math.min(sp,l/dt)/l;mv.set(dx*k,0,dz*k)}
+    else{const dx=p.tgt.x-p.pos.x,dz=p.tgt.z-p.pos.z,l=Math.hypot(dx,dz),sp=(live&&l<1.6?2.4:dif(p.team).spd)*VK;if(l>.04){const k=Math.min(sp,l/dt)/l;mv.set(dx*k,0,dz*k)}
       if(p===roles.resp&&p.diveOK&&B.on&&st==='play'&&touches<2&&p.y===0&&!p.dashCd&&l>1.0&&l<2.3){const tl=touches===0?B.landS*B.T-B.t:B.T-B.t;if(tl<.38&&tl>.12)startDash(p,dx,dz)}}
   }
   if(p.y>0&&p.dashT<=0){if(!p.air){p.air=true;const g=p._gv||(p._gv=V());p.airV=(p.airV||V()).copy(Math.abs(p.pos.z)<1.9?V():g).multiplyScalar(.8)}mv.copy(p.airV)}
