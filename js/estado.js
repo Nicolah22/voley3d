@@ -1,6 +1,6 @@
 // ================= ESTADO =================
 const NAMES=[['Andrés','Bruno','Camilo','Daniel','Iván','Julián'],['Diego','Esteban','Felipe','Gabriel','Hugo','Kevin']];
-const STAT=Array.from({length:12},()=>({k:0,b:0,a:0,rp:0,e:0}));let blockP=null;
+const STAT=Array.from({length:12},()=>({k:0,b:0,a:0,rp:0,e:0,m:0,c:0}));let blockP=null;
 let fmt={n:3,pts:15},sets=[0,0],setNo=1,firstSrv=0;
 const setTarget=()=>fmt.n===3&&setNo===3?15:fmt.pts,setsNeed=()=>fmt.n===3?2:1;
 let lastSet='alta',mode='menu',LT=0,st='menu',score=[0,0],poss=0,touches=0,lastTeam=0,lastKind='',lastP=null,lastPow=.7,lastServe='suave',gt=0,pause=0,serveTeam=0,server=null,cool=0,nextW=0,hlType=null,blockWatch=null;

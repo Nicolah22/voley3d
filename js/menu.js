@@ -13,12 +13,12 @@ function statsHTML(sd){
   const order=[...sd.filter(r=>r.t===LT),...sd.filter(r=>r.t!==LT)];
   return `<table><thead><tr><th>Jugador</th><th>Pts</th><th>Remates</th><th>Bloq.</th><th>Aces</th><th>Rec. perf.</th><th>Errores</th></tr></thead><tbody>${order.filter(r=>r.t===LT).map(row).join('')}${tot(LT)}${order.filter(r=>r.t!==LT).map(row).join('')}${tot(1-LT)}</tbody></table>`;
 }
-function showOver(won,sc,ss,mn,sd){snd(won?'win':'lose');crowdEv('win');if(TOR.active&&(mode==='cpu'||mode==='host'))torResult(won);WIN={w:won?LT:1-LT,t0:performance.now()/1000};$('ov').style.display='none';
+function showOver(won,sc,ss,mn,sd){snd(won?'win':'lose');crowdEv('win');const wc=TOR.champ;if(TOR.active&&(mode==='cpu'||mode==='host'))torResult(won);if(TOR.active&&!wc&&TOR.champ)PROG.st.tw=(PROG.st.tw||0)+1;try{prMatch(won,sd)}catch(e){console.error(e)}WIN={w:won?LT:1-LT,t0:performance.now()/1000};$('ov').style.display='none';
   const tk=WIN;setTimeout(()=>{if(WIN===tk)showOver2(won,sc,ss,mn,sd)},4200)}
 function showOver2(won,sc,ss,mn,sd){
   $('ovT').textContent=won?'¡Ganaste!':'Perdiste';
   $('ovP').textContent=mn>1?`Sets ${ss[LT]}–${ss[1-LT]} · último set ${sc[LT]}–${sc[1-LT]}`:`Marcador final ${sc[LT]} – ${sc[1-LT]}`;
-  if(sd){$('stats').innerHTML=`<p style="margin:0 0 4px;font-weight:800">${$('ovP').textContent}</p>`+statsHTML(sd)}else $('stats').innerHTML='';
+  if(sd){$('stats').innerHTML=`<p style="margin:0 0 4px;font-weight:800">${$('ovP').textContent}</p>`+statsHTML(sd)}else $('stats').innerHTML='';$('stats').insertAdjacentHTML('afterbegin',prOverHTML());
   $('ov').style.display='grid';scr('over');
   $('again').style.display=mode==='guest'?'none':'';$('again').textContent=TOR.active?'CONTINUAR':mode==='host'?'REVANCHA':'OTRA VEZ';$('toroom').style.display=lobby?'':'none';
   if(mode==='guest')$('stats').insertAdjacentHTML('beforeend','<p style="margin-top:6px">Esperando la revancha del anfitrión…</p>');
@@ -46,10 +46,10 @@ $('toroom').addEventListener('click',()=>{if(!lobby){toMenu();return}
 function toMenu(){torExit();if(lobby||mode==='host'||mode==='guest')leaveLobby();if(tut){tutExit(false)}mode='menu';st='menu';HU.length=0;B.on=false;paused=false;$('pm').style.display='none';
   $('ov').style.display='grid';menuPreview();scr('home')}
 
-const SCRP={home:'homeart',help:'ovL',play:'',online:'netp',create:'createp',tutorial:'tutp',custom:'custp',options:'optp',over:'stats',tour:'tourp',train:'trainp'};let SCR='home';
+const SCRP={home:'homeart',help:'ovL',play:'',online:'netp',create:'createp',tutorial:'tutp',custom:'custp',options:'optp',over:'stats',tour:'tourp',train:'trainp',missions:'misp'};let SCR='home';
 function scr(n){SCR=n;document.body.classList.toggle('mz',n==='modes'||n==='arenas');if(n==='modes'||n==='arenas')setTimeout(modesUI,0);document.querySelectorAll('.scr').forEach(e=>e.style.display=e.dataset.s.split(' ').includes(n)?'block':'none');
-  const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart','createp','tourp','trainp'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
-  $('opts').style.display=n==='play'?'flex':'none';if(n==='create'){$('forms').style.display='none'}
+  const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart','createp','tourp','trainp','misp'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
+  if(n==='missions')misUI();if(n==='home'||n==='missions')prHud();$('pbadge').style.display=n==='home'||n==='missions'?'flex':'none';$('opts').style.display=n==='play'?'flex':'none';if(n==='create'){$('forms').style.display='none'}
   if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',create:'Configura tu partida',play:(GCFG[menuGame]||GCFG.sala).n+' · '+((ARENAS[arenaKey(menuGame)].find(a=>a[0]===ARN[arenaKey(menuGame)])||[0,''])[1])+' · contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega'}[n]||''}
   if(n==='play')$('psum').innerHTML='<b>'+(GCFG[menuGame]||GCFG.sala).n+'</b> · '+((ARENAS[arenaKey(menuGame)].find(a=>a[0]===ARN[arenaKey(menuGame)])||[0,''])[1])+' <span>· formación y posición se eligen dentro del partido</span>';
   if(n==='tour')tourUI();if(n==='train')trainUI();

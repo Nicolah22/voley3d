@@ -131,7 +131,7 @@ function afterPoint(){const w=nextW;
   if(mode==='cpu'&&GAME!=='playa'&&!tut&&Math.random()<.4){const o=FL(GAME).filter(x=>x!==FORM[1]),nf=o[Math.random()*o.length|0];setForm(1,nf);say('CPU cambia a '+FORMS[nf].name,0)}
   setupServe(w);
 }
-function resetMatch(){badRun=[0,0];srvIdx=[0,0];srvDone=[false,false];srvPrev=-1;score=[0,0];sets=[0,0];setNo=1;firstSrv=0;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=0});REC=[]}
+function resetMatch(){badRun=[0,0];srvIdx=[0,0];srvDone=[false,false];srvPrev=-1;score=[0,0];sets=[0,0];setNo=1;firstSrv=0;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=s.m=s.c=0});REC=[]}
 function contacts(){
   if(B.dead||cool>0||touches>=3)return;const side=B.p.z>0?0:1;if(side!==poss)return;
   const desc=B.p.y<B.prev.y,team=T[side];
@@ -227,10 +227,10 @@ function spike(h,pw){
   touch(p,'swing');h.savedPow=0;h.attackPow=0;h.charging=false;
   if(pw<.2){const to=V(clamp(tg.x,-4,4),R,-sg*rnd(1.2,2.6));launch(B.p.clone(),to,Math.max(B.p.y,NET)+.7,.85);lastKind='tip';lastPow=0;say('Finta');fx('p',B.p.x,B.p.y,B.p.z,6,'c',2)}
   else if(h.specArm){h.specArm=false;h.spec=0;const to=V(clamp(tg.x,-4.2,4.2),R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*.55);B.special=true;lastKind='spike';lastPow=1;
-    say('☄️ ¡REMATE METEORO!');spikeFx(1);const b=B.p;fx('r',b.x,b.y,b.z,'o',0,2.6);fx('p',b.x,b.y,b.z,26,'o',6);fx('k',.6);fx('s','meteor');fx('met',r2(b.x),r2(b.y),r2(b.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z),p.idx);if(isH(p))fx('v',[60,30,90],h.id)}
+    STAT[p.idx].m++;say('☄️ ¡REMATE METEORO!');spikeFx(1);const b=B.p;fx('r',b.x,b.y,b.z,'o',0,2.6);fx('p',b.x,b.y,b.z,26,'o',6);fx('k',.6);fx('s','meteor');fx('met',r2(b.x),r2(b.y),r2(b.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z),p.idx);if(isH(p))fx('v',[60,30,90],h.id)}
   else{const to=V(tg.x,R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*(1.25-.5*pw));lastKind='spike';lastPow=pw;
     say(pw>.75?'⚡ ¡REMATE CARGADO!':pw<.35?'Remate suave':'¡REMATE!');spikeFx(pw);
-    if(pw>.75){B.strong=true;p.powT=.42;hitStop=.07;fx('pw',r2(B.p.x),r2(B.p.y),r2(B.p.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z))}}
+    if(pw>.75){STAT[p.idx].c++;B.strong=true;p.powT=.42;hitStop=.07;fx('pw',r2(B.p.x),r2(B.p.y),r2(B.p.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z))}}
   touches=3;sendOver(t);if(tut)tutEv('spike',{pw,tip:pw<.2,met:!!B.special});
 }
 function freeBall(p){

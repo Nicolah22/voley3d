@@ -13,7 +13,7 @@
 <title>Voley 3D prototipo</title>
 <meta name="claude:search" content="Juego de voleibol 3D 3 contra 3 para el navegador del celular, con personajes chibi. Se juega contra la CPU o 1 contra 1 en línea con código de sala: mover con joystick, recibir con timing, colocar eligiendo rematador, rematar cargando y apuntando, finta, bloqueo, dash y saque con minijuego. Estilo arcade parecido a juegos de voley casuales, con repeticiones y efectos.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=2612100825">
+<link rel="stylesheet" href="css/main.css?v=2612101046">
 </head>
 <body>
 <div id="wf"></div>
@@ -33,6 +33,7 @@
 
 <div id="jz"></div>
 <div id="joy"><div id="knob"></div></div>
+<div id="ptoast"></div>
 <div id="layE"><div class="lbar">Arrastra los botones<button class="sm" id="layR">Restablecer</button><button class="sm" id="layX">Cancelar</button><button class="big" id="layOk" style="min-height:38px;font-size:15px">Listo</button></div></div>
 <div id="intro"><div class="ic"><div class="ie" id="inE"></div><h2 id="inT"></h2><p id="inP"></p><div class="dots" id="inD"></div>
   <div class="row"><button class="sm" id="inS">Saltar</button><button class="sm" id="inTut">Ir al tutorial</button><button class="big" id="inN">Siguiente</button></div></div></div>
@@ -90,7 +91,7 @@
 </div>
 <div id="cz">
  <div class="czL">
-  <div class="czT"><button id="czBack" aria-label="Volver">◀</button><h2 id="czCat">Peinado</h2></div>
+  <div class="czT"><button id="czBack" aria-label="Volver">◀</button><h2 id="czCat">Peinado</h2><span id="czCo"></span></div>
   <div class="czTabs" id="czTabs"></div>
   <div class="czTag"><b id="czItem">Corto</b><span id="czSub">Peinado</span></div>
   <div class="czBot"><button id="crnd">🎲 Aleatorio</button><button id="czOk">LISTO</button></div>
@@ -99,6 +100,7 @@
 </div>
 <div id="ov"><div class="card">
  <div class="colA">
+  <div id="pbadge"><b id="pLv">Nv 1</b><div class="xp"><i id="pXp"></i></div><span id="pCo">🪙 0</span></div>
   <h1 id="ovT">Voley 3D</h1>
   <p id="ovP">Arcade de voley para el celular</p>
   <div class="scr" data-s="home">
@@ -108,7 +110,7 @@
       <button class="mmb p" data-go="train"><b>🎯 Entrenar</b><small>Práctica libre con puntaje</small></button>
       <button class="mmb a" id="onl" data-go="online"><b>En línea</b><small>Con amigos o partida rápida</small></button>
       <button class="mmb g" id="tutb" data-go="tutorial"><b>Tutorial</b><small>Aprende cada jugada</small></button>
-      <div class="mm2"><button class="sm" id="cusb" data-go="custom">Personalizar</button><button class="sm" data-go="options">Opciones</button><button class="sm" data-go="help">Cómo jugar</button></div>
+      <div class="mm2"><button class="sm" id="cusb" data-go="custom">Personalizar</button><button class="sm" data-go="options">Opciones</button><button class="sm" data-go="help">Cómo jugar</button><button class="sm" id="misb" data-go="missions">🎯 Misiones</button></div>
     </div>
   </div>
   <div class="scr" data-s="create">
@@ -134,6 +136,7 @@
   <small>Mejor con el celular horizontal · <span class="kbhint"></span></small>
    <div class="scr" data-s="tour"><div class="row"><button class="big" id="trGo">JUGAR</button><button class="sm" id="trNew">Nuevo torneo</button><button class="sm" id="trBack">Volver</button></div></div>
   <div class="scr" data-s="train"><div class="row"><button class="sm bk">Volver</button></div></div>
+  <div class="scr" data-s="missions"><div class="row"><button class="sm bk">Volver</button></div></div>
 </div>
  <div class="colB">
   <div id="optp" class="panel">
@@ -181,6 +184,7 @@
     <p id="nstat"></p>
   </div>
   <div id="tourp" class="panel"></div>
+  <div id="misp" class="panel"></div>
   <div id="trainp" class="panel"><h2>Entrenamiento libre · 60 segundos</h2><p style="font-size:13px;opacity:.85;margin:0 0 6px">Haz todos los puntos que puedas. Si encadenas aciertos, la racha multiplica los puntos.</p><div class="les" id="trl"></div></div>
   <div id="tutp" class="panel">
     <h2>Tutorial · ¿qué quieres practicar?</h2>
@@ -199,33 +203,34 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/core.js?v=2612100825"></script>
-<script src="js/escena.js?v=2612100825"></script>
-<script src="js/personajes.js?v=2612100825"></script>
-<script src="js/publico.js?v=2612100825"></script>
-<script src="js/potencia.js?v=2612100825"></script>
-<script src="js/ambiente.js?v=2612100825"></script>
-<script src="js/escenarios.js?v=2612100825"></script>
-<script src="js/balon-efectos.js?v=2612100825"></script>
-<script src="js/balones.js?v=2612100825"></script>
-<script src="js/estado.js?v=2612100825"></script>
-<script src="js/fx.js?v=2612100825"></script>
-<script src="js/sonido.js?v=2612100825"></script>
-<script src="js/reglas.js?v=2612100825"></script>
-<script src="js/controles.js?v=2612100825"></script>
-<script src="js/tutorial.js?v=2612100825"></script>
-<script src="js/movimiento.js?v=2612100825"></script>
-<script src="js/repeticion.js?v=2612100825"></script>
-<script src="js/simulacion.js?v=2612100825"></script>
-<script src="js/vista.js?v=2612100825"></script>
-<script src="js/render.js?v=2612100825"></script>
-<script src="js/menu.js?v=2612100825"></script>
-<script src="js/personalizar.js?v=2612100825"></script>
-<script src="js/modos.js?v=2612100825"></script>
-<script src="js/torneo.js?v=2612100825"></script>
-<script src="js/online.js?v=2612100825"></script>
-<script src="js/entrada.js?v=2612100825"></script>
-<script src="js/ajustes.js?v=2612100825"></script>
-<script src="js/main.js?v=2612100825"></script>
+<script src="js/core.js?v=2612101046"></script>
+<script src="js/escena.js?v=2612101046"></script>
+<script src="js/personajes.js?v=2612101046"></script>
+<script src="js/publico.js?v=2612101046"></script>
+<script src="js/potencia.js?v=2612101046"></script>
+<script src="js/ambiente.js?v=2612101046"></script>
+<script src="js/escenarios.js?v=2612101046"></script>
+<script src="js/balon-efectos.js?v=2612101046"></script>
+<script src="js/balones.js?v=2612101046"></script>
+<script src="js/estado.js?v=2612101046"></script>
+<script src="js/fx.js?v=2612101046"></script>
+<script src="js/sonido.js?v=2612101046"></script>
+<script src="js/reglas.js?v=2612101046"></script>
+<script src="js/controles.js?v=2612101046"></script>
+<script src="js/tutorial.js?v=2612101046"></script>
+<script src="js/movimiento.js?v=2612101046"></script>
+<script src="js/repeticion.js?v=2612101046"></script>
+<script src="js/simulacion.js?v=2612101046"></script>
+<script src="js/vista.js?v=2612101046"></script>
+<script src="js/render.js?v=2612101046"></script>
+<script src="js/menu.js?v=2612101046"></script>
+<script src="js/personalizar.js?v=2612101046"></script>
+<script src="js/progreso.js?v=2612101046"></script>
+<script src="js/modos.js?v=2612101046"></script>
+<script src="js/torneo.js?v=2612101046"></script>
+<script src="js/online.js?v=2612101046"></script>
+<script src="js/entrada.js?v=2612101046"></script>
+<script src="js/ajustes.js?v=2612101046"></script>
+<script src="js/main.js?v=2612101046"></script>
 </body>
 </html>

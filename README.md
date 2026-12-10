@@ -37,6 +37,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `js/online.js` | Multijugador: sala, código, partida rápida, snapshots, reconexión |
 | `js/entrada.js` | Teclado y controles configurables |
 | `js/ajustes.js` | Ajustes de controles táctiles: tamaño, opacidad, sensibilidad, zurdo y editor para mover botones |
+| `js/progreso.js` | Nivel, XP, monedas, desbloqueos con precio/nivel, misiones diarias y logros |
 | `js/main.js` | Arranque |
 
 ## Dónde tocar
