@@ -2,7 +2,7 @@
 // Tamaño y opacidad de botones, sensibilidad del joystick, modo zurdo y posición libre de cada botón.
 const CTLD={sz:'n',op:'1',sen:'n',zurdo:false,lay:{},layZ:{}};
 let CTL={...CTLD,lay:{},layZ:{}};try{Object.assign(CTL,JSON.parse(localStorage.getItem('v3d_ctl')||'{}'))}catch(e){}
-const CTLB=[['joy','Joystick','jy'],['bDash','DASH','#b7f36b'],['bJump','SALTO','var(--a)'],['bHit','GOLPE','var(--b)'],['bSp','⚡','#ffb21c']];
+const CTLB=[['joy','Joystick','jy'],['bDash','DASH','#b7f36b'],['bJump','SALTO','var(--a)'],['bHit','GOLPE','var(--b)'],['bSp','⚡','#ffb21c'],['bAsk','🙋','#ff8fc8']];
 const JR=()=>({b:72,n:55,a:40})[CTL.sen]||55; // radio del joystick: menor = más sensible
 const ctlLay=()=>CTL.zurdo?CTL.layZ:CTL.lay;
 function ctlSave(){try{localStorage.setItem('v3d_ctl',JSON.stringify(CTL))}catch(e){}}

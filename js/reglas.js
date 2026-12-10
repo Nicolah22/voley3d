@@ -10,7 +10,7 @@ let badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],s
 // rotación real: todos sacan en orden (IA incluida); el que saca sigue mientras su equipo gane; al recuperar el saque rota al siguiente
 const SRVORD=n=>n===2?[1,0]:n===3?[1,0,2]:n===4?[1,0,3,2]:[1,4,2,3,0,5];
 function setupServe(team){
-  serveTeam=team;st='serve';fx('s','whi');rallyN=0;if(WXK==='viento'&&Math.random()<.5){newWind();updWindUI()}B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=roles.spot=null;lastP=null;blockWatch=null;
+  serveTeam=team;st='serve';fx('s','whi');rallyN=0;rallyHum=-1;HU.forEach(h=>h.ask=0);if(WXK==='viento'&&Math.random()<.5){newWind();updWindUI()}B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=roles.spot=null;lastP=null;blockWatch=null;
   T.forEach(t=>t.forEach(p=>{p.pos.copy(p.base);p.y=p.vy=0;p.tgt=p.base.clone();p.jumpAt=0;p.dashT=p.recT=0;p.b.rotation.x=0;p.hitT=0}));
   bindHumans();
   HU.forEach(h=>{if(!h.active||!h.p)return;const t=h.team;h.mine=false;h.charging=false;h.savedPow=0;h.attackPow=0;h.hitBuf=0;h.meterT=0;h.aimUsed=false;h.sAim.set(0,0,t?5.8:-5.8);h.fxPos=Math.random()<.5?rnd(.05,.12):rnd(.88,.95)});
@@ -23,7 +23,7 @@ function setupServe(team){
   pause=sh?0:2.4;setBall(server.hum&&server.hum.cus?server.hum.cus.ball||0:tut?(CUS.ball||0):0);
 }
 function specAdd(p,v){if(!isH(p)||tut)return;const h=p.hum,was=(h.spec||0)>=1;h.spec=Math.min(1,(h.spec||0)+v);if(!was&&h.spec>=1){sayH('⚡ ¡ESPECIAL LISTO! Toca ⚡',h);fx('s','sel')}}
-function touch(p,pose){lastTeam=p.team;lastP=p;cool=.22;p.hitT=.3;p.lastPose=pose||'recv';if(isH(p))fx('v',pose==='swing'?45:18,p.hum.id);
+function touch(p,pose){lastTeam=p.team;lastP=p;cool=.22;p.hitT=.3;p.lastPose=pose||'recv';if(isH(p)){rallyHum=rallyN;p.hum.ask=0}if(isH(p))fx('v',pose==='swing'?45:18,p.hum.id);
   fx('p',B.p.x,B.p.y,B.p.z,5,'w',2.2);fx('s',pose==='set'?'set':pose==='swing'?'tap':'rec')}
 function sendOver(from){
   T[from].forEach(p=>{if(!isH(p))p.tgt=p.base.clone()});
@@ -39,12 +39,14 @@ function assignRecv(t){const L=B.land;
 function assignResp(t,pt,ex,msg,tArr){
   let o=T[t][zoneOf(t,pt.x,pt.z)];
   if(!o||o===ex)o=nearest(T[t].filter(p=>p!==ex),pt);
+  {const ak=humansOf(t).find(h=>h.p&&h.p!==ex&&h.ask&&gt-h.ask<3.5&&Math.hypot(h.p.pos.x-pt.x,h.p.pos.z-pt.z)<4.5);if(ak&&!isH(o))o=ak.p} // la pediste
+  const RF=rallyF(t);
   const late=p=>p.y>.3||Math.hypot(p.pos.x-pt.x,p.pos.z-pt.z)-1.3>(tArr-.05)*(teamHas(t)?6.2:5.5)*VK;
   if(!isH(o)&&late(o)){const alt=T[t].filter(p=>p!==ex&&p!==o&&!isH(p)&&!late(p));if(alt.length){o=nearest(alt,pt);if(teamHas(t))say('¡Apoyo!',t)}}
   roles.resp=o;roles.pt=pt;
   T[t].forEach(p=>{if(!isH(p)&&p!==o&&!p.jumpAt)p.tgt=p.base.clone()});
   humansOf(t).forEach(h=>h.mine=o===h.p);
-  if(!isH(o)){const D=dif(t);o.tgt=V(pt.x,0,pt.z);o.react=teamHas(t)?.08:rnd(D.react[0],D.react[1]);o.diveOK=Math.random()<(teamHas(t)?.7:D.dive)}else if(msg)sayH(msg,o.hum);
+  if(!isH(o)){const D=dif(t);o.tgt=V(pt.x,0,pt.z);o.react=(teamHas(t)?.08:rnd(D.react[0],D.react[1]))+(1-RF)*.32;o.diveOK=Math.random()<(teamHas(t)?.7:D.dive)*RF}else if(msg)sayH(msg,o.hum);
 }
 function doServe(h){
   const s=server,t=serveTeam,sg=t?-1:1;let kind,q,eff=null;
@@ -85,6 +87,9 @@ function updBall(dt){
 }
 function netHit(side){const sg=side?-1:1;B.p.z=sg*.3;fx('p',B.p.x,B.p.y,0,8,'w',2);
   launch(B.p.clone(),V(B.p.x+rnd(-.5,.5),R,sg*rnd(.8,1.6)),Math.max(B.p.y,.5)+.1,.5);B.dead=true;say('¡Red!');fx('s','net')}
+// rallies largos sin que toque un humano: la defensa de la CPU se vuelve menos perfecta para que el punto se defina
+function rallyF(t){if(tut)return 1;const n=rallyN-(rallyHum>=0?rallyHum:0);return n<=3?1:Math.max(.3,1-(n-3)*.16)}
+let rallyHum=-1;
 function cross(side,xc,yc){rallyN++;
   if(lastKind==='spike'){
     let bl=null,ch=0;
@@ -187,13 +192,17 @@ function doSet(s){
   if(!hit){const r=Math.random(),fd=Math.hypot(front.pos.x-s.pos.x,front.pos.z-s.pos.z);
     if(r<.18&&q<.35&&fd<3.2&&Math.abs(front.pos.z)<3){type='rapida';hit=front}
     else if(r<.3&&q<.5&&Math.abs(backP.base.z)>3.5){type='pipe';hit=backP}
-    else{const hc=c.filter(isH);hit=(hc.length&&Math.random()<.55)?hc[Math.random()*hc.length|0]:c[Math.random()*c.length|0]}}
+    else{const hc=c.filter(isH),ak=hc.filter(p=>p.hum.ask&&gt-p.hum.ask<4);
+      if(ak.length){hit=ak[0];type='alta';sayH('¡Ahí va! Te la colocan',hit.hum)}
+      else hit=(hc.length&&Math.random()<.8)?hc[Math.random()*hc.length|0]:c[Math.random()*c.length|0]}}
   if(q>.6&&type!=='alta'){type='alta';sayH('Con ese pase solo se puede colocar alta',h)}
   const bxl=lx(side,hit.base.x),sxl=lx(side,s.pos.x);
   let spl,tT,pk;
   if(type==='rapida'){spl=[clamp(sxl+(sxl>0?-.8:.8),-1.6,1.6),.85];tT=.62;pk=3.35}
   else if(type==='pipe'){spl=[rnd(-.5,.5),4.4];tT=1.25;pk=5.1}
   else{const fxl=bxl<-.5?-2.6:bxl>.5?2.6:(sxl>0?-1.6:1.6);spl=[fxl+rnd(-.35,.35),rnd(.9,1.2)];tT=1.2;pk=4.8}
+  // si rematas tú, el colocador te la manda hacia donde vienes (por ejemplo, abierta a la antena si entras desde afuera)
+  if(type==='alta'&&isH(hit)&&!tut&&!wild){const hx=lx(side,hit.pos.x);spl[0]=clamp(spl[0]+(hx-spl[0])*.75,-3.9,3.9)}
   if(q>.15){spl[0]=clamp(spl[0]+rnd(-1,1)*q*1.4,-4,4);spl[1]=clamp(spl[1]+rnd(0,1)*q*1.3,.8,6);tT+=q*.15}
   // colocación forzada con un mal pase: o se va muy desplazada o se queda corta
   if(wild){if(Math.random()<.5){spl[0]=clamp(spl[0]+(Math.random()<.5?-1:1)*rnd(2,3.4),-5.4,5.4);spl[1]=clamp(spl[1]+rnd(.6,2.6),.8,7.5);say('Colocación muy desviada',-1)}
@@ -211,7 +220,7 @@ function attack(hp){ // remate de la IA
   touch(hp,'swing');const t1=hp.team?1:-1,r=tut?0:Math.random();let to,pk,t;
   if(tut&&tut.L.id==='block'){const pw=.85;to=V(tut.blTo,R,t1*rnd(5,7.5));t=.7;lastKind='spike';lastPow=pw;pk=clearPeak(B.p,to);spikeFx(pw)}
   else if(roles.setQ>.7&&Math.random()<.4){to=V(rnd(-4,4),R,t1*rnd(4,8));t=1.3;lastKind='free';pk=4.5;say('Colocada mala: pasa de regalo')}
-  else if(r<.78){const pw=Math.random()<dif(hp.team).strong*(1-(roles.setQ||0)*.7)?rnd(.68,1):rnd(.2,.6);to=V(rnd(-4,4),R,t1*rnd(1.5,8.5));t=rnd(.62,.85)*(1.2-.4*pw);lastKind='spike';lastPow=pw;pk=clearPeak(B.p,to);spikeFx(pw);say(pw>.75?'¡Remate fuerte!':'¡Remate!')}
+  else if(r<.78){const pw=Math.random()<Math.min(.95,dif(hp.team).strong*(1-(roles.setQ||0)*.7)+(1-rallyF(1-hp.team))*.6)?rnd(.68,1):rnd(.2,.6);to=V(rnd(-4,4),R,t1*rnd(1.5,8.5));t=rnd(.62,.85)*(1.2-.4*pw);lastKind='spike';lastPow=pw;pk=clearPeak(B.p,to);spikeFx(pw);say(pw>.75?'¡Remate fuerte!':'¡Remate!')}
   else if(r<.88){to=V(rnd(-3.5,3.5),R,t1*rnd(1,3));t=.95;lastKind='tip';lastPow=0;pk=Math.max(B.p.y,NET)+.9;say('Finta')}
   else{to=V(rnd(-4,4),R,t1*rnd(5,8.5));t=1.3;lastKind='free';pk=4.5}
   launch(B.p.clone(),to,pk,t);touches=3;sendOver(hp.team);
@@ -220,7 +229,7 @@ function aimTarget(h){ // destino del remate en el mundo
   const p=h.p,t=h.team,sg=t?-1:1;let ax,ay,lxT;
   if(h.aimUsed){ax=h.aim.x;ay=h.aim.y;lxT=clamp(ax*4.3,-4.2,4.2)}
   else{ax=lx(t,h.inp.x);ay=t?-h.inp.z:h.inp.z;lxT=clamp(lx(t,p.pos.x)+ax*4.5,-4.2,4.2)}
-  const depth=clamp(5.5-ay*3,2.5,8.6);return {x:lx(t,lxT),z:-sg*depth};
+  const depth=clamp(5.5-ay*4,1.5,8.6);/* hacia abajo: diagonal corta pegada a la red */return {x:lx(t,lxT),z:-sg*depth};
 }
 function spike(h,pw){
   const p=h.p,t=h.team,sg=t?-1:1,tg=aimTarget(h);

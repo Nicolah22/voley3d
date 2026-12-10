@@ -22,6 +22,8 @@ function hitUp(h){
 function note(h,m){if(h.local)nstat(m);else{const gu=GUESTS.find(x=>x.h===h);if(gu&&gu.c&&gu.c.open)gu.c.send({t:'note',m})}}
 function act(h,k,v){if(!h)return;
   if(k==='sp'){if((h.spec||0)>=1&&!h.specArm&&(st==='play'||st==='serve')){h.specArm=true;sayH('⚡ Tu próximo remate será METEORO',h);fx('s','sel');if(tut)tutEv('arm')}return}
+  if(k==='ask'){if(st==='play'||st==='serve'){h.ask=gt;h.p&&(h.p.askT=1.6);sayH('🙋 ¡MÍA! Te la van a pasar',h);fx('s','sel');
+      if(st==='play'&&B.on&&poss===h.team&&touches===0&&roles.resp&&roles.resp!==h.p&&roles.pt&&!isH(roles.resp)){const hp=h.p;if(Math.hypot(hp.pos.x-roles.pt.x,hp.pos.z-roles.pt.z)<4.5){roles.resp.tgt=roles.resp.base.clone();roles.resp=hp;humansOf(h.team).forEach(x=>x.mine=x===h);sayH('¡Tuya!',h)}}}return}
   if(k==='j')h.jumpBuf=.12;else if(k==='d')h.dashBuf=.15;else if(k==='hd')hitDown(h,v);else if(k==='hu')hitUp(h);
   else if(k==='k'){if(GZ[v]!=null)h.serveKind=v}
   else if(k==='team'&&TORM&&v===1){note(h,'En el torneo todos juegan juntos en el equipo azul')}
@@ -40,7 +42,7 @@ function preHuman(h,dt){
   const p=h.p;if(!p)return;
   if(h.savedT>0){h.savedT-=dt;if(h.savedT<=0)h.savedPow=0}
   if(h.charging)h.chargeT+=dt;
-  if((h.autoJ||h.charging)&&st==='play'&&poss===h.team&&touches===2&&roles.hitter===p&&p.y===0&&!p.dashT&&!p.recT&&B.on&&B.T-B.t<=.4){p.vy=JV;h.autoJ=false;onHumanJump(h)}
+  if((h.autoJ||h.charging)&&st==='play'&&poss===h.team&&touches===2&&roles.hitter===p&&p.y===0&&!p.dashT&&!p.recT&&B.on&&B.T-B.t<=.4&&(!roles.spot||Math.hypot(p.pos.x-roles.spot.x,p.pos.z-roles.spot.z)<2.6)){p.vy=JV;h.autoJ=false;onHumanJump(h)}
   if(h.jumpBuf>0){h.jumpBuf-=dt;if(p.y===0&&!p.dashT&&!p.recT&&!(st==='serve'&&server===p)&&(st==='play'||st==='serve')){p.vy=JV;h.jumpBuf=0;onHumanJump(h);if(st==='play'&&poss===h.team&&touches===2&&roles.hitter===p&&!h.attackPow)h.attackPow=0}}
   if(h.dashBuf>0){h.dashBuf-=dt;if(st==='play'&&p.y===0&&!p.dashT&&!p.recT&&!p.dashCd){let dx=h.inp.x,dz=h.inp.z;
     if(Math.hypot(dx,dz)<.25){const own=h.team?B.p.z<0:B.p.z>0;if(B.on&&own){dx=B.p.x-p.pos.x;dz=B.p.z-p.pos.z}else{dx=0;dz=h.team?1:-1}}
@@ -48,6 +50,6 @@ function preHuman(h,dt){
 }
 function humanHit(h,dt){
   if(!h.p)return;
-  if(canSpike(h)&&(h.charging||h.savedPow>0||h.attackPow>0)&&hand(h.p).distanceTo(B.p)<1.15){spike(h,Math.max(h.charging?chg(h):0,h.savedPow,h.attackPow));h.hitBuf=0;return}
+  if(canSpike(h)&&(h.charging||h.savedPow>0||h.attackPow>0)&&hand(h.p).distanceTo(B.p)<(roles.hitter===h.p?1.3:1.15)){spike(h,Math.max(h.charging?chg(h):0,h.savedPow,h.attackPow));h.hitBuf=0;return}
   if(h.hitBuf>0){if(canSpike(h)&&hand(h.p).distanceTo(B.p)<1.25){spike(h,h.hitPow);h.hitBuf=0}else h.hitBuf-=dt}
 }

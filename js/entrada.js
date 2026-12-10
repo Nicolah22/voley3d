@@ -12,7 +12,7 @@ jz.addEventListener('pointerup',jEnd);jz.addEventListener('pointercancel',jEnd);
 renderer.domElement.addEventListener('pointerdown',()=>{if((mode==='guest'?gS.st:st)==='replay')send('x')});
 const press=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');fn()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('on')))};
-press('bJump',()=>send('j'));press('bDash',()=>send('d'));press('bSp',()=>send('sp'));
+press('bJump',()=>send('j'));press('bDash',()=>send('d'));press('bSp',()=>send('sp'));press('bAsk',()=>send('ask'));
 // GOLPE: mantener = cargar, arrastrar = apuntar, soltar = saltar/rematar
 {const b=$('bHit'),k=$('aimK');let hid=null,hx=0,hy=0;
  b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');hid=e.pointerId;hx=e.clientX;hy=e.clientY;aimV.x=aimV.y=0;aimV.used=false;try{b.setPointerCapture(hid)}catch(_){}
@@ -25,8 +25,8 @@ document.querySelectorAll('.kinds button').forEach(b=>b.addEventListener('pointe
 document.querySelectorAll('#fbar [data-f]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();send('f',b.dataset.f)}));
 document.querySelectorAll('#fbar [data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();send('s',+b.dataset.s)}));
 // ---- TECLADO (computador), teclas configurables ----
-const KDEF={up:'w',down:'s',left:'a',right:'d',hit:'j',jump:' ',dash:'shift',aup:'arrowup',adown:'arrowdown',aleft:'arrowleft',aright:'arrowright',s1:'1',s2:'2',s3:'3',sp:'e',pause:'escape'};
-const KLAB={up:'Moverse adelante',down:'Moverse atrás',left:'Moverse a la izquierda',right:'Moverse a la derecha',hit:'GOLPE (mantener = cargar)',jump:'Salto / bloqueo',dash:'Dash',sp:'Golpe especial ⚡',
+const KDEF={up:'w',down:'s',left:'a',right:'d',hit:'j',jump:' ',dash:'shift',aup:'arrowup',adown:'arrowdown',aleft:'arrowleft',aright:'arrowright',s1:'1',s2:'2',s3:'3',sp:'e',ask:'q',pause:'escape'};
+const KLAB={up:'Moverse adelante',down:'Moverse atrás',left:'Moverse a la izquierda',right:'Moverse a la derecha',hit:'GOLPE (mantener = cargar)',jump:'Salto / bloqueo',dash:'Dash',sp:'Golpe especial ⚡',ask:'Pedir la pelota 🙋',
   aup:'Apuntar/colocar ↑ (rápida, fondo)',adown:'Apuntar/colocar ↓ (pipe, corto)',aleft:'Apuntar/colocar ←',aright:'Apuntar/colocar →',s1:'Saque fuerte',s2:'Saque pasito',s3:'Saque globo',pause:'Pausa'};
 let KEYS={...KDEF};try{Object.assign(KEYS,JSON.parse(localStorage.getItem('v3d_keys')||'{}'))}catch(e){}
 const kName=k=>({' ':'Espacio',arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→',escape:'Esc',shift:'Shift',control:'Ctrl',alt:'Alt',enter:'Enter',tab:'Tab',backspace:'Borrar'})[k]||(k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1));
@@ -46,7 +46,7 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;co
   const a=actOf(k);if(!a)return;e.preventDefault();kbMode(true);
   if(e.repeat&&a!=='up'&&a!=='down'&&a!=='left'&&a!=='right')return;KD[a]=true;
   if(a==='hit'){const held=KD.aup||KD.adown||KD.aleft||KD.aright;if(!held){aimV.used=false;aimV.x=aimV.y=0}else keyAxes();send('hd',mode==='guest'&&gS.v&&gS.v.sv!=null?gMeter:undefined)}
-  else if(a==='jump')send('j');else if(a==='dash')send('d');else if(a==='sp')send('sp');
+  else if(a==='jump')send('j');else if(a==='dash')send('d');else if(a==='sp')send('sp');else if(a==='ask')send('ask');
   else if(a==='s1')send('k','fuerte');else if(a==='s2')send('k','suave');else if(a==='s3')send('k','globo');
   else if(a==='pause'){if($('pm').style.display==='grid')$('pmC').click();else if($('pauseB').style.display==='block')$('pauseB').click()}
   keyAxes()});

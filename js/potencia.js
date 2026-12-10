@@ -5,11 +5,11 @@ const chargeFull=h=>!!h&&((h.charging?chg(h):0)>=.75||h.savedPow>=.75||h.attackP
 // aura: cilindro abierto brillante + anillo en el piso, uno por jugador (se crea al usarse)
 const auraM=new THREE.MeshBasicMaterial({color:0x8fe8ff,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
 const auraR=new THREE.MeshBasicMaterial({color:0xfff27a,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending});
-function auraOf(p){if(p.aura)return p.aura;const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,2.1,20,1,true),auraM);c.position.y=1.05;g.add(c);
+function auraOf(p){if(p.aura)return p.aura;const g=new THREE.Group();const c=new THREE.Group();g.add(c); // sin cilindro: solo el anillo en el piso para no tapar la vista
   const r=new THREE.Mesh(new THREE.RingGeometry(.6,.85,32),auraR);r.rotation.x=-Math.PI/2;r.position.y=.04;g.add(r);g.visible=false;p.g.add(g);p.aura=g;return g}
 function updAura(t){const S=mode==='guest'?gS.st:st;
   ALL.forEach(p=>{const on=p.g.visible&&S==='play'&&(mode==='guest'?!!p.cfull:chargeFull(p.hum));if(!on&&!p.aura)return;const a=auraOf(p);a.visible=on;
-    if(on){if(Math.random()<.25)spawn(p.g.position.x+rnd(-.5,.5)*1,rnd(.3,1.8),p.g.position.z+rnd(-.5,.5),1,'c',1.5);a.rotation.y=t*6;const k=1+Math.sin(t*18)*.06;a.scale.set(k,1,k);a.children[1].scale.setScalar(1+Math.sin(t*9)*.15)}});
+    if(on){a.rotation.y=t*6;const k=1+Math.sin(t*18)*.06;a.scale.set(k,1,k);a.children[1].scale.setScalar(1+Math.sin(t*9)*.15)}});
   auraM.opacity=.4+Math.sin(t*20)*.12}
 // rayo desde el golpe hasta donde cae el balón
 const BOLTS=[];

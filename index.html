@@ -13,7 +13,7 @@
 <title>Voley 3D prototipo</title>
 <meta name="claude:search" content="Juego de voleibol 3D 3 contra 3 para el navegador del celular, con personajes chibi. Se juega contra la CPU o 1 contra 1 en línea con código de sala: mover con joystick, recibir con timing, colocar eligiendo rematador, rematar cargando y apuntando, finta, bloqueo, dash y saque con minijuego. Estilo arcade parecido a juegos de voley casuales, con repeticiones y efectos.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=2612101046">
+<link rel="stylesheet" href="css/main.css?v=2612101428">
 </head>
 <body>
 <div id="wf"></div>
@@ -46,7 +46,7 @@
 <div id="chg"><span id="chgl">Fuerza</span><div id="chgb"><div id="chgf"></div></div></div>
 <div id="srv"><div id="meter"><div id="my"></div><div id="mg"></div><div id="mx"></div><div id="needle"></div></div>
 <div class="kinds"><button data-k="fuerte" class="sel">FUERTE</button><button data-k="suave">PASITO</button><button data-k="globo">GLOBO</button></div></div>
-<button class="btn" id="bDash">DASH</button>
+<button class="btn" id="bDash">DASH</button><button class="btn" id="bAsk">🙋<small>PIDE</small></button>
 <button class="btn" id="bSp" aria-label="Golpe especial">⚡</button>
 <button class="btn" id="bJump">SALTO</button>
 <button class="btn" id="bHit">GOLPE</button>
@@ -170,6 +170,7 @@
     <li><b>Bloquear:</b> SALTO en la red; el joystick elige qué lado tapas.</li>
     <li><b>Saque:</b> GOLPE en lo verde; la <b>línea morada</b> da efecto. El <b>flotado</b> esconde su caída y puede quebrarse a un lado al final.</li>
     <li><b>Clima:</b> con <b>viento</b> la pelota se desvía (sigue el círculo); con <b>lluvia</b> la recepción puede resbalar.</li>
+    <li><b>🙋 PIDE:</b> pide la pelota y tus compañeros te la pasan: si viene a tu lado la recibes tú y el colocador te la arma para rematar.</li>
     <li><b>Puesto y formación:</b> se eligen dentro del partido, en la barra de arriba antes de cada saque. Con <b>rotación real</b> el saque rota entre todos.</li>
     <li><b>Controles:</b> en Opciones cambia tamaño, opacidad, sensibilidad, modo zurdo o mueve los botones a tu gusto.</li>
     <li>¿No sabes cómo? Entra al <b>TUTORIAL</b> y elige qué practicar.</li>
@@ -203,34 +204,34 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/core.js?v=2612101046"></script>
-<script src="js/escena.js?v=2612101046"></script>
-<script src="js/personajes.js?v=2612101046"></script>
-<script src="js/publico.js?v=2612101046"></script>
-<script src="js/potencia.js?v=2612101046"></script>
-<script src="js/ambiente.js?v=2612101046"></script>
-<script src="js/escenarios.js?v=2612101046"></script>
-<script src="js/balon-efectos.js?v=2612101046"></script>
-<script src="js/balones.js?v=2612101046"></script>
-<script src="js/estado.js?v=2612101046"></script>
-<script src="js/fx.js?v=2612101046"></script>
-<script src="js/sonido.js?v=2612101046"></script>
-<script src="js/reglas.js?v=2612101046"></script>
-<script src="js/controles.js?v=2612101046"></script>
-<script src="js/tutorial.js?v=2612101046"></script>
-<script src="js/movimiento.js?v=2612101046"></script>
-<script src="js/repeticion.js?v=2612101046"></script>
-<script src="js/simulacion.js?v=2612101046"></script>
-<script src="js/vista.js?v=2612101046"></script>
-<script src="js/render.js?v=2612101046"></script>
-<script src="js/menu.js?v=2612101046"></script>
-<script src="js/personalizar.js?v=2612101046"></script>
-<script src="js/progreso.js?v=2612101046"></script>
-<script src="js/modos.js?v=2612101046"></script>
-<script src="js/torneo.js?v=2612101046"></script>
-<script src="js/online.js?v=2612101046"></script>
-<script src="js/entrada.js?v=2612101046"></script>
-<script src="js/ajustes.js?v=2612101046"></script>
-<script src="js/main.js?v=2612101046"></script>
+<script src="js/core.js?v=2612101428"></script>
+<script src="js/escena.js?v=2612101428"></script>
+<script src="js/personajes.js?v=2612101428"></script>
+<script src="js/publico.js?v=2612101428"></script>
+<script src="js/potencia.js?v=2612101428"></script>
+<script src="js/ambiente.js?v=2612101428"></script>
+<script src="js/escenarios.js?v=2612101428"></script>
+<script src="js/balon-efectos.js?v=2612101428"></script>
+<script src="js/balones.js?v=2612101428"></script>
+<script src="js/estado.js?v=2612101428"></script>
+<script src="js/fx.js?v=2612101428"></script>
+<script src="js/sonido.js?v=2612101428"></script>
+<script src="js/reglas.js?v=2612101428"></script>
+<script src="js/controles.js?v=2612101428"></script>
+<script src="js/tutorial.js?v=2612101428"></script>
+<script src="js/movimiento.js?v=2612101428"></script>
+<script src="js/repeticion.js?v=2612101428"></script>
+<script src="js/simulacion.js?v=2612101428"></script>
+<script src="js/vista.js?v=2612101428"></script>
+<script src="js/render.js?v=2612101428"></script>
+<script src="js/menu.js?v=2612101428"></script>
+<script src="js/personalizar.js?v=2612101428"></script>
+<script src="js/progreso.js?v=2612101428"></script>
+<script src="js/modos.js?v=2612101428"></script>
+<script src="js/torneo.js?v=2612101428"></script>
+<script src="js/online.js?v=2612101428"></script>
+<script src="js/entrada.js?v=2612101428"></script>
+<script src="js/ajustes.js?v=2612101428"></script>
+<script src="js/main.js?v=2612101428"></script>
 </body>
 </html>

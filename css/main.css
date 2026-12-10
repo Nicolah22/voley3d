@@ -334,3 +334,6 @@ body.led #ov{visibility:hidden}
 .prw .xpb{position:relative;flex:1 1 140px;height:16px;background:rgba(0,0,0,.3);border-radius:8px;overflow:hidden}.prw .xpb i{display:block;height:100%;background:#7cf2a0}.prw .xpb em{position:absolute;inset:0;text-align:center;font-style:normal;font-size:11px;font-weight:900;line-height:16px}
 .lvup,.mdone{flex-basis:100%;font-weight:800;font-size:14px}.lvup{color:#ffe14d}.mdone{color:#7cf2a0}
 #misp{max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow-y:auto;padding-right:4px}
+#bAsk{width:calc(50px*var(--bs));height:calc(50px*var(--bs));right:calc(max(22px,env(safe-area-inset-right)) + 186px*var(--bs));bottom:calc(max(26px,env(safe-area-inset-bottom)) + 92px*var(--bs));background:#ff8fc8;font-size:calc(19px*var(--bs));line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+#bAsk small{font-size:calc(9px*var(--bs));font-weight:900;margin-top:1px}
+body.zurdo #bAsk{right:auto;left:calc(max(22px,env(safe-area-inset-left)) + 186px*var(--bs))}
