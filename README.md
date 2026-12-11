@@ -40,6 +40,7 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 | `js/progreso.js` | Nivel, XP, monedas, desbloqueos con precio/nivel, misiones diarias y logros |
 | `js/liga.js` | Liga de 5 fechas (tabla, resultados simulados, campeón) y pantalla de Carrera |
 | `js/decorado.js` | Decorado extra: árbitro, bancas, marcadores con el puntaje, luces, banderines, estrellas, guirnaldas, sombrillas, gaviotas, nubes y sol |
+| `js/modelos.js` | Lector mínimo de modelos .glb y reemplazo de las palmeras de la playa |
 | `js/main.js` | Arranque |
 
 ## Dónde tocar
@@ -57,3 +58,6 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 
 ## Sin internet
 `sw.js` guarda el juego la primera vez que se abre con internet. Después se puede jugar contra la CPU, el torneo, entrenar y el tutorial sin conexión (en el navegador y en la app). Con internet siempre carga la versión nueva.
+
+## Créditos de modelos 3D
+- `assets/modelos/palmera.glb`: Palm Tree de **Quaternius** (licencia CC0, uso libre). Se carga con `js/modelos.js`.

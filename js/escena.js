@@ -33,11 +33,11 @@ box(26,.8,.2,0x1f8f5a,0,.4,-13),box(26,.8,.2,0x1f8f5a,0,.4,13),box(.2,.8,26,0x1f
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
  const pts=new THREE.Points(g,new THREE.PointsMaterial({size:3,sizeAttenuation:false,vertexColors:true}));scene.add(pts);ARENA.push(pts);}
 // playa: mar, palmeras y sombrillas (ocultos en cancha)
-const BEACH=[];
+const BEACH=[],PALMS=[];
 {const sea=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:0x2a9fd6}));sea.rotation.x=-Math.PI/2;sea.position.y=-.05;scene.add(sea);BEACH.push(sea);
  const palm=(x,z,s)=>{const gp=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.28*s,5*s,8),mat(0x8a5a2b));tr.position.y=2.5*s;tr.rotation.z=.12;gp.add(tr);
    for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(.35*s,2.6*s,4),mat(0x2f9e44));l.position.set(Math.cos(i)*1.1*s+.3,5*s,Math.sin(i)*1.1*s);l.rotation.set(Math.sin(i)*1.2,0,Math.PI/2+Math.cos(i)*1.2);gp.add(l)}
-   gp.position.set(x,0,z);gp.traverse(m=>m.castShadow=true);scene.add(gp);BEACH.push(gp)};
+   gp.position.set(x,0,z);gp.userData.s=s;gp.traverse(m=>m.castShadow=true);scene.add(gp);BEACH.push(gp);PALMS.push(gp)};
  palm(-12,-14,1.1);palm(13,-12,1);palm(-14,8,.95);palm(12,15,1.1);palm(16,-2,.9);
  const umb=(x,z,c)=>{const gu=new THREE.Group();const st=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.4,6),mat(0xffffff));st.position.y=1.2;gu.add(st);
    const top=new THREE.Mesh(new THREE.ConeGeometry(1.4,.6,10),mat(c));top.position.y=2.5;gu.add(top);gu.position.set(x,0,z);scene.add(gu);BEACH.push(gu)};
