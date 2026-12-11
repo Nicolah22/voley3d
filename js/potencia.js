@@ -5,22 +5,26 @@ const chargeFull=h=>!!h&&((h.charging?chg(h):0)>=.75||h.savedPow>=.75||h.attackP
 // aura: cilindro abierto brillante + anillo en el piso, uno por jugador (se crea al usarse)
 const auraM=new THREE.MeshBasicMaterial({color:0x8fe8ff,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
 const auraR=new THREE.MeshBasicMaterial({color:0xfff27a,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending});
+// colores del remate cargado (se desbloquean en Personalizar → Efecto)
+const PWC=[{n:'Eléctrico',core:0xffffff,glow:0x4fb8ff,ring:0xfff27a,pc:'c',pc2:'y'},{n:'Carmesí',core:0x0a0005,glow:0xff1030,ring:0xff2244,pc:'r',pc2:'k',dark:1},
+  {n:'Esmeralda',core:0xeafff2,glow:0x22e07a,ring:0x7cf2a0,pc:'g',pc2:'w'},{n:'Violeta',core:0xffffff,glow:0xa04bff,ring:0xd9a8ff,pc:'v',pc2:'w'}];
+const pwOf=p=>PWC[(p&&p.look&&p.look.pwc)|0]||PWC[0];
 function auraOf(p){if(p.aura)return p.aura;const g=new THREE.Group();const c=new THREE.Group();g.add(c); // sin cilindro: solo el anillo en el piso para no tapar la vista
-  const r=new THREE.Mesh(new THREE.RingGeometry(.6,.85,32),auraR);r.rotation.x=-Math.PI/2;r.position.y=.04;g.add(r);g.visible=false;p.g.add(g);p.aura=g;return g}
+  const r=new THREE.Mesh(new THREE.RingGeometry(.6,.85,32),auraR.clone());r.rotation.x=-Math.PI/2;r.position.y=.04;g.add(r);g.visible=false;p.g.add(g);p.aura=g;return g}
 function updAura(t){const S=mode==='guest'?gS.st:st;
   ALL.forEach(p=>{const on=p.g.visible&&S==='play'&&(mode==='guest'?!!p.cfull:chargeFull(p.hum));if(!on&&!p.aura)return;const a=auraOf(p);a.visible=on;
-    if(on){a.rotation.y=t*6;const k=1+Math.sin(t*18)*.06;a.scale.set(k,1,k);a.children[1].scale.setScalar(1+Math.sin(t*9)*.15)}});
+    if(on){const P=pwOf(p);a.children[1].material.color.setHex(P.ring);if(P.dark&&Math.random()<.35)spawn(p.g.position.x+rnd(-.5,.5),rnd(.1,.4),p.g.position.z+rnd(-.5,.5),1,Math.random()<.5?'r':'k',1.2);a.rotation.y=t*6;const k=1+Math.sin(t*18)*.06;a.scale.set(k,1,k);a.children[1].scale.setScalar(1+Math.sin(t*9)*.15)}});
   auraM.opacity=.4+Math.sin(t*20)*.12}
 // rayo desde el golpe hasta donde cae el balón
 const BOLTS=[];
-function bolt(x,y,z,tx,tz){const pts=[],n=9,seg=(ax,ay,az,bx,by,bz,j)=>{let px=ax,py=ay,pz=az;for(let i=1;i<=n;i++){const s=i/n,nx=ax+(bx-ax)*s+(i<n?rnd(-j,j):0),ny=ay+(by-ay)*s+(i<n?rnd(-j,j)*.6:0),nz=az+(bz-az)*s+(i<n?rnd(-j,j):0);pts.push(px,py,pz,nx,ny,nz);px=nx;py=ny;pz=nz}};
+function bolt(x,y,z,tx,tz,P){P=P||PWC[0];const pts=[],n=9,seg=(ax,ay,az,bx,by,bz,j)=>{let px=ax,py=ay,pz=az;for(let i=1;i<=n;i++){const s=i/n,nx=ax+(bx-ax)*s+(i<n?rnd(-j,j):0),ny=ay+(by-ay)*s+(i<n?rnd(-j,j)*.6:0),nz=az+(bz-az)*s+(i<n?rnd(-j,j):0);pts.push(px,py,pz,nx,ny,nz);px=nx;py=ny;pz=nz}};
   seg(x,y,z,tx,R,tz,.45);for(let k=0;k<2;k++){const s=rnd(.2,.6);seg(x+(tx-x)*s,y+(R-y)*s,z+(tz-z)*s,x+(tx-x)*s+rnd(-1.5,1.5),rnd(.3,1.5),z+(tz-z)*s+rnd(-1.5,1.5),.3)}
-  const glowM=new THREE.MeshBasicMaterial({color:0x4fb8ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}),grp=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false}),up=V(0,1,0),d=V();
+  const glowM=new THREE.MeshBasicMaterial({color:P.glow,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}),grp=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:P.core,transparent:true,opacity:1,blending:P.dark?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false}),up=V(0,1,0),d=V();
   for(let i=0;i<pts.length;i+=6){const a=V(pts[i],pts[i+1],pts[i+2]),b2=V(pts[i+3],pts[i+4],pts[i+5]);d.subVectors(b2,a);const l=d.length();if(l<.01)continue;
-    const q=new THREE.Quaternion().setFromUnitVectors(up,d.clone().normalize());[[.07,mat],[.2,glowM]].forEach(([r,m])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,6,1,true),m);c.position.copy(a).addScaledVector(d,.5);c.quaternion.copy(q);grp.add(c)})}
+    const q=new THREE.Quaternion().setFromUnitVectors(up,d.clone().normalize());[[P.dark?.09:.07,mat],[P.dark?.26:.2,glowM]].forEach(([r,m])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,6,1,true),m);c.position.copy(a).addScaledVector(d,.5);c.quaternion.copy(q);grp.add(c)})}
   scene.add(grp);BOLTS.push({m:grp,mat,glowM,l:.4})}
 function updBolts(dt){for(let i=BOLTS.length-1;i>=0;i--){const b=BOLTS[i];b.l-=dt;const f=Math.max(0,b.l/.4)*(Math.random()<.3?.35:1);b.mat.opacity=f;b.glowM.opacity=f*.4;if(b.l<=0){b.m.parent&&b.m.parent.remove(b.m);b.m.children.forEach(c=>c.geometry.dispose());b.mat.dispose();b.glowM.dispose();BOLTS.splice(i,1)}}}
-function powFx(x,y,z,tx,tz){bolt(x,y,z,tx,tz);camPunch=1;spawnRing(x,y,z,'c',0,1.8);spawn(x,y,z,22,'c',5);snd('pow')}
+function powFx(x,y,z,tx,tz,idx){const P=pwOf(ALL[idx]);bolt(x,y,z,tx,tz,P);if(P.dark){bolt(x,y,z,tx,tz,P);hitStop=Math.max(hitStop,.1)}camPunch=P.dark?1.4:1;spawnRing(x,y,z,P.pc,0,P.dark?2.4:1.8);spawn(x,y,z,P.dark?30:22,P.pc,5);spawn(x,y,z,P.dark?14:6,P.pc2,4);snd('pow')}
 // ================= METEORO (golpe especial que se llena con buenas jugadas) =================
 // Aura de fuego al tenerlo activado, cámara lenta cinemática al golpear, bola de fuego y cráter al caer.
 let TS=1,slowT=0,cineT=0,cineP=null;

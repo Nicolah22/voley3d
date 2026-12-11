@@ -1,6 +1,6 @@
 // ================= PERSONALIZAR (vitrina con tarjetas) =================
-const CZT=[{k:'hair',n:'Peinado',i:'💇'},{k:'eye',n:'Ojos',i:'👀'},{k:'acc',n:'Accesorio',i:'🎀'},{k:'skin',n:'Piel',i:'✋'},{k:'jersey',n:'Camiseta',i:'👕'},{k:'ropa',n:'Ropa',i:'👟'},{k:'ball',n:'Balón',i:'🏐'},{k:'win',n:'Celebración',i:'🏆'},{k:'name',n:'Nombre',i:'🏷️'}];
-const CZC={ball:['#3fd0ff','#1f6fb8'],ropa:['#ff8a5c','#d1431f'],win:['#ffd23f','#d18a12'],hair:['#4f7bff','#2340c8'],eye:['#3fd17a','#1f8a4a'],acc:['#b56bff','#6a2bd1'],skin:['#ffc94d','#e08a12'],jersey:['#4fc8ff','#1f74d1']};
+const CZT=[{k:'hair',n:'Peinado',i:'💇'},{k:'eye',n:'Ojos',i:'👀'},{k:'acc',n:'Accesorio',i:'🎀'},{k:'skin',n:'Piel',i:'✋'},{k:'jersey',n:'Camiseta',i:'👕'},{k:'ropa',n:'Ropa',i:'👟'},{k:'ball',n:'Balón',i:'🏐'},{k:'pwr',n:'Efecto',i:'⚡'},{k:'win',n:'Celebración',i:'🏆'},{k:'name',n:'Nombre',i:'🏷️'}];
+const CZC={pwr:['#ff3355','#8a0a1e'],ball:['#3fd0ff','#1f6fb8'],ropa:['#ff8a5c','#d1431f'],win:['#ffd23f','#d18a12'],hair:['#4f7bff','#2340c8'],eye:['#3fd17a','#1f8a4a'],acc:['#b56bff','#6a2bd1'],skin:['#ffc94d','#e08a12'],jersey:['#4fc8ff','#1f74d1']};
 let czTab='hair';
 // ---- escenario: fondo azul y podio con anillos (solo en esta pantalla) ----
 const czBg=(()=>{const c=document.createElement('canvas');c.width=512;c.height=384;const x=c.getContext('2d');
@@ -48,6 +48,7 @@ function czItems(){const J=CUS.jersey;
     {t:'Parte de abajo',key:'bot',list:BOTS.map((n,i)=>({n,v:i,img:czSnap(czLook({bot:i}),J,true)}))},
     {t:'Calzado',key:'shoe',list:FSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({shoe:i}),J,true)}))}]};
   if(czTab==='ball')return {cols:[],list:BALLS.map(([n],i)=>({n,v:i,img:ballThumbC(i)})),key:'ball'};
+  if(czTab==='pwr')return {cols:[],list:PWC.map((P,i)=>({n:P.n,v:i,img:pwThumb(i)})),key:'pwc'};
   if(czTab==='win')return {cols:[],list:CEL.map((n,i)=>({n,v:i,img:czSnap(czLook({}),J,true,i)})),key:'cel'};
   return null}
 function custUI(){if(SCR!=='custom')return;const T=CZT.find(t=>t.k===czTab);$('czCat').textContent=T.n;
@@ -68,3 +69,11 @@ $('crnd').addEventListener('click',()=>{const pk=a=>a[Math.random()*a.length|0],
 $('czOk').addEventListener('click',()=>scr('home'));$('czBack').addEventListener('click',()=>scr('home'));
 {let dx=null;$('cz').addEventListener('pointerdown',e=>{if(!e.target.closest('.czR,button,input'))dx=e.clientX});
  addEventListener('pointermove',e=>{if(dx!=null){custRot+=(e.clientX-dx)*.012;dx=e.clientX}});addEventListener('pointerup',()=>dx=null)}
+
+// miniatura del color del remate cargado: rayo sobre fondo
+function pwThumb(i){const P=PWC[i],c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),hx=n=>'#'+n.toString(16).padStart(6,'0');
+  x.fillStyle=P.dark?'#14040a':'#101633';x.fillRect(0,0,128,128);const pts=[[70,8],[48,58],[68,60],[40,120],[92,48],[70,46],[86,8]];
+  x.shadowColor=hx(P.glow);x.shadowBlur=22;x.fillStyle=hx(P.glow);x.beginPath();pts.forEach(([a,b],k)=>k?x.lineTo(a,b):x.moveTo(a,b));x.fill();
+  x.shadowBlur=0;x.fillStyle=hx(P.core);x.save();x.translate(64,64);x.scale(.6,.6);x.translate(-64,-64);x.beginPath();pts.forEach(([a,b],k)=>k?x.lineTo(a,b):x.moveTo(a,b));x.fill();x.restore();
+  if(P.dark){x.strokeStyle='#ff1030';x.lineWidth=3;[[10,30,40,50],[90,100,120,80],[20,100,44,88]].forEach(([a,b,cc,d])=>{x.beginPath();x.moveTo(a,b);x.lineTo(cc,d);x.stroke()})}
+  x.strokeStyle=hx(P.ring);x.lineWidth=5;x.beginPath();x.ellipse(64,112,40,9,0,0,7);x.stroke();return c.toDataURL()}

@@ -13,7 +13,7 @@ const landM=ring(0xffffff,.5,.64),setM=ring(CY,.4,.78),aimM=ring(0xff4d6d,.32,.5
 const retO=ring(0x3a0000,.3,.62),retM=ring(0xff3b3b,.36,.52),retD=ring(0xff3b3b,0,.1);retO.material.opacity=.6;retO.position.y=.027;
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.15,.3,12),new THREE.MeshBasicMaterial({color:0xffe14d}));arrow.rotation.x=Math.PI;scene.add(arrow);
 // partículas y ondas
-const pGeo=new THREE.SphereGeometry(.07,6,5),PM={w:0xffffff,y:0xffd23f,o:0xff7a3c,c:CY,s:0xf7d9a8,r:0xff5a5a};
+const pGeo=new THREE.SphereGeometry(.07,6,5),PM={w:0xffffff,y:0xffd23f,o:0xff7a3c,c:CY,s:0xf7d9a8,r:0xff5a5a,k:0x1a0008,g:0x4fe08a,v:0xb46bff};
 Object.keys(PM).forEach(k=>PM[k]=new THREE.MeshBasicMaterial({color:PM[k],transparent:true}));
 const PS=[],pool=[];
 function spawn(x,y,z,n,c,sp){for(let i=0;i<n;i++){const m=pool.pop()||new THREE.Mesh(pGeo,PM.w);m.material=PM[c]||PM.w;m.position.set(x,y,z);m.visible=true;if(!m.parent)scene.add(m);

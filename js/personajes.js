@@ -1,12 +1,12 @@
 // ================= PERSONAJES (estilo chibi) =================
 const SKIN=['#ffe6d2','#f8cba6','#e2a77a','#b97a4e','#7a4a2c'];
-const HSTY=['Corto','Pinchos','Cola','Esponjado','Largo','Coletas','Moño','Lobo','Rastas','Lados rapados','Mohicano','Raya al lado','Calvo','Cresta alta','Trenzas','Bob','Chongos','Melena','Rapado','Súper puntas','Coleta alta','Flequillo recto','Ondas','Media cola','Trenza larga','Tupé','Mullet','Pompones','Coleta baja'],ESTY=['Redondos','Brillantes','Serios','Puntitos','Felices','Estrellas','Gato','Corazones','Rasgados','Dormilones'],ASTY=['Nada','Lazo','Gorra','Audífonos','Orejitas','Corbatín','Gafas de sol','Lentes','Diadema','Sombrero','Corona','Gorro de lana','Cinta deportiva','Cuernitos','Halo','Flor','Antenitas','Gorro de fiesta','Visera','Bufanda','Muñequeras','Capa','Gorro de osito','Venda en los ojos','Banda ninja','Parche','Máscara de zorro','Gafas en la frente','Bandana','Gorro de pescador','Boina','Pinza de pelo','Gafas redondas','Tapabocas','Collar','Mochila','Alitas'];
-const BSTY=['Sin barba','Barba completa','Bigote','Chivo','Barba de 3 días','Patillas largas'];
-const ACC_FACE=[6,7,23,25,32,33],ACC_BODY=[5,19,20,21,34,35,36],ACC_HEAD=ASTY.map((_,i)=>i).filter(i=>i&&!ACC_FACE.includes(i)&&!ACC_BODY.includes(i));
+const HSTY=['Corto','Pinchos','Cola','Esponjado','Largo','Coletas','Moño','Lobo','Rastas','Lados rapados','Mohicano','Raya al lado','Calvo','Cresta alta','Trenzas','Bob','Chongos','Melena','Rapado','Súper puntas','Coleta alta','Flequillo recto','Ondas','Media cola','Trenza larga','Tupé','Mullet','Pompones','Coleta baja','Ondas hacia atrás','Cresta rapada'],ESTY=['Redondos','Brillantes','Serios','Puntitos','Felices','Estrellas','Gato','Corazones','Rasgados','Dormilones'],ASTY=['Nada','Lazo','Gorra','Audífonos','Orejitas','Corbatín','Gafas de sol','Lentes','Diadema','Sombrero','Corona','Gorro de lana','Cinta deportiva','Cuernitos','Halo','Flor','Antenitas','Gorro de fiesta','Visera','Bufanda','Muñequeras','Capa','Gorro de osito','Venda en los ojos','Banda ninja','Parche','Máscara de zorro','Gafas en la frente','Bandana','Gorro de pescador','Boina','Pinza de pelo','Gafas redondas','Tapabocas','Collar','Mochila','Alitas','Implante de espalda','Monóculo','Máscara dorada'];
+const BSTY=['Sin barba','Barba completa','Bigote','Chivo','Barba de 3 días','Patillas largas','Cicatrices bajo los ojos'];
+const ACC_FACE=[6,7,23,25,32,33,38,39],ACC_BODY=[5,19,20,21,34,35,36,37],ACC_HEAD=ASTY.map((_,i)=>i).filter(i=>i&&!ACC_FACE.includes(i)&&!ACC_BODY.includes(i));
 // un accesorio guardado en el espacio equivocado (versiones viejas) se pasa a su espacio
 function normAcc(L){const a=L.acc||0;if(ACC_FACE.includes(a)){if(!L.accF){L.accF=a;L.accFC=L.accFC||L.accC}L.acc=0}else if(ACC_BODY.includes(a)){if(!L.accB){L.accB=a;L.accBC=L.accBC||L.accC}L.acc=0}return L}
 const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro'];
-const TOPS=['Camiseta','Sin mangas','Manga larga','Buzo con capucha'],BOTS=['Short','Pantalón','Falda','Bermuda'];
+const TOPS=['Camiseta','Sin mangas','Manga larga','Buzo con capucha','Chaqueta reflectiva'],BOTS=['Short','Pantalón','Falda','Bermuda'];
 const LDEF={accF:0,accB:0,accFC:'#1b1b1b',accBC:'#e0413a',beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0};
 // sombreado tipo caricatura (3 tonos) y contorno negro
 const TG=(()=>{const t=new THREE.DataTexture(new Uint8Array([100,100,100,145,145,145,180,180,180]),3,1,THREE.RGBFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})();
@@ -37,13 +37,15 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   const face=new THREE.Mesh(new THREE.SphereGeometry(.503,24,16,Math.PI/2-.75,1.5,Math.PI/2-.62,1.24),new THREE.MeshBasicMaterial({map:faceT,transparent:true,depthWrite:false}));head.add(face);
   const hl=add(S(.1,12,10),sm,-.42,.72,.08,.1),hh=add(S(.1,12,10),sm,.42,.72,.08,.1);
   // brazos: van del hombro a la mano (se orientan cada cuadro)
-  const armG=new THREE.CylinderGeometry(.055,.05,1,8),armO=new THREE.CylinderGeometry(.077,.072,1.02,8),arms=[-1,1].map(k=>{const a=new THREE.Mesh(armG,sm);a.castShadow=true;a.add(new THREE.Mesh(armO,OLM));g.add(a);a.userData.sl=add(S(.095,12,8),jm,k*.21,.74,0,.095,0,[1,.85,1]);return a});
+  const armG=new THREE.CylinderGeometry(.055,.05,1,8),armO=new THREE.CylinderGeometry(.077,.072,1.02,8),arms=[-1,1].map(k=>{const a=new THREE.Mesh(armG,sm);a.castShadow=true;a.add(new THREE.Mesh(armO,OLM));g.add(a);a.userData.sl=add(S(.095,12,8),jm,k*.21,.74,0,.095,0,[1,.85,1]);const rs=new THREE.Mesh(new THREE.CylinderGeometry(.064,.064,.08,8,1,true),new THREE.MeshBasicMaterial({color:0xf4fbff}));rs.position.y=.12;a.add(rs);a.userData.rs=rs;return a});
+  const jack=new THREE.Group();g.add(jack);{const wm=new THREE.MeshBasicMaterial({color:0xf4fbff});add(new THREE.SphereGeometry(.275,18,14,Math.PI/2+.32,Math.PI*2-.64),jm,0,.56,0,.27,jack,[1,1.08,.86]);
+   add(new THREE.TorusGeometry(.17,.05,8,18,Math.PI*1.4),jm,0,.79,-.02,0,jack,[1,1,1],[Math.PI/2,0,Math.PI*.8]);[-1,1].forEach(k=>{add(new THREE.BoxGeometry(.09,.035,.02),wm,k*.12,.58,.215,0,jack,0,[0,k*.35,0]);add(new THREE.BoxGeometry(.03,.2,.02),wm,k*.07,.5,.225,0,jack,0,[0,k*.3,0])})}
   const hood=new THREE.Group();g.add(hood);add(new THREE.SphereGeometry(.27,16,10,0,Math.PI*2,0,Math.PI*.55),jm,0,.86,-.17,.27,hood,[1.15,.8,.9],[-1.25,0,0]);add(new THREE.BoxGeometry(.24,.11,.04),jm,0,.47,.2,.06,hood);
   // peinados
   const hg=HSTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
   const capG=new THREE.SphereGeometry(.535,26,16,0,Math.PI*2,0,Math.PI*.56),bangG=S(.14,12,8),lockG=S(.12,10,8);
-  hg.forEach((q,i)=>{if(i<=8||i===11||i===13||(i>=14&&i<=17)||i>=19)add(capG,hm,0,1.18,0,.53,q,0,[i===8||i===11?-.6:-.9,0,0]);
-    if(i<=7||(i>=14&&i<=17)||(i>=19&&i!==21&&i!==25))[-.27,-.09,.09,.27].forEach(x=>add(bangG,hm,x,1.45-.06*Math.abs(x)*3-(i===7?.05:0),Math.sqrt(Math.max(.02,.25-x*x-.07))+.03,.14,q,[1,i===7?1.6:1.3,.55],[0,0,x*.9]));
+  hg.forEach((q,i)=>{if((i<=8||i===11||i===13||(i>=14&&i<=17)||i>=19)&&i!==30)add(capG,hm,0,1.18,0,.53,q,0,[i===8||i===11?-.6:-.9,0,0]);
+    if(i<=7||(i>=14&&i<=17)||(i>=19&&i!==21&&i!==25&&i<29))[-.27,-.09,.09,.27].forEach(x=>add(bangG,hm,x,1.45-.06*Math.abs(x)*3-(i===7?.05:0),Math.sqrt(Math.max(.02,.25-x*x-.07))+.03,.14,q,[1,i===7?1.6:1.3,.55],[0,0,x*.9]));
     if(i===4||i===5)[-1,1].forEach(k=>add(lockG,hm,k*.47,i===4||i===5?1.0:1.08,.12,.12,q,[1,i===4||i===5?2.4:1.6,.9],[0,0,k*.12]))});
   {const q=hg[1],cg=new THREE.ConeGeometry(.12,.34,10);[[0,1.72,-.05,-.3,0],[-.25,1.64,-.1,-.3,.55],[.25,1.64,-.1,-.3,-.55],[0,1.58,-.4,-1.1,0],[-.38,1.42,-.2,-.4,1.1],[.38,1.42,-.2,-.4,-1.1]].forEach(([x,y,z,rx,rz])=>add(cg,hm,x,y,z,.12,q,0,[rx,0,rz]))}
   add(S(.16),hm,0,1.32,-.55,.16,hg[2]);add(S(.15),hm,0,1.02,-.62,.15,hg[2],[1,2,1]);
@@ -79,6 +81,11 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   {const q=hg[26];add(S(.42,18,12),hm,0,.9,-.33,.42,q,[1.15,1.25,.5]);[-1,1].forEach(k=>add(lockG,hm,k*.44,.82,-.18,.12,q,[1,2,.9]))}
   [-1,1].forEach(k=>add(S(.3,16,12),hm,k*.52,1.52,-.08,.3,hg[27]));
   {const q=hg[28];add(S(.07,8,6),am,0,.98,-.56,.07,q);add(S(.14,12,10),hm,0,.7,-.6,.14,q,[1,2.4,1])}
+  {const q=hg[29];add(S(.5,20,14),hm,0,1.06,-.24,.5,q,[1.1,1.05,.78]);[-.22,0,.22].forEach(x=>add(S(.17,12,8),hm,x,1.6,-.02,.17,q,[.9,.55,2.1],[-.25,0,0]));
+   [-1,1].forEach(k=>{add(S(.17,12,10),hm,k*.47,1.0,-.04,.17,q,[.85,1.3,1]);add(S(.14,12,10),hm,k*.49,.78,-.1,.14,q,[.9,1.2,1]);add(S(.12,10,8),hm,k*.44,.66,-.24,.12,q)})}
+  {const q=hg[30];add(new THREE.SphereGeometry(.53,24,12,0,Math.PI*2,0,Math.PI*.3),hm,0,1.19,-.02,.53,q,[1.04,.94,1]);
+   add(new THREE.SphereGeometry(.512,24,12,Math.PI/2+.95,Math.PI*2-1.9,Math.PI*.28,Math.PI*.3),hm,0,1.18,0,0,q,[1.04,.94,1]);
+   [[-.13,.2],[0,.25],[.13,.2],[-.16,0],[0,.02],[.16,0],[-.1,-.2],[.1,-.2]].forEach(([x,z],i)=>add(new THREE.ConeGeometry(.11,.42+(i%3)*.06,8),hm,x,1.72,z,.1,q,0,[-.55+z*.5,0,-x*1.6]))}
   // accesorios (color propio)
   const ag=ASTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
   {const q=new THREE.Group();q.position.set(.33,1.6,.16);q.rotation.z=-.45;ag[1].add(q);[-1,1].forEach(k=>add(S(.1,10,8),am,k*.11,0,0,.1,q,[1.25,.85,.5]));add(S(.05,8,6),am,0,0,.02,.05,q)}
@@ -117,6 +124,9 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   [-1,1].forEach(k=>add(S(.07,10,8),hm,k*.055,.985,.475,.07,bd[2],[1.2,.45,.5],[0,0,k*.3]));
   add(new THREE.ConeGeometry(.07,.16,10),hm,0,.86,.42,.07,bd[3],0,[Math.PI-.35,0,0]);
   [-1,1].forEach(k=>add(lockG,hm,k*.5,1.06,.06,.12,bd[5],[.6,1.6,.8]));
+  {const q=bd[6],sc=tmat(0x5a2a2a);[-1,1].forEach(k=>{const g2=new THREE.Group();g2.position.set(k*.2,1.02,.47);g2.rotation.set(-.15,k*.38,0);q.add(g2);
+     add(new THREE.TorusGeometry(.09,.011,5,14,Math.PI*.75),sc,0,0,0,0,g2,0,[0,0,Math.PI*1.12+(k>0?.1:-.1)]);
+     [-.05,0,.05].forEach(x=>add(new THREE.BoxGeometry(.008,.035,.008),sc,x,-.07+Math.abs(x)*.5,.01,0,g2))})}
   add(new THREE.SphereGeometry(.56,24,12,0,Math.PI*2,0,Math.PI*.4),am,0,1.19,-.02,.55,ag[28],0,[-.35,0,0]);add(new THREE.ConeGeometry(.1,.22,8),am,0,1.15,-.6,.1,ag[28],0,[-.6,0,0]);
   add(new THREE.SphereGeometry(.57,24,12,0,Math.PI*2,0,Math.PI*.42),am,0,1.3,0,.56,ag[29],[1,1.12,1]);add(new THREE.CylinderGeometry(.5,.72,.12,24),am,0,1.55,0,0,ag[29]);
   add(S(.5,20,12),am,.08,1.6,-.02,.5,ag[30],[1.15,.32,1.1],[0,0,-.18]);add(S(.05,8,6),am,.02,1.77,-.02,.05,ag[30]);
@@ -126,6 +136,12 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   {const q=ag[34];add(new THREE.TorusGeometry(.22,.025,6,22),am,0,.86,0,0,q,[1.05,1,1],[Math.PI/2+.2,0,0]);add(new THREE.OctahedronGeometry(.07),am,0,.7,.24,.06,q)}
   {const q=ag[35];add(new THREE.BoxGeometry(.42,.48,.2),am,0,.6,-.33,.1,q);add(new THREE.BoxGeometry(.32,.2,.08),am,0,.5,-.45,.06,q);[-1,1].forEach(k=>add(new THREE.BoxGeometry(.05,.5,.05),am,k*.15,.64,-.05,0,q,0,[.2,0,0]))}
   {const q=ag[36];[-1,1].forEach(k=>{const w=new THREE.Group();w.position.set(k*.14,.72,-.24);w.rotation.set(0,k*.5,k*.35);q.add(w);add(S(.2,12,8),am,k*.18,.05,0,.06,w,[1.2,.75,.18]);add(S(.14,10,8),am,k*.3,-.14,0,.05,w,[1.1,.6,.16])})}
+  {const q=ag[37],nm=new THREE.MeshBasicMaterial({color:0x3ff0ff});for(let j=0;j<6;j++){const y=.82-j*.085,w=.16-j*.012;add(new THREE.BoxGeometry(w,.06,.05),am,0,y,-.215+j*.004,.04,q);add(new THREE.BoxGeometry(w*.45,.025,.02),nm,0,y,-.245+j*.004,0,q)}
+   add(new THREE.BoxGeometry(.1,.14,.05),am,0,.95,-.2,.04,q);[-1,1].forEach(k=>add(new THREE.BoxGeometry(.06,.24,.04),am,k*.12,.6,-.2,.03,q,0,[0,0,k*.35]))}
+  {const q=ag[38];add(new THREE.TorusGeometry(.13,.024,6,24),am,.17,1.13,.535,0,q);add(new THREE.CircleGeometry(.12,20),new THREE.MeshBasicMaterial({color:0xcfeeff,transparent:true,opacity:.25}),.17,1.13,.53,0,q);
+   for(let j=1;j<6;j++)add(S(.018,6,4),am,.28+j*.02,1.08-j*.07,.5-j*.03,0,q)}
+  {const q=ag[39],gm=tmat(0xd9a520),bk=tmat(0x0d0a12);add(new THREE.SphereGeometry(.535,26,16,Math.PI/2-.82,1.64,Math.PI*.24,Math.PI*.52),gm,0,1.17,.02,.5,q,[1.02,.98,1.05]);
+   [-1,1].forEach(k=>add(S(.1,14,10),bk,k*.16,1.13,.53,0,q,[1.25,1.7,.3],[0,k*.25,k*.6]));[-1,1].forEach(k=>add(new THREE.BoxGeometry(.02,.22,.02),tmat(0xa07410),k*.27,1.02,.45,0,q,0,[0,0,k*.25]));add(new THREE.BoxGeometry(.03,.42,.03),tmat(0xf2c54a),0,1.3,.53,0,q,0,[-.25,0,0]);add(S(.05,8,6),bk,0,.94,.52,0,q,[1.4,.5,.4])}
   ACC_FACE.forEach(i=>ag[i].traverse(m=>{if(m.material===am)m.material=amF}));ACC_BODY.forEach(i=>ag[i].traverse(m=>{if(m.material===am)m.material=amB}));wb.forEach(m=>m.material=amB);
   // número en la espalda y nombre
   const numC=document.createElement('canvas');numC.width=numC.height=64;const numT=new THREE.CanvasTexture(numC);
@@ -133,7 +149,7 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   const tagC=document.createElement('canvas');tagC.width=256;tagC.height=64;const tagT=new THREE.CanvasTexture(tagC);
   const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagT,transparent:true,depthTest:false}));tag.scale.set(1.5,.375,1);tag.position.set(0,2.8,0);tag.visible=false;g.add(tag);
   g.rotation.order='YXZ';scene.add(g);
-  const p={team,g,hl,hr:hh,body,head,hg,ag,fg,arms,wb,legs,shorts,skirt,berm,hood,jm,capeM,bd,amF,amB,jC,jT,jk:'',dk,wh,hm,sm,am,def,look:def,faceC,faceT,fk:'',blinkAt:rnd(1,4),numC,numT,tagC,tagT,tag,pos:V(),base:V(),y:0,vy:0,tgt:null,react:0,jumpAt:0,face:team?0:Math.PI,hitT:0,dashT:0,recT:0,dashCd:0,dashV:V(),pose:'idle',lastPose:'idle',diveOK:true};
+  const p={team,g,hl,hr:hh,body,head,hg,ag,fg,arms,wb,legs,shorts,skirt,berm,hood,jack,ink,jm,capeM,bd,amF,amB,jC,jT,jk:'',dk,wh,hm,sm,am,def,look:def,faceC,faceT,fk:'',blinkAt:rnd(1,4),numC,numT,tagC,tagT,tag,pos:V(),base:V(),y:0,vy:0,tgt:null,react:0,jumpAt:0,face:team?0:Math.PI,hitT:0,dashT:0,recT:0,dashCd:0,dashV:V(),pose:'idle',lastPose:'idle',diveOK:true};
   // cuerpo dentro de un grupo propio: las inclinaciones (lanzarse, celebrar) se aplican aquí y no se deforman en canchas grandes
   const b=new THREE.Group();[...g.children].forEach(c=>b.add(c));g.add(b);p.b=b;
   p.jBase='#'+jersey.toString(16).padStart(6,'0');setLook(p,def);return p;
@@ -141,7 +157,7 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
 function setLook(p,L){L=normAcc(Object.assign({},LDEF,L));p.look=L;p.hm.color.set(L.hair);p.sm.color.set(SKIN[L.skin]||SKIN[1]);p.am.color.set(L.accC);p.dk.color.set(L.shC);p.wh.color.set(L.shoeC);p.fg.forEach((q,i)=>q.visible=i===(L.shoe||0));if(p.jBase)drawJersey(p,p.jBase);
   p.hg.forEach((q,i)=>q.visible=i===(L.style||0));p.ag.forEach((q,i)=>q.visible=i&&(i===L.acc||i===L.accF||i===L.accB));p.wb.forEach(m=>m.visible=L.accB===20);p.amF.color.set(L.accFC);p.amB.color.set(L.accBC);if(p.capeM)p.capeM.color.set(L.accBC);
   p.bd.forEach((q,i)=>q.visible=i===(L.beard||0));
-  const tp=L.top||0,bt=L.bot||0;p.arms.forEach(a=>{a.userData.sl.visible=tp!==1;a.material=tp>=2?p.jm:p.sm});p.hood.visible=tp===3;
+  const tp=L.top||0,bt=L.bot||0;p.arms.forEach(a=>{a.userData.sl.visible=tp!==1;a.material=tp>=2?p.jm:p.sm;a.userData.rs.visible=tp===4});p.hood.visible=tp===3;p.jack.visible=tp===4;p.body.material=tp===4?p.ink:p.jm;
   p.shorts.visible=bt<=1;p.skirt.visible=bt===2;p.berm.visible=bt===3;p.legs.forEach(l=>l.material=bt===1?p.dk:p.sm);p.fk=''}
 
 // ---- camiseta con diseño (color del equipo + color del diseño) ----

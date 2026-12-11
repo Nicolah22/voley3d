@@ -6,13 +6,14 @@ function progSave(){try{localStorage.setItem('v3d_prog',JSON.stringify(PROG))}ca
 const xpNeed=l=>100+40*(l-1);
 
 // ---- Desbloqueos: qué cosas vienen gratis y cuánto cuesta el resto ----
-const LOCKS={style:{v:()=>HSTY.map((_,i)=>i),free:6},beard:{v:()=>BSTY.map((_,i)=>i),free:3},eye:{v:()=>ESTY.map((_,i)=>i),free:3},
+const LOCKS={style:{v:()=>HSTY.map((_,i)=>i),free:6,fv:[12]},beard:{v:()=>BSTY.map((_,i)=>i),free:3},eye:{v:()=>ESTY.map((_,i)=>i),free:3},
   acc:{v:()=>[0,...ACC_HEAD],free:4},accF:{v:()=>[0,...ACC_FACE],free:2},accB:{v:()=>[0,...ACC_BODY],free:2},
   pat:{v:()=>JPAT.map((_,i)=>i),free:3},top:{v:()=>TOPS.map((_,i)=>i),free:3},bot:{v:()=>BOTS.map((_,i)=>i),free:3},shoe:{v:()=>FSTY.map((_,i)=>i),free:2},
-  ball:{v:()=>BALLS.map((_,i)=>i),free:3},cel:{v:()=>CEL.map((_,i)=>i),free:2}};
+  ball:{v:()=>BALLS.map((_,i)=>i),free:3},cel:{v:()=>CEL.map((_,i)=>i),free:2},
+  pwc:{v:()=>PWC.map((_,i)=>i),free:1,pr:[400,150,200],lv:[8,3,5]}};
 // devuelve null si ya es tuyo, o {p:precio,l:nivel mínimo}
-function lockOf(k,v){const L=LOCKS[k];if(!L)return null;const vs=L.v(),j=vs.indexOf(+v)-L.free;if(j<0)return null;
-  if((PROG.own[k]||[]).includes(+v))return null;return {p:Math.round((50+18*j)/5)*5,l:Math.min(1+j,20)}}
+function lockOf(k,v){const L=LOCKS[k];if(!L)return null;if(L.fv&&L.fv.includes(+v))return null;const vs=L.v(),j=vs.indexOf(+v)-L.free;if(j<0)return null;
+  if((PROG.own[k]||[]).includes(+v))return null;return {p:L.pr?L.pr[j]:Math.round((50+18*j)/5)*5,l:L.lv?L.lv[j]:Math.min(1+j,20)}}
 const owned=(k,v)=>!lockOf(k,v);
 // Al estrenar el sistema, todo lo que ya tienes puesto queda tuyo
 if(!PROG.init){Object.keys(LOCKS).forEach(k=>{if(CUS[k]!=null&&lockOf(k,CUS[k])){(PROG.own[k]=PROG.own[k]||[]).push(+CUS[k])}});PROG.init=true;progSave()}
