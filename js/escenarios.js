@@ -33,7 +33,7 @@ const pAdd=(k,m)=>{m.visible=false;scene.add(m);PROPS[k].push(m);return m};
  [[0,-17.5,27,0],[0,17.5,27,0],[-13.5,0,35,1],[13.5,0,35,1]].forEach(([x,z,l,r])=>{const g=new THREE.Group();const top=new THREE.Mesh(new THREE.BoxGeometry(l,.1,.1),rm);top.position.y=1.1;g.add(top);
    for(let k=-l/2;k<=l/2;k+=1.5){const s=new THREE.Mesh(new THREE.BoxGeometry(.07,1.1,.07),rm);s.position.set(k,.55,0);g.add(s)}g.position.set(x,0,z);if(r)g.rotation.y=Math.PI/2;pAdd('azotea',g)});
  const wb=new THREE.MeshLambertMaterial({map:winTex(.25)});
- for(let i=0;i<30;i++){const a=i/30*Math.PI*2+rnd(-.05,.05),r=rnd(30,48),h=rnd(14,40),w=rnd(5,9),top=rnd(-14,9),m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w*rnd(.8,1.3)),wb);m.position.set(Math.cos(a)*r,top-h/2,Math.sin(a)*r);pAdd('azotea',m)}
+ for(let i=0;i<30;i++){const a=i/30*Math.PI*2+rnd(-.05,.05),r=rnd(30,48),h=rnd(14,40),w=rnd(5,9),top=rnd(-14,9),m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w*rnd(.8,1.3)),wb);m.position.set(Math.cos(a)*r,top-h/2,Math.sin(a)*r);m.userData.oldCity=1;pAdd('azotea',m)}
  const tk=new THREE.Group();const tb=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,2.2,16),new THREE.MeshLambertMaterial({color:0x8a6a4a}));tb.position.y=3.3;tk.add(tb);
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.2,6),rm);l.position.set(a*.9,1.1,b*.9);tk.add(l)});tk.position.set(-17,0,-12);pAdd('azotea',tk);
  [[16,10],[17,-8]].forEach(([x,z])=>{const ac=new THREE.Mesh(new THREE.BoxGeometry(2,1.2,1.6),rm);ac.position.set(x,.6,z);pAdd('azotea',ac)});}

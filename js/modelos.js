@@ -68,10 +68,32 @@ function buildBarrio(add){if(barrio){scene.remove(barrio);PROPS.noche.splice(PRO
 function carsTick(dt){if(!barrio||!barrio.visible)return;CARS.forEach(c=>{const u=c.userData;u.s=(u.s+u.v*dt)%u.per;let s=u.s;
   for(let i=0;i<4;i++){const a=u.lane[i],b=u.lane[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=L){const t=s/L;c.position.set(a[0]+(b[0]-a[0])*t,0,a[1]+(b[1]-a[1])*t);c.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);break}s-=L}})}
 {const _dt=decorTick;decorTick=function(dt,t){_dt(dt,t);carsTick(Math.min(dt,.05))}}
-{const _aa=applyArena;applyArena=function(){_aa();if(GAME!=='playa'&&ARN[arenaKey(GAME)]==='noche'){cityLoad();if(cityState===2){const add=Math.round(Math.max(0,CS-1.05)*12*10)/10;if(add!==barrioAdd)buildBarrio(add);barrio.visible=true}}}}
+{const _aa=applyArena;applyArena=function(){_aa();if(GAME!=='playa'&&ARN[arenaKey(GAME)]==='azotea'){cityLoad();if(cityState===2&&!azDone)buildAzotea()}
+  if(GAME!=='playa'&&ARN[arenaKey(GAME)]==='noche'){cityLoad();if(cityState===2){const add=Math.round(Math.max(0,CS-1.05)*12*10)/10;if(add!==barrioAdd)buildBarrio(add);barrio.visible=true}}}}
 
 // ---- Acantilados de la playa: rocas de "Little Private Beach" de Carson Lam (Poly Pizza, CC-BY) detrás de la cancha ----
 loadGLB('assets/modelos/acantilado.glb',{only:['mat15','mat10']}).catch(()=>loadGLB('https://nicolah22.github.io/voley3d/assets/modelos/acantilado.glb',{only:['mat15','mat10']})).then(M=>{
   const b=new THREE.Box3().setFromObject(M),c=b.getCenter(new THREE.Vector3()),w=new THREE.Group();M.position.set(-c.x,-b.min.y-.0,-c.z);w.add(M);const h=b.max.y-b.min.y||1;
   [[-34,-30,8,Math.PI/2.2],[36,-28,7,-Math.PI/2.4]].forEach(([x,z,hh,ry])=>{const m=w.clone(),k=hh/h;m.scale.setScalar(k);m.position.set(x,-.6,z);m.rotation.y=ry;m.visible=GAME==='playa';scene.add(m);BEACH.push(m)});
   if(typeof applyArena==='function')applyArena()}).catch(e=>console.warn('acantilado',e));
+
+// ---- Azotea: la cancha en el techo de un edificio, con edificios de KayKit alrededor (unos más bajos, otros más altos) ----
+let azDone=false;
+function buildAzotea(){azDone=true;
+  PROPS.azotea.filter(o=>o.userData.oldCity).forEach(o=>{scene.remove(o);o.visible=false;PROPS.azotea.splice(PROPS.azotea.indexOf(o),1)});
+  const G=new THREE.Group(),B=[1,2,3,4,5,6,7,8].map(i=>CM['edificio'+i]),wt=(rx,ry)=>{const t=winTex(.3);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return new THREE.MeshLambertMaterial({map:t,color:0xd8c9b8})},wall=wt(2,5),STREET=-42;
+  // nuestro edificio: fachada debajo del techo, para que se note que estamos arriba
+  const own=new THREE.Mesh(new THREE.BoxGeometry(44,40,60),wt(8,6));own.position.y=-20.05;G.add(own);
+  const ledge=new THREE.Mesh(new THREE.BoxGeometry(44.6,.5,60.6),new THREE.MeshLambertMaterial({color:0xb8bcc6}));ledge.position.y=-.32;G.add(ledge);
+  // edificios vecinos: el modelo de KayKit arriba y un cuerpo con ventanas hasta la calle
+  const nb=(x,z,top,h)=>{const M=B[(Math.random()*8)|0],m=M.clone(),bx=new THREE.Box3().setFromObject(M),hh=bx.max.y-bx.min.y,ww=bx.max.x-bx.min.x,k=h/hh;
+    m.scale.multiplyScalar(k);const base=top-h;m.position.set(x,base,z);m.rotation.y=Math.atan2(-x,-z);G.add(m);
+    const w=ww*k*.98,body=new THREE.Mesh(new THREE.BoxGeometry(w,base-STREET,w),wall);body.position.set(x,(base+STREET)/2,z);body.rotation.y=m.rotation.y;G.add(body)};
+  for(let i=0;i<26;i++){const a=i/26*Math.PI*2+rnd(-.05,.05),r=rnd(36,52);nb(Math.cos(a)*r,Math.sin(a)*r,rnd(-12,14),rnd(9,13))}
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.1,r=rnd(62,78);nb(Math.cos(a)*r,Math.sin(a)*r,rnd(4,24),rnd(12,16))}
+  // en el techo: tanque de agua de KayKit y una antena
+  const tk=CM.tanque.clone();tk.scale.multiplyScalar(6/(altoDe(CM.tanque)||1));tk.position.set(18,0,-14);G.add(tk);
+  const an=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,7,6),new THREE.MeshLambertMaterial({color:0x8a8f9c}));an.position.set(-18,3.5,15);G.add(an);
+  const bl=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:0xff3030}));bl.position.set(-18,7.1,15);G.add(bl);DECO.blink=bl;
+  pAdd('azotea',G);applyArena()}
+{const _dt=decorTick;decorTick=function(dt,t){_dt(dt,t);if(DECO.blink)DECO.blink.visible=(t%1.4)<.5}}
