@@ -30,15 +30,15 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
     add(sh,tmat(0xf4f4f4),x,.06,.03,.1,fg[2],[1,.6,1.35]);add(new THREE.CylinderGeometry(.076,.072,.2,10),wh,x,.2,0,.076,fg[2]);
     add(new THREE.CylinderGeometry(.09,.09,.025,12),wh,x,.015,.03,.09,fg[3],[1,1,1.45]);add(S(.075,10,8),sm,x,.06,.04,.075,fg[3],[1,.6,1.3]);add(new THREE.BoxGeometry(.03,.03,.12),wh,x,.07,.08,0,fg[3])});
   const shorts=add(new THREE.CylinderGeometry(.2,.23,.14,16),dk,0,.33,0,.2),skirt=add(new THREE.CylinderGeometry(.2,.33,.24,18),dk,0,.29,0,.2),berm=add(new THREE.CylinderGeometry(.21,.25,.25,16),dk,0,.28,0,.21);
-  const body=add(S(.25,18,14),jm,0,.56,0,.25,0,[1,1.05,.82]);
+  const body=add(S(.25,18,14),jm,0,.58,0,.25,0,[1.13,1.2,.9]);
   // cabeza grande con cara dibujada
-  const head=add(S(.5,28,20),sm,0,1.18,0,.5,0,[1.04,.94,1]);
+  const head=add(S(.5,28,20),sm,0,1.18,0,.5,0,[1.05,.95,.97]);
   const faceC=document.createElement('canvas');faceC.width=FW;faceC.height=FH;const faceT=new THREE.CanvasTexture(faceC);
   const face=new THREE.Mesh(new THREE.SphereGeometry(.503,24,16,Math.PI/2-.75,1.5,Math.PI/2-.62,1.24),new THREE.MeshBasicMaterial({map:faceT,transparent:true,depthWrite:false}));head.add(face);
   const hl=add(S(.1,12,10),sm,-.42,.72,.08,.1),hh=add(S(.1,12,10),sm,.42,.72,.08,.1);
   // brazos: van del hombro a la mano (se orientan cada cuadro)
   const armG=new THREE.CylinderGeometry(.055,.05,1,8),armO=new THREE.CylinderGeometry(.077,.072,1.02,8),arms=[-1,1].map(k=>{const a=new THREE.Mesh(armG,sm);a.castShadow=true;a.add(new THREE.Mesh(armO,OLM));g.add(a);a.userData.sl=add(S(.095,12,8),jm,k*.21,.74,0,.095,0,[1,.85,1]);const rs=new THREE.Mesh(new THREE.CylinderGeometry(.064,.064,.08,8,1,true),new THREE.MeshBasicMaterial({color:0xf4fbff}));rs.position.y=.12;a.add(rs);a.userData.rs=rs;return a});
-  const jack=new THREE.Group();g.add(jack);{const wm=new THREE.MeshBasicMaterial({color:0xf4fbff});add(new THREE.SphereGeometry(.275,18,14,Math.PI/2+.32,Math.PI*2-.64),jm,0,.56,0,.27,jack,[1,1.08,.86]);
+  const jack=new THREE.Group();g.add(jack);{const wm=new THREE.MeshBasicMaterial({color:0xf4fbff});add(new THREE.SphereGeometry(.275,18,14,Math.PI/2+.32,Math.PI*2-.64),jm,0,.58,0,.27,jack,[1.13,1.22,.95]);
    add(new THREE.TorusGeometry(.17,.05,8,18,Math.PI*1.4),jm,0,.79,-.02,0,jack,[1,1,1],[Math.PI/2,0,Math.PI*.8]);[-1,1].forEach(k=>{add(new THREE.BoxGeometry(.09,.035,.02),wm,k*.12,.58,.215,0,jack,0,[0,k*.35,0]);add(new THREE.BoxGeometry(.03,.2,.02),wm,k*.07,.5,.225,0,jack,0,[0,k*.3,0])})}
   const hood=new THREE.Group();g.add(hood);add(new THREE.SphereGeometry(.27,16,10,0,Math.PI*2,0,Math.PI*.55),jm,0,.86,-.17,.27,hood,[1.15,.8,.9],[-1.25,0,0]);add(new THREE.BoxGeometry(.24,.11,.04),jm,0,.47,.2,.06,hood);
   // peinados
@@ -146,7 +146,10 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   const numC=document.createElement('canvas');numC.width=numC.height=64;const numT=new THREE.CanvasTexture(numC);
   const np=new THREE.Mesh(new THREE.PlaneGeometry(.24,.24),new THREE.MeshBasicMaterial({map:numT,transparent:true}));np.position.set(0,.58,-.215);np.rotation.y=Math.PI;g.add(np);
   const tagC=document.createElement('canvas');tagC.width=256;tagC.height=64;const tagT=new THREE.CanvasTexture(tagC);
-  const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagT,transparent:true,depthTest:false}));tag.scale.set(1.5,.375,1);tag.position.set(0,2.8,0);tag.visible=false;g.add(tag);
+  const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagT,transparent:true,depthTest:false}));tag.scale.set(1.5,.375,1);tag.position.set(0,2.55,0);tag.visible=false;g.add(tag);
+  // cabeza más pequeña y ovalada: todo lo de la cabeza (pelo, cara, barba, accesorios de cabeza y cara) va en un pivote en el cuello
+  {const hp=new THREE.Group();hp.position.y=.8;const mv=o=>{o.position.y-=.8;hp.add(o)};mv(head);hg.forEach(mv);bd.forEach(mv);ag.forEach((q,i)=>{if(!ACC_BODY.includes(i))mv(q)});
+   hp.scale.set(.86,.8,.86);g.add(hp)}
   g.rotation.order='YXZ';scene.add(g);
   const p={team,g,hl,hr:hh,body,head,hg,ag,fg,arms,wb,legs,shorts,skirt,berm,hood,jack,ink,jm,capeM,bd,amF,amB,jC,jT,jk:'',dk,wh,hm,sm,am,def,look:def,faceC,faceT,fk:'',blinkAt:rnd(1,4),numC,numT,tagC,tagT,tag,pos:V(),base:V(),y:0,vy:0,tgt:null,react:0,jumpAt:0,face:team?0:Math.PI,hitT:0,dashT:0,recT:0,dashCd:0,dashV:V(),pose:'idle',lastPose:'idle',diveOK:true};
   // cuerpo dentro de un grupo propio: las inclinaciones (lanzarse, celebrar) se aplican aquí y no se deforman en canchas grandes

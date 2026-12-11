@@ -28,5 +28,5 @@ const EMO=['🎉','👏','😜','😠'],emoTex=EMO.map(e=>{const c=document.crea
 function emote(p,i){if(!p)return;p.emo=i;p.emoU=gt+1.8;fx('emo',p.idx,i)}
 function emoFx(idx,i){const p=ALL[idx];if(!p||!emoTex[i])return;if(mode==='guest'){p.emo=i;p.emoU=gt+1.8}
   if(p.emoS){p.g.remove(p.emoS);clearTimeout(p.emoTO)}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoTex[i],depthTest:false,transparent:true}));
-  s.scale.set(1.25,1.25,1.25);s.position.set(0,3.0,0);s.renderOrder=9;p.g.add(s);p.emoS=s;let t0=performance.now();
-  const up=()=>{if(p.emoS!==s)return;const k=(performance.now()-t0)/1800;if(k>=1){p.g.remove(s);p.emoS=null;return}s.position.y=3.0+Math.min(k*4,1)*.25;s.material.opacity=k>.8?(1-k)*5:1;requestAnimationFrame(up)};up()}
+  s.scale.set(1.25,1.25,1.25);s.position.set(0,2.75,0);s.renderOrder=9;p.g.add(s);p.emoS=s;let t0=performance.now();
+  const up=()=>{if(p.emoS!==s)return;const k=(performance.now()-t0)/1800;if(k>=1){p.g.remove(s);p.emoS=null;return}s.position.y=2.75+Math.min(k*4,1)*.25;s.material.opacity=k>.8?(1-k)*5:1;requestAnimationFrame(up)};up()}
