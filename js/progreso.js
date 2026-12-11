@@ -81,3 +81,19 @@ $('misp').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(
   else{const a=ACH.find(a=>a[0]===id.slice(1));if(!a||PROG.ach[a[0]]||achVal(a)<a[4])return;PROG.ach[a[0]]=1;r=a[5]}
   PROG.coins+=r;progSave();fx('s','sel');prToast(`+${r} 🪙`);misUI();prHud()});
 dayCheck();prHud();
+
+// ---- Respaldo: todo lo guardado (v3d_*) en un código para copiar y restaurar en otro celular ----
+function bkMake(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('v3d_')&&k!=='v3d_cid')o[k]=localStorage.getItem(k)}
+  return 'V3D1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function bkRead(c){c=(c||'').trim().replace(/\s+/g,'');const i=c.indexOf('V3D1:');if(i<0)throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(i+5)))));
+  if(typeof o!=='object'||!o.v3d_prog)throw 0;return o}
+$('bkCopy').addEventListener('click',async()=>{const c=bkMake(),t=$('bkTxt');t.style.display='block';t.value=c;let ok=false;
+  try{if(navigator.share){await navigator.share({title:'Respaldo Voley 3D',text:c});ok=true}}catch(e){}
+  if(!ok){try{await navigator.clipboard.writeText(c);ok=true}catch(e){try{t.select();ok=document.execCommand('copy')}catch(_){}}}
+  prToast(ok?'✅ Código copiado: guárdalo en WhatsApp o notas':'Copia el código de la caja de abajo')});
+$('bkPaste').addEventListener('click',async()=>{const t=$('bkTxt');if(t.style.display!=='block'||!t.value.includes('V3D1:')){t.style.display='block';t.value='';
+    try{const c=await navigator.clipboard.readText();if(c&&c.includes('V3D1:'))t.value=c}catch(e){}if(!t.value){t.focus();prToast('Pega tu código en la caja y toca Restaurar otra vez');return}}
+  let o;try{o=bkRead(t.value)}catch(e){prToast('❌ Ese código no es válido');return}
+  const P=JSON.parse(o.v3d_prog);if(!$('bkPaste').dataset.ok){$('bkPaste').dataset.ok=1;$('bkPaste').textContent='¿Restaurar nivel '+(P.lvl||1)+'? Toca otra vez';return}
+  Object.keys(localStorage).filter(k=>k.startsWith('v3d_')&&k!=='v3d_cid').forEach(k=>localStorage.removeItem(k));Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v));
+  prToast('✅ Progreso restaurado');setTimeout(()=>location.reload(),900)});

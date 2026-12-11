@@ -13,7 +13,7 @@
 <title>Voley 3D prototipo</title>
 <meta name="claude:search" content="Juego de voleibol 3D 3 contra 3 para el navegador del celular, con personajes chibi. Se juega contra la CPU o 1 contra 1 en línea con código de sala: mover con joystick, recibir con timing, colocar eligiendo rematador, rematar cargando y apuntando, finta, bloqueo, dash y saque con minijuego. Estilo arcade parecido a juegos de voley casuales, con repeticiones y efectos.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=2612101941">
+<link rel="stylesheet" href="css/main.css?v=2612102045">
 </head>
 <body>
 <div id="wf"></div>
@@ -158,6 +158,10 @@
     <div class="cr ctlp"><b>Mano</b><div class="fr" style="margin:0"><button data-c="zurdo" data-v="0">Diestro</button><button data-c="zurdo" data-v="1">Zurdo</button></div></div>
     <p style="font-size:13px;opacity:.8;margin:2px 0">Zurdo pasa el joystick a la derecha y los botones a la izquierda. Con "Mover botones" pones cada botón donde quieras.</p>
     <div class="row"><button class="sm" id="ctlM">Mover botones</button><button class="sm" id="ctlR">Restablecer controles</button></div>
+    <h2 style="margin-top:8px">Respaldo del progreso</h2>
+    <p style="font-size:13px;opacity:.85;margin:2px 0 4px">Tu nivel, monedas, desbloqueos, liga y ajustes se guardan solo en este celular. Si borras la app se pierden: guarda tu código en WhatsApp o en notas para recuperarlo.</p>
+    <div class="row"><button class="sm" id="bkCopy">📤 Copiar / compartir código</button><button class="sm" id="bkPaste">📥 Restaurar código</button></div>
+    <textarea id="bkTxt" rows="3" placeholder="Aquí aparece tu código, o pega aquí uno guardado" style="width:100%;margin-top:6px;border-radius:10px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font:12px monospace;padding:6px;display:none"></textarea>
     <h2 style="margin-top:8px">Teclado (computador)</h2>
     <p style="font-size:13px;opacity:.8;margin:0 0 4px">Toca una tecla de la lista y luego presiona la nueva. Si ya estaba usada, se intercambian.</p>
     <div id="keyl"></div>
@@ -210,36 +214,36 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/core.js?v=2612101941"></script>
-<script src="js/escena.js?v=2612101941"></script>
-<script src="js/personajes.js?v=2612101941"></script>
-<script src="js/publico.js?v=2612101941"></script>
-<script src="js/potencia.js?v=2612101941"></script>
-<script src="js/ambiente.js?v=2612101941"></script>
-<script src="js/escenarios.js?v=2612101941"></script>
-<script src="js/decorado.js?v=2612101941"></script>
-<script src="js/balon-efectos.js?v=2612101941"></script>
-<script src="js/balones.js?v=2612101941"></script>
-<script src="js/estado.js?v=2612101941"></script>
-<script src="js/fx.js?v=2612101941"></script>
-<script src="js/sonido.js?v=2612101941"></script>
-<script src="js/reglas.js?v=2612101941"></script>
-<script src="js/controles.js?v=2612101941"></script>
-<script src="js/tutorial.js?v=2612101941"></script>
-<script src="js/movimiento.js?v=2612101941"></script>
-<script src="js/repeticion.js?v=2612101941"></script>
-<script src="js/simulacion.js?v=2612101941"></script>
-<script src="js/vista.js?v=2612101941"></script>
-<script src="js/render.js?v=2612101941"></script>
-<script src="js/menu.js?v=2612101941"></script>
-<script src="js/personalizar.js?v=2612101941"></script>
-<script src="js/progreso.js?v=2612101941"></script>
-<script src="js/modos.js?v=2612101941"></script>
-<script src="js/torneo.js?v=2612101941"></script>
-<script src="js/liga.js?v=2612101941"></script>
-<script src="js/online.js?v=2612101941"></script>
-<script src="js/entrada.js?v=2612101941"></script>
-<script src="js/ajustes.js?v=2612101941"></script>
-<script src="js/main.js?v=2612101941"></script>
+<script src="js/core.js?v=2612102045"></script>
+<script src="js/escena.js?v=2612102045"></script>
+<script src="js/personajes.js?v=2612102045"></script>
+<script src="js/publico.js?v=2612102045"></script>
+<script src="js/potencia.js?v=2612102045"></script>
+<script src="js/ambiente.js?v=2612102045"></script>
+<script src="js/escenarios.js?v=2612102045"></script>
+<script src="js/decorado.js?v=2612102045"></script>
+<script src="js/balon-efectos.js?v=2612102045"></script>
+<script src="js/balones.js?v=2612102045"></script>
+<script src="js/estado.js?v=2612102045"></script>
+<script src="js/fx.js?v=2612102045"></script>
+<script src="js/sonido.js?v=2612102045"></script>
+<script src="js/reglas.js?v=2612102045"></script>
+<script src="js/controles.js?v=2612102045"></script>
+<script src="js/tutorial.js?v=2612102045"></script>
+<script src="js/movimiento.js?v=2612102045"></script>
+<script src="js/repeticion.js?v=2612102045"></script>
+<script src="js/simulacion.js?v=2612102045"></script>
+<script src="js/vista.js?v=2612102045"></script>
+<script src="js/render.js?v=2612102045"></script>
+<script src="js/menu.js?v=2612102045"></script>
+<script src="js/personalizar.js?v=2612102045"></script>
+<script src="js/progreso.js?v=2612102045"></script>
+<script src="js/modos.js?v=2612102045"></script>
+<script src="js/torneo.js?v=2612102045"></script>
+<script src="js/liga.js?v=2612102045"></script>
+<script src="js/online.js?v=2612102045"></script>
+<script src="js/entrada.js?v=2612102045"></script>
+<script src="js/ajustes.js?v=2612102045"></script>
+<script src="js/main.js?v=2612102045"></script>
 </body>
 </html>
