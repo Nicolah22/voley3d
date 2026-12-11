@@ -61,3 +61,4 @@ Todos los `js/*.js` son scripts clásicos que comparten el mismo ámbito global,
 
 ## Créditos de modelos 3D
 - `assets/modelos/palmera.glb`: Palm Tree de **Quaternius** (licencia CC0, uso libre). Se carga con `js/modelos.js`.
+- `assets/modelos/ciudad/*.glb`: City Builder Bits de **KayKit** (Kay Lousberg, licencia CC0). Se usan en la cancha de noche y se descargan solo al usar ese escenario.
