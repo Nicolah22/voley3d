@@ -43,49 +43,7 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   const hood=new THREE.Group();g.add(hood);add(new THREE.SphereGeometry(.27,16,10,0,Math.PI*2,0,Math.PI*.55),jm,0,.86,-.17,.27,hood,[1.15,.8,.9],[-1.25,0,0]);add(new THREE.BoxGeometry(.24,.11,.04),jm,0,.47,.2,.06,hood);
   // peinados
   const hg=HSTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
-  const capG=new THREE.SphereGeometry(.535,26,16,0,Math.PI*2,0,Math.PI*.56),bangG=S(.14,12,8),lockG=S(.12,10,8);
-  hg.forEach((q,i)=>{if((i<=8||i===11||i===13||(i>=14&&i<=17)||i>=19)&&i!==30)add(capG,hm,0,1.18,0,.53,q,0,[i===8||i===11?-.6:-.9,0,0]);
-    if(i<=7||(i>=14&&i<=17)||(i>=19&&i!==21&&i!==25&&i<29))[-.27,-.09,.09,.27].forEach(x=>add(bangG,hm,x,1.45-.06*Math.abs(x)*3-(i===7?.05:0),Math.sqrt(Math.max(.02,.25-x*x-.07))+.03,.14,q,[1,i===7?1.6:1.3,.55],[0,0,x*.9]));
-    if(i===4||i===5)[-1,1].forEach(k=>add(lockG,hm,k*.47,i===4||i===5?1.0:1.08,.12,.12,q,[1,i===4||i===5?2.4:1.6,.9],[0,0,k*.12]))});
-  {const q=hg[1],cg=new THREE.ConeGeometry(.12,.34,10);[[0,1.72,-.05,-.3,0],[-.25,1.64,-.1,-.3,.55],[.25,1.64,-.1,-.3,-.55],[0,1.58,-.4,-1.1,0],[-.38,1.42,-.2,-.4,1.1],[.38,1.42,-.2,-.4,-1.1]].forEach(([x,y,z,rx,rz])=>add(cg,hm,x,y,z,.12,q,0,[rx,0,rz]))}
-  add(S(.16),hm,0,1.32,-.55,.16,hg[2]);add(S(.15),hm,0,1.02,-.62,.15,hg[2],[1,2,1]);
-  add(S(.6,22,16),hm,0,1.36,-.1,.6,hg[3],[1.05,.88,.95]);
-  add(S(.5,20,14),hm,0,.98,-.27,.5,hg[4],[1.05,1.25,.55]);
-  [-1,1].forEach(k=>{add(S(.17),hm,k*.6,1.08,-.12,.17,hg[5],[1,1.9,1],[0,0,k*.25]);add(S(.07,8,6),am,k*.53,1.32,-.1,.07,hg[5])});
-  add(S(.2),hm,0,1.74,-.14,.2,hg[6]);
-  {const cd=new THREE.ConeGeometry(.12,.34,8);// lobo: capas desordenadas que caen
-   for(let a=70;a<=290;a+=30){const r=a*Math.PI/180;add(cd,hm,Math.sin(r)*.5,.98+Math.abs(Math.cos(r))*.04,Math.cos(r)*.47,.12,hg[7],0,[Math.PI+Math.cos(r)*.35,0,-Math.sin(r)*.35])}}
-  {const dg=new THREE.CylinderGeometry(.05,.045,1,8),tg=S(.05,8,6);// rastas
-   for(let a=50,n=0;a<=310;a+=14,n++){const r=a*Math.PI/180,len=n%2?.52:.42,q=new THREE.Group();q.position.set(Math.sin(r)*.5,1.18,Math.cos(r)*.48);q.rotation.set(Math.cos(r)*.28,0,-Math.sin(r)*.28);hg[8].add(q);
-     add(dg,hm,0,-len/2,0,.25,q,[1,len,1]);add(tg,hm,0,-len,0,.05,q)}
-   add(S(.09,8,6),am,0,1.6,-.38,.09,hg[8])}
-  add(new THREE.SphereGeometry(.54,24,10,0,Math.PI*2,0,Math.PI*.32),hm,0,1.18,0,.53,hg[9],0,[-.2,0,0]);add(S(.22),hm,0,1.6,.22,.22,hg[9],[1.4,.8,1.05]);
-  {const cm=new THREE.ConeGeometry(.12,.4,8);for(let a=-110;a<=50;a+=26){const r=a*Math.PI/180;add(cm,hm,0,1.18+Math.cos(r)*.5,Math.sin(r)*.5,.12,hg[10],0,[r,0,0])}
-   add(new THREE.TorusGeometry(.5,.09,8,24,Math.PI*.9),hm,0,1.18,0,.09,hg[10],[1,.94,1],[0,Math.PI/2,0])}
-  add(S(.3),hm,.12,1.5,.27,.3,hg[11],[1.3,.55,.75],[.2,0,-.3]);
-  {const q=hg[13];// cresta alta hacia arriba y adelante
-   [[-.2,1.62,.2,.25],[0,1.72,.24,.05],[.2,1.64,.18,-.2],[-.1,1.7,0,.1],[.12,1.68,-.05,-.12]].forEach(([x,y,z,rz])=>add(S(.2),hm,x,y,z,.2,q,[1,1.9,.95],[.6,0,rz]));
-   const cc=new THREE.ConeGeometry(.1,.38,8);[[-.12,1.98,.36,.9,.3],[.1,2.0,.34,.95,-.35],[0,2.02,.2,.5,0]].forEach(([x,y,z,rx,rz])=>add(cc,hm,x,y,z,.1,q,0,[rx,0,rz]))}
-  {const bg=S(.085,10,8);[-1,1].forEach(k=>{for(let j=0;j<5;j++)add(bg,hm,k*(.43-j*.015),1.02-j*.1,.02+j*.03,.085,hg[14],[1,1.15,1]);add(S(.05,8,6),am,k*.37,.5,.17,.05,hg[14])})}
-  {const sh=new THREE.SphereGeometry(.575,24,16,Math.PI,Math.PI);add(sh,hm,0,1.16,0,.57,hg[15],[1.04,.85,1]);[-1,1].forEach(k=>add(lockG,hm,k*.48,1.0,.1,.12,hg[15],[1.15,1.7,.9]))}
-  [-1,1].forEach(k=>add(S(.17,12,10),hm,k*.31,1.68,-.06,.17,hg[16]));
-  {const sh=new THREE.SphereGeometry(.585,24,16,Math.PI,Math.PI);add(sh,hm,0,1.05,0,.58,hg[17],[1.05,1.15,1]);[-1,1].forEach(k=>add(lockG,hm,k*.48,.95,.1,.12,hg[17],[1.1,2.3,.9]))}
-  add(new THREE.SphereGeometry(.515,24,14,0,Math.PI*2,0,Math.PI*.58),hm,0,1.18,0,.51,hg[18],0,[-.9,0,0]);
-  {const cs=new THREE.ConeGeometry(.15,.6,8);[[0,1.86,.05,-.2,0],[-.3,1.8,0,-.15,.7],[.3,1.8,0,-.15,-.7],[-.18,1.72,-.38,-1.0,.3],[.18,1.72,-.38,-1.0,-.3],[0,1.55,-.52,-1.5,0],[-.48,1.5,-.15,-.4,1.3],[.48,1.5,-.15,-.4,-1.3],[-.12,1.95,-.15,-.5,.2],[.14,1.93,-.18,-.5,-.25]].forEach(([x,y,z,rx,rz])=>add(cs,hm,x,y,z,.15,hg[19],0,[rx,0,rz]))}
-  {const q=hg[20];add(S(.12,10,8),am,0,1.68,-.38,.12,q);add(S(.17,12,10),hm,0,1.66,-.55,.17,q,[1,1.2,1]);add(S(.16,12,10),hm,0,1.32,-.72,.16,q,[.95,2.2,.9],[.25,0,0]);add(S(.12,10,8),hm,0,.92,-.74,.12,q,[.9,1.8,.85])}
-  {const q=hg[21];add(new THREE.BoxGeometry(.8,.17,.14),hm,0,1.43,.41,0,q,0,[-.35,0,0]);[-1,1].forEach(k=>add(lockG,hm,k*.47,1.05,.12,.12,q,[1.1,1.9,.9]))}
-  {const q=hg[22];[-1,0,1].forEach(k=>{for(let j=0;j<4;j++)add(S(.15,10,8),hm,k*.3+(j%2?.06:-.06),1.0-j*.15,-.38+Math.abs(k)*.12,.15,q,[1,1.1,.85])})}
-  {const q=hg[23];add(S(.15,12,10),hm,0,1.52,-.5,.15,q);add(S(.07,8,6),am,0,1.46,-.48,.07,q);add(S(.45,18,12),hm,0,.98,-.3,.45,q,[1.05,1.05,.5])}
-  {const q=hg[24];add(S(.07,8,6),am,0,1.0,-.56,.07,q);for(let j=0;j<8;j++)add(S(.11,10,8),hm,(j%2?.03:-.03),1.08-j*.11,-.56-j*.01,.11,q,[1.05,.95,1]);add(S(.06,8,6),am,0,.2,-.62,.06,q)}
-  {const q=hg[25];add(S(.32,16,12),hm,0,1.6,.28,.32,q,[1.45,.85,1.15],[.35,0,0]);add(S(.2,12,10),hm,0,1.74,.05,.2,q,[1.3,.8,1.2])}
-  {const q=hg[26];add(S(.42,18,12),hm,0,.9,-.33,.42,q,[1.15,1.25,.5]);[-1,1].forEach(k=>add(lockG,hm,k*.44,.82,-.18,.12,q,[1,2,.9]))}
-  [-1,1].forEach(k=>add(S(.3,16,12),hm,k*.52,1.52,-.08,.3,hg[27]));
-  {const q=hg[28];add(S(.07,8,6),am,0,.98,-.56,.07,q);add(S(.14,12,10),hm,0,.7,-.6,.14,q,[1,2.4,1])}
-  {const q=hg[29];add(S(.5,20,14),hm,0,1.06,-.24,.5,q,[1.1,1.05,.78]);[-.22,0,.22].forEach(x=>add(S(.17,12,8),hm,x,1.6,-.02,.17,q,[.9,.55,2.1],[-.25,0,0]));
-   [-1,1].forEach(k=>{add(S(.17,12,10),hm,k*.47,1.0,-.04,.17,q,[.85,1.3,1]);add(S(.14,12,10),hm,k*.49,.78,-.1,.14,q,[.9,1.2,1]);add(S(.12,10,8),hm,k*.44,.66,-.24,.12,q)})}
-  {const q=hg[30];add(new THREE.SphereGeometry(.53,24,12,0,Math.PI*2,0,Math.PI*.3),hm,0,1.19,-.02,.53,q,[1.04,.94,1]);
-   add(new THREE.SphereGeometry(.512,24,12,Math.PI/2+.95,Math.PI*2-1.9,Math.PI*.28,Math.PI*.3),hm,0,1.18,0,0,q,[1.04,.94,1]);
-   [[-.13,.2],[0,.25],[.13,.2],[-.16,0],[0,.02],[.16,0],[-.1,-.2],[.1,-.2]].forEach(([x,z],i)=>add(new THREE.ConeGeometry(.11,.42+(i%3)*.06,8),hm,x,1.72,z,.1,q,0,[-.55+z*.5,0,-x*1.6]))}
+  const lockG=S(.12,10,8);hg.forEach((q,i)=>buildHair(q,i,hm,am,OLM));
   // accesorios (color propio)
   const ag=ASTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
   {const q=new THREE.Group();q.position.set(.33,1.6,.16);q.rotation.z=-.45;ag[1].add(q);[-1,1].forEach(k=>add(S(.1,10,8),am,k*.11,0,0,.1,q,[1.25,.85,.5]));add(S(.05,8,6),am,0,0,.02,.05,q)}
