@@ -34,7 +34,7 @@ function czSnap(look,jersey,full,pose){czLights();
   const im=czCx.createImageData(192,192);for(let y=0;y<192;y++)im.data.set(czPix.subarray((191-y)*768,(192-y)*768),y*768);czCx.putImageData(im,0,0);
   return czCache[key]=czCv.toDataURL()}
 // ---- interfaz ----
-const czLook=o=>Object.assign({beard:CUS.beard,top:CUS.top,bot:CUS.bot,hair:CUS.hair,style:CUS.style,skin:CUS.skin,eye:CUS.eye,eyeC:CUS.eyeC,acc:CUS.acc,accC:CUS.accC,accF:CUS.accF,accFC:CUS.accFC,accB:CUS.accB,accBC:CUS.accBC,pat:CUS.pat,patC:CUS.patC,shC:CUS.shC,shoeC:CUS.shoeC,shoe:CUS.shoe},o);
+const czLook=o=>Object.assign({beard:CUS.beard,top:CUS.top,bot:CUS.bot,hair:CUS.hair,style:CUS.style,skin:CUS.skin,eye:CUS.eye,eyeC:CUS.eyeC,acc:CUS.acc,accC:CUS.accC,accF:CUS.accF,accFC:CUS.accFC,accB:CUS.accB,accBC:CUS.accBC,pat:CUS.pat,patC:CUS.patC,shC:CUS.shC,shoeC:CUS.shoeC,shoe:CUS.shoe,knee:CUS.knee,kneeC:CUS.kneeC,sock:CUS.sock,sockC:CUS.sockC},o);
 function czItems(){const J=CUS.jersey;
   if(czTab==='hair')return {cols:[['Color','hair',HAIRS]],secs:[{t:'Peinado',key:'style',list:HSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({style:i,acc:0}),J)}))},{t:'Barba y bigote',key:'beard',list:BSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({beard:i,acc:0}),J)}))}]};
   if(czTab==='eye')return {cols:[['Color','eyeC',EYEC]],list:ESTY.map((n,i)=>({n,v:i,img:czSnap(czLook({eye:i}),J)})),key:'eye'};
@@ -43,10 +43,12 @@ function czItems(){const J=CUS.jersey;
     return {cols,secs:[{t:'Cabeza',key:'acc',list:it('acc',ACC_HEAD,false)},{t:'Cara',key:'accF',list:it('accF',ACC_FACE,false)},{t:'Cuerpo',key:'accB',list:it('accB',ACC_BODY,true)}]}}
   if(czTab==='skin')return {cols:[],list:SKIN.map((c,i)=>({n:'Tono '+(i+1),v:i,img:czSnap(czLook({skin:i}),J)})),key:'skin'};
   if(czTab==='jersey')return {cols:[['Camiseta','jersey',JERS],['Diseño','patC',PATC]],list:JPAT.map((n,i)=>({n,v:i,img:czSnap(czLook({pat:i}),J,true)})),key:'pat'};
-  if(czTab==='ropa')return {cols:[['Abajo','shC',SHC],['Calzado','shoeC',SHOC]],secs:[
+  if(czTab==='ropa')return {cols:[['Abajo','shC',SHC],['Calzado','shoeC',SHOC],['Rodilleras','kneeC',SHC],['Medias','sockC',SHOC]],secs:[
     {t:'Parte de arriba',key:'top',list:TOPS.map((n,i)=>({n,v:i,img:czSnap(czLook({top:i}),J,true)}))},
     {t:'Parte de abajo',key:'bot',list:BOTS.map((n,i)=>({n,v:i,img:czSnap(czLook({bot:i}),J,true)}))},
-    {t:'Calzado',key:'shoe',list:FSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({shoe:i}),J,true)}))}]};
+    {t:'Calzado',key:'shoe',list:FSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({shoe:i}),J,true)}))},
+    {t:'Rodilleras',key:'knee',list:KNEE.map((n,i)=>({n,v:i,img:czSnap(czLook({knee:i}),J,true)}))},
+    {t:'Medias',key:'sock',list:SOCK.map((n,i)=>({n,v:i,img:czSnap(czLook({sock:i}),J,true)}))}]};
   if(czTab==='ball')return {cols:[],list:BALLS.map(([n],i)=>({n,v:i,img:ballThumbC(i)})),key:'ball'};
   if(czTab==='pwr')return {cols:[],list:PWC.map((P,i)=>({n:P.n,v:i,img:pwThumb(i)})),key:'pwc'};
   if(czTab==='win')return {cols:[],list:CEL.map((n,i)=>({n,v:i,img:czSnap(czLook({}),J,true,i)})),key:'cel'};

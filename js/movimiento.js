@@ -66,4 +66,12 @@ function updP(p,dt){
   let ps=poseOf(p);if(ps==='idle'){if(cheer)ps=won?'cheer':'sad';else if(ready)ps='ready'}const P=POSE[ps]||POSE.idle,k=Math.min(1,dt*18),sw=run&&ps==='idle'?Math.sin(gt*14)*.18:0;
   const lean=ps==='block'&&hum?(p.team?h.inp.x:-h.inp.x)*.38:0;
   p.hl.position.lerp(tv.set(P[0][0]+lean,P[0][1],P[0][2]+sw),k);p.hr.position.lerp(tv.set(P[1][0]+lean,P[1][1],P[1][2]-sw),k);
+  // piernas: correr, agacharse listo para recibir, encogerse en el aire y estirarse al lanzarse
+  {const kl=Math.min(1,dt*16);
+   if(dive)legsTo(p,.25,.1,.15,.35,true,kl);
+   else if(p.y>0)p.vy>0?legsTo(p,-1.0,-.35,1.45,.7,true,Math.min(1,dt*20)):legsTo(p,-.45,-.3,.75,.55,true,kl);
+   else if(run){const f=gt*14+p.idx,s1=Math.sin(f);legsTo(p,-.7*s1,.7*s1,.2+1.0*Math.max(0,Math.cos(f)),.2+1.0*Math.max(0,-Math.cos(f)),false,Math.min(1,dt*24))}
+   else if(ready||ps==='recv')legsTo(p,-.62,-.62,1.15,1.15,false,kl);
+   else if(won)legsTo(p,-.04,-.04,.08,.08,false,kl);
+   else legsTo(p,-.06,-.06,.12,.12,false,kl)}
 }

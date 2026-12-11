@@ -8,7 +8,7 @@ const xpNeed=l=>100+40*(l-1);
 // ---- Desbloqueos: qué cosas vienen gratis y cuánto cuesta el resto ----
 const LOCKS={style:{v:()=>HSTY.map((_,i)=>i),free:6,fv:[12]},beard:{v:()=>BSTY.map((_,i)=>i),free:3},eye:{v:()=>ESTY.map((_,i)=>i),free:3},
   acc:{v:()=>[0,...ACC_HEAD],free:4},accF:{v:()=>[0,...ACC_FACE],free:2},accB:{v:()=>[0,...ACC_BODY],free:2},
-  pat:{v:()=>JPAT.map((_,i)=>i),free:3},top:{v:()=>TOPS.map((_,i)=>i),free:3},bot:{v:()=>BOTS.map((_,i)=>i),free:3},shoe:{v:()=>FSTY.map((_,i)=>i),free:2},
+  pat:{v:()=>JPAT.map((_,i)=>i),free:3},top:{v:()=>TOPS.map((_,i)=>i),free:3},bot:{v:()=>BOTS.map((_,i)=>i),free:3},shoe:{v:()=>FSTY.map((_,i)=>i),free:2},knee:{v:()=>KNEE.map((_,i)=>i),free:2},sock:{v:()=>SOCK.map((_,i)=>i),free:2},
   ball:{v:()=>BALLS.map((_,i)=>i),free:3},cel:{v:()=>CEL.map((_,i)=>i),free:2},
   pwc:{v:()=>PWC.map((_,i)=>i),free:1,pr:[400,150,200],lv:[8,3,5]}};
 // devuelve null si ya es tuyo, o {p:precio,l:nivel mínimo}
