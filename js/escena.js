@@ -41,7 +41,6 @@ const BEACH=[],PALMS=[];
  palm(-12,-14,1.1);palm(13,-12,1);palm(-14,8,.95);palm(12,15,1.1);palm(16,-2,.9);
  const umb=(x,z,c)=>{const gu=new THREE.Group();const st=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.4,6),mat(0xffffff));st.position.y=1.2;gu.add(st);
    const top=new THREE.Mesh(new THREE.ConeGeometry(1.4,.6,10),mat(c));top.position.y=2.5;gu.add(top);gu.position.set(x,0,z);scene.add(gu);BEACH.push(gu)};
- umb(-9,-6,0xff5a5a);umb(9.5,4,0xffd23f);umb(-9.5,10,0x2ef2ff);
  BEACH.forEach(o=>o.visible=false);}
 let GAME='sala';
 function setGame(gm){if(!GCFG[gm])gm='sala';GAME=gm;const pl=gm==='playa',N=GCFG[gm].N;

@@ -52,10 +52,24 @@ function drawBoards(){const sc=mode==='guest'?gS.sc:score;if(!sc)return;const ss
  [[-12.3,-16.3],[12.3,-16.3],[-12.3,16.3],[12.3,16.3],[-12.5,0],[12.5,0]].forEach(([x,z])=>{const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.CylinderGeometry(.55,.4,.8,10),pm);pot.position.y=.4;g.add(pot);
    [[0,1.2,0,.6],[.3,1.5,.1,.42],[-.3,1.45,-.1,.45],[0,1.8,0,.38]].forEach(([a,b,c,r])=>{const l=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),lf);l.position.set(a,b,c);g.add(l)});g.position.set(x,0,z);dAdd('azotea',g,true)})}
 // ---- playa: sombrillas, toallas, castillo de arena, nevera, gaviotas, nubes y sol del atardecer ----
-{const um=(x,z,c)=>{const g=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.6,6),dM(0xeeeeee));p.position.y=1.3;g.add(p);
-   const t=new THREE.Mesh(new THREE.ConeGeometry(1.5,.6,12,1,true),new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}));t.position.y=2.6;g.add(t);
-   const tw=new THREE.Mesh(new THREE.BoxGeometry(1,.03,1.9),dM(c===0xff5d5d?0x3fbfff:0xffd23f));tw.position.set(.9,.03,.3);g.add(tw);g.position.set(x,0,z);g.rotation.y=Math.random()*3;dAdd('beach',g,true)};
- um(-9,-6,0xff5d5d);um(9.5,7,0x3fbfff);um(-10,9,0xffd23f);um(10,-9,0x7cf29a);
+{// sombrilla de playa: gajos de dos colores, borde con flecos, palo de dos tonos y algo inclinada; al lado una silla playera y una toalla
+ const um=(x,z,c)=>{const g=new THREE.Group(),c2=0xffffff,N=12,R=1.75,H=.62;
+   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.9,8),dM(0xf4f4f4));pole.position.y=1.45;g.add(pole);
+   const pb=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.9,8),dM(c));pb.position.y=.45;g.add(pb);
+   const can=new THREE.Group();can.position.y=2.85;g.add(can);
+   for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,geo=new THREE.BufferGeometry();
+     geo.setAttribute('position',new THREE.Float32BufferAttribute([0,H,0,Math.cos(a1)*R,0,Math.sin(a1)*R,Math.cos(a0)*R,0,Math.sin(a0)*R],3));geo.computeVertexNormals();
+     const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:i%2?c2:c,side:THREE.DoubleSide}));m.castShadow=true;can.add(m);
+     const fr=new THREE.Mesh(new THREE.ConeGeometry(.09,.16,4),dM(i%2?c:c2));fr.position.set(Math.cos((a0+a1)/2)*R*.97,-.08,Math.sin((a0+a1)/2)*R*.97);fr.rotation.x=Math.PI;can.add(fr)}
+   const knob=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),dM(c));knob.position.y=H+.05;can.add(knob);
+   g.rotation.set(rnd(-.12,.12),Math.random()*6,rnd(.08,.16));
+   const ch=new THREE.Group(),fm=dM(0xffffff),cm=dM(c);const seat=new THREE.Mesh(new THREE.BoxGeometry(.7,.06,1.3),cm);seat.position.set(0,.32,0);ch.add(seat);
+   const back=new THREE.Mesh(new THREE.BoxGeometry(.7,.06,.75),cm);back.position.set(0,.55,-.85);back.rotation.x=.75;ch.add(back);
+   [[-.33,-.55],[.33,-.55],[-.33,.55],[.33,.55]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.32,5),fm);l.position.set(a,.16,b);ch.add(l)});
+   ch.position.set(x+1.4,0,z+.6);ch.rotation.y=Math.random()*1.2-.6;
+   const tw=new THREE.Mesh(new THREE.BoxGeometry(1,.025,1.9),dM(c===0xff5d5d?0x3fbfff:0xffd23f));tw.position.set(x-1.1,.015,z+.5);tw.rotation.y=rnd(-.4,.4);
+   g.position.set(x,0,z);[g,ch,tw].forEach(o=>dAdd('beach',o,true))};
+ um(-9,-6,0xff5d5d);um(9.5,7,0x3fbfff);um(-10,9,0xffd23f);um(10,-9,0x7cf29a);um(-11,-16,0xff9ad5);um(12,-18,0xffa040);
  {const g=new THREE.Group(),sm=dM(0xe2c084);const b=new THREE.Mesh(new THREE.BoxGeometry(1.4,.5,1.4),sm);b.position.y=.25;g.add(b);[[-.55,-.55],[.55,-.55],[-.55,.55],[.55,.55]].forEach(([a,c])=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,.85,8),sm);t.position.set(a,.42,c);g.add(t);const r=new THREE.Mesh(new THREE.ConeGeometry(.24,.3,8),sm);r.position.set(a,1,c);g.add(r)});
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),new THREE.MeshBasicMaterial({color:0xff5d5d,side:THREE.DoubleSide}));fl.position.set(.7,1.3,.55);g.add(fl);g.position.set(-8.2,0,13);dAdd('beach',g,true)}
  {const g=new THREE.Group();const c=new THREE.Mesh(new THREE.BoxGeometry(.9,.6,.6),dM(0x3fbfff));c.position.y=.3;g.add(c);const l=new THREE.Mesh(new THREE.BoxGeometry(.92,.12,.62),dM(0xffffff));l.position.y=.65;g.add(l);
