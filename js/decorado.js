@@ -146,46 +146,52 @@ const GYM={W:[],S:[]};
   AR_ADS.forEach(o=>{if(o.userData.c0==null)o.userData.c0=o.material.color.getHex();o.material.color.setHex(gym?0x8f1620:o.userData.c0)});
   PROPS.gimnasio.forEach(o=>{if(o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===56)o.material.color.set(0xc81e28)})}}
 
-// ---- coliseo estilo coliseo deportivo de verdad: piso de madera clara con zonas azules, gradas azules con escaleras amarillas,
-// paredes de ladrillo con ventanas, techo de cerchas rojas con tragaluces y estructuras blancas de basket a los lados ----
-const COL={W:[],S:[]};
-const MAPLE=cvTex(256,256,(x,w,h)=>{x.fillStyle='#e9cfa2';x.fillRect(0,0,w,h);for(let i=0;i<16;i++){x.fillStyle=i%2?'#e4c897':'#efd8b0';x.fillRect(0,i*16,w,15);x.fillStyle='rgba(150,110,60,.18)';for(let k=(i*37)%64;k<w;k+=64)x.fillRect(k,i*16,1,15)}});
-MAPLE.wrapS=MAPLE.wrapT=THREE.RepeatWrapping;MAPLE.repeat.set(4,4);
-{const gw=o=>{o.visible=false;W.add(o);COL.W.push(o);return o},blue=new THREE.MeshLambertMaterial({color:0x1d4fb8}),
-   fl=(geo,x,z,y,mat)=>{const m=new THREE.Mesh(geo,mat||blue);m.rotation.x=-Math.PI/2;m.position.set(x,y||.008,z);return gw(m)};
- // zonas azules: media luna en cada fondo y el círculo central
- [-1,1].forEach(s=>{const m=fl(new THREE.CircleGeometry(6.5,40,0,Math.PI),0,s*9.6);m.rotation.z=s>0?0:Math.PI});
- fl(new THREE.CircleGeometry(1.8,32),0,0,.009);
- const ln=new THREE.MeshBasicMaterial({color:0x1b2a4a});[[.08,30,-8.3,0],[.08,30,8.3,0]].forEach(([w,d,x,z])=>fl(new THREE.PlaneGeometry(w,d),x,z,.009,ln));
- // paredes de ladrillo con ventanas (arriba) y ventanas redondas en los fondos
- const brick=cvTex(128,128,(x,w,h)=>{x.fillStyle='#8a5038';x.fillRect(0,0,w,h);x.fillStyle='#6f3d2a';for(let y=0;y<h;y+=16){x.fillRect(0,y,w,2);for(let k=(y/16%2)*16;k<w;k+=32)x.fillRect(k,y,2,16)}});
- brick.wrapS=brick.wrapT=THREE.RepeatWrapping;brick.repeat.set(10,3);COL.brick=brick;
- const win=new THREE.MeshBasicMaterial({color:0xf2f8ff});
- [-1,1].forEach(s=>{for(let z=-22;z<=22;z+=5.5){const w=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.6),win);w.position.set(s*15.9,9,z);w.rotation.y=-s*Math.PI/2;dAdd('coliseo',w)}
-   const r=new THREE.Mesh(new THREE.CircleGeometry(1.6,24),win);r.position.set(-6,9,s*21.85);r.rotation.y=s>0?Math.PI:0;dAdd('coliseo',r);CAMSIDE.push(r)});
- // techo: cerchas rojas de lado a lado, vigas y tragaluces blancos
- const tr=new THREE.MeshLambertMaterial({color:0xa8262c}),roofY=14;
- for(let z=-22;z<=22;z+=4.4){const b=new THREE.Mesh(new THREE.BoxGeometry(34,.35,.35),tr);b.position.set(0,roofY,z);dAdd('coliseo',b);
-   for(let x=-15;x<=15;x+=3){const d=new THREE.Mesh(new THREE.BoxGeometry(.12,1.6,.12),tr);d.position.set(x,roofY-.8,z);d.rotation.z=(x/3%2?.5:-.5);dAdd('coliseo',d)}
-   const lo=new THREE.Mesh(new THREE.BoxGeometry(34,.2,.2),tr);lo.position.set(0,roofY-1.6,z);dAdd('coliseo',lo)}
- const sky=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});for(let x=-13;x<=13;x+=3.3){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.1,46),sky);p.rotation.x=Math.PI/2;p.position.set(x,roofY+.35,0);dAdd('coliseo',p)}
- const ceil=new THREE.Mesh(new THREE.PlaneGeometry(36,50),new THREE.MeshLambertMaterial({color:0x5a5f6b,side:THREE.DoubleSide}));ceil.rotation.x=Math.PI/2;ceil.position.y=roofY+.45;dAdd('coliseo',ceil);
- // cubo de parlantes en el centro, colgado
- const sp=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.6,1.4),new THREE.MeshLambertMaterial({color:0x22242c}));sp.position.set(0,roofY-2.6,0);dAdd('coliseo',sp);
- const cb=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2,4),new THREE.MeshLambertMaterial({color:0x22242c}));cb.position.set(0,roofY-1,0);dAdd('coliseo',cb);
- // estructuras blancas de basket (las de pie, con brazo) detrás de cada fondo
- [-1,1].forEach(s=>{const g=new THREE.Group(),wm=new THREE.MeshLambertMaterial({color:0xf2f4f8});const base=new THREE.Mesh(new THREE.BoxGeometry(2.4,.6,2),new THREE.MeshLambertMaterial({color:0x1d4fb8}));base.position.y=.3;g.add(base);
-   const col=new THREE.Mesh(new THREE.BoxGeometry(.25,6.5,.25),wm);col.position.set(0,3.5,0);g.add(col);
-   [[-.7,4.2],[.7,4.2]].forEach(([x,y])=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,5,5),wm);d.position.set(x,y,-s*1);d.rotation.x=s*.45;g.add(d)});
-   const arm=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,2.2),wm);arm.position.set(0,6.6,-s*1.1);g.add(arm);
-   const bd=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.6,.05),new THREE.MeshLambertMaterial({color:0xe8f4ff,transparent:true,opacity:.6}));bd.position.set(0,6.4,-s*2.2);g.add(bd);
-   const rim=new THREE.Mesh(new THREE.TorusGeometry(.35,.03,6,18),new THREE.MeshLambertMaterial({color:0xff5a10}));rim.rotation.x=Math.PI/2;rim.position.set(0,5.8,-s*2.6);g.add(rim);
-   g.position.set(0,0,s*19.5);dAdd('coliseo',g);CAMSIDE.push(g)})}
+// ---- coliseo estilo gimnasio de colegio japonés: piso de madera color miel, paredes de madera naranja, ventanas bajas,
+// balcón con baranda a los lados, ventanales altos con cortinas blancas, techo en arco con vigas de metal y escenario con telón al fondo.
+// Sin gradas ni público: es un gimnasio de entrenamiento. ----
+const COL={W:[]};
+const HONEY=cvTex(256,256,(x,w,h)=>{x.fillStyle='#e3a95e';x.fillRect(0,0,w,h);for(let i=0;i<32;i++){x.fillStyle=i%2?'#dfa458':'#e8b066';x.fillRect(0,i*8,w,7);x.fillStyle='rgba(120,70,20,.16)';for(let k=(i*53)%96;k<w;k+=96)x.fillRect(k,i*8,1,7)}});
+HONEY.wrapS=HONEY.wrapT=THREE.RepeatWrapping;HONEY.repeat.set(5,5);
+const PANEL=cvTex(128,128,(x,w,h)=>{x.fillStyle='#d98a45';x.fillRect(0,0,w,h);x.fillStyle='rgba(90,40,10,.25)';for(let k=0;k<w;k+=32)x.fillRect(k,0,2,h);x.fillStyle='rgba(255,220,170,.12)';for(let k=8;k<w;k+=32)x.fillRect(k,0,10,h)});
+PANEL.wrapS=PANEL.wrapT=THREE.RepeatWrapping;PANEL.repeat.set(12,3);
+const CURT=(c1,c2)=>cvTex(128,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);for(let i=0;i<=8;i++)g.addColorStop(i/8,i%2?c1:c2);x.fillStyle=g;x.fillRect(0,0,w,h)});
+{const add=(o,cs)=>{dAdd('coliseo',o);if(cs)CAMSIDE.push(o);return o},L=c=>new THREE.MeshLambertMaterial({color:c}),B=(w,h,d,m,x,y,z,cs)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return add(o,cs)};
+ const trim=L(0x6b3a1e),gray=L(0x8d939e),steel=L(0x4a4f5a),glass=new THREE.MeshBasicMaterial({color:0xeef6ff}),dark=new THREE.MeshBasicMaterial({color:0x1d2230});
+ // zócalo oscuro abajo de las paredes
+ [-1,1].forEach(s=>{B(.2,.5,56,trim,s*15.85,.25,0);B(32,.5,.2,trim,0,.25,s*21.85)});
+ // ventanas bajas (marco oscuro con vidrios) y puertas grises a los lados
+ [-1,1].forEach(s=>{for(let z=-18;z<=18;z+=7){if(Math.abs(z)===4)continue;const f=B(.12,1.1,3,dark,s*15.9,2.3,z);for(let k=-1;k<=1;k++)B(.13,.85,.8,glass,s*15.88,2.3,z+k*.95)}
+   [-4,4].forEach(z=>B(.15,2.6,1.8,gray,s*15.85,1.3,z))});
+ // balcón a los lados con su baranda
+ [-1,1].forEach(s=>{B(1.8,.25,44,L(0xb7bcc6),s*15,5.4,0);for(let z=-21;z<=21;z+=1.2)B(.05,1,.05,steel,s*14.15,6,z);B(.08,.08,44,steel,s*14.15,6.5,0)});
+ // ventanales altos con cortinas blancas
+ const cw=new THREE.MeshLambertMaterial({map:CURT('#ffffff','#dcdfe6'),side:THREE.DoubleSide});
+ [-1,1].forEach(s=>{for(let z=-18;z<=18;z+=6){const c=new THREE.Mesh(new THREE.PlaneGeometry(4.6,3.6),cw);c.position.set(s*15.85,8.1,z);c.rotation.y=-s*Math.PI/2;add(c);B(.14,.15,4.8,steel,s*15.85,10,z)}});
+ // techo en arco: lámina gris y vigas curvas de metal
+ const R=16,rise=5.5,ky=rise/R;{const roof=new THREE.Mesh(new THREE.CylinderGeometry(R,R,50,28,1,true,-Math.PI/2,Math.PI),new THREE.MeshLambertMaterial({color:0x9aa0ab,side:THREE.DoubleSide}));
+   roof.rotation.x=-Math.PI/2;roof.scale.set(1,1,ky);roof.position.y=10;const rg=new THREE.Group();rg.add(roof);add(rg)}
+ for(let z=-22;z<=22;z+=4){const rib=new THREE.Mesh(new THREE.TorusGeometry(R-.15,.16,6,28,Math.PI),steel);rib.scale.set(1,ky,1);rib.position.set(0,10,z);add(rib);
+   const tie=new THREE.Mesh(new THREE.BoxGeometry(2*R-.4,.1,.1),steel);tie.position.set(0,10.05,z);add(tie)}
+ // lámparas colgantes
+ for(let z=-16;z<=16;z+=8)[-6,6].forEach(x=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,.4,10),new THREE.MeshBasicMaterial({color:0xfff6d8}));l.position.set(x,12.6,z);add(l)});
+ // fondo: escenario con telón y cenefa, reloj y parlantes (en los dos fondos; el del lado de la cámara se oculta)
+ [-1,1].forEach(s=>{const z=s*21.8,g=new THREE.Group();g.position.z=z;g.rotation.y=s>0?Math.PI:0;
+   const st=new THREE.Mesh(new THREE.BoxGeometry(14,1.3,2.2),trim);st.position.set(0,.65,1.1);g.add(st);
+   const fr=new THREE.Mesh(new THREE.BoxGeometry(15,6.2,.3),L(0x8a4a22));fr.position.set(0,4.4,.05);g.add(fr);
+   const cu=new THREE.Mesh(new THREE.PlaneGeometry(13.4,4.6),new THREE.MeshLambertMaterial({map:CURT('#c9b48a','#a8916a')}));cu.position.set(0,4.05,.25);g.add(cu);
+   const va=new THREE.Mesh(new THREE.PlaneGeometry(13.4,.9),new THREE.MeshLambertMaterial({map:CURT('#8a2b3a','#6e1f2c')}));va.position.set(0,6.7,.27);g.add(va);
+   const ck=new THREE.Mesh(new THREE.CircleGeometry(.45,20),new THREE.MeshBasicMaterial({color:0xffffff}));ck.position.set(8.8,5.8,.2);g.add(ck);
+   const hd=new THREE.Mesh(new THREE.BoxGeometry(.04,.32,.02),dark);hd.position.set(8.8,5.88,.22);g.add(hd);const hm=new THREE.Mesh(new THREE.BoxGeometry(.24,.04,.02),dark);hm.position.set(8.9,5.8,.22);g.add(hm);
+   [-1,1].forEach(k=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.6,1,.4),L(0xe7e7ea));sp.position.set(k*8.2,4.6,.3);g.add(sp);const dr=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.6,.15),gray);dr.position.set(k*11.5,1.3,.1);g.add(dr)});
+   add(g,true)});
+ // tablero de basket colgado del techo, recogido
+ [-1,1].forEach(s=>{const g=new THREE.Group(),bd=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.5,.06),new THREE.MeshLambertMaterial({color:0xe8f4ff,transparent:true,opacity:.6}));bd.position.set(0,11.6,0);g.add(bd);
+   [-.9,.9].forEach(x=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,3,5),steel);r.position.set(x,13.6,0);g.add(r)});g.position.z=s*18;add(g,true)});
+ // postes de la red rojos y acolchados
+ COL.posts=[-5.3,5.3].map(x=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,1.6,12),L(0xc8202a));p.position.set(x,.8,0);p.visible=false;W.add(p);COL.W.push(p);return p})}
 {const _aa=applyArena;applyArena=function(){_aa();const col=GAME!=='playa'&&ARN[arenaKey(GAME)]==='coliseo';
   COL.W.forEach(o=>o.visible=col);DECO.beams.forEach(c=>c.visible=false);
-  if(col){floorM.material.map=MAPLE;floorM.material.color.set(0xe0c49a);floorM.material.needsUpdate=true;courtM.material.map=MAPLE;courtM.material.color.set(0xeed2a4);courtM.material.needsUpdate=true;lineM.color.set(0xffffff);
-    AR_W.forEach(o=>{o.material.map=COL.brick;o.material.color.set(0xffffff);o.material.needsUpdate=true});
-    AR_STANDS.forEach((o,i)=>{if(!o.material||!o.material.color||o.isInstancedMesh||!o.geometry||o.geometry.type!=='BoxGeometry')return;if(o.userData.c0==null)o.userData.c0=o.material.color.getHex();o.material.color.setHex(i%5===2?0xf2c230:(i%2?0x2f6fd6:0x3f86e8))});
-    AR_ADS.forEach(o=>{if(o.userData.c0==null)o.userData.c0=o.material.color.getHex();o.material.color.setHex(0xd9d4c8)});
-    AR_BAN.forEach(o=>o.visible=false);AR_DOTS.forEach(o=>o.visible=false)}
-  else{AR_W.forEach(o=>{if(o.material.map){o.material.map=null;o.material.needsUpdate=true}});if(courtM.material.map===MAPLE){courtM.material.map=null;courtM.material.needsUpdate=true}if(floorM.material.map===MAPLE){floorM.material.map=null;floorM.material.needsUpdate=true}}}}
+  if(col){floorM.material.map=HONEY;floorM.material.color.set(0xf2c58c);floorM.material.needsUpdate=true;courtM.material.map=HONEY;courtM.material.color.set(0xf2c58c);courtM.material.needsUpdate=true;lineM.color.set(0xffffff);
+    AR_W.forEach(o=>{o.material.map=PANEL;o.material.color.set(0xffffff);o.material.needsUpdate=true});
+    [AR_STANDS,AR_ADS,AR_BAN,AR_DOTS].forEach(l=>l.forEach(o=>o.visible=false));crowdOn=false}
+  else{AR_W.forEach(o=>{if(o.material.map){o.material.map=null;o.material.needsUpdate=true}});[courtM,floorM].forEach(m=>{if(m.material.map===HONEY){m.material.map=null;m.material.needsUpdate=true}})}}}

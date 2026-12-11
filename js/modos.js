@@ -6,7 +6,7 @@ const MODES=[
  {g:'seis',t:'6 vs 6',d:'Como el voley de verdad, cancha gigante',tags:[['Especial','m'],['6 vs 6','m'],['En línea','o']],ar:'noche',c:['#7cf29a','#1f8a8a']},
  {g:'playa',t:'Playa 2 vs 2',d:'Arena, sol y mucho viento',tags:[['Playa','m'],['2 vs 2','m'],['En línea','o']],ar:'playa',c:['#ffd23f','#ff8a3c']}];
 const ARTAG={coliseo:[['Público','m'],['Clásico','o']],gimnasio:[['Bajo techo','m'],['Madera','o']],noche:[['Noche','m'],['Luces','o']],azotea:[['Atardecer','m'],['Ciudad','o']],playa:[['Sol','m'],['Arena','o']],atardecer:[['Atardecer','m'],['Mar','o']]};
-const ARDESC={coliseo:'Gradas llenas y mucho ruido',gimnasio:'Piso de madera y tableros de basket',noche:'Postes de luz y la ciudad encendida',azotea:'En lo alto de un edificio al atardecer',playa:'Arena, palmeras y sombrillas',atardecer:'El sol cayendo sobre el mar'};
+const ARDESC={coliseo:'Gimnasio de colegio con escenario',gimnasio:'Piso de madera y tableros de basket',noche:'Postes de luz y la ciudad encendida',azotea:'En lo alto de un edificio al atardecer',playa:'Arena, palmeras y sombrillas',atardecer:'El sol cayendo sobre el mar'};
 const ARC={coliseo:['#5f7bff','#2a3a9a'],gimnasio:['#ffb15c','#c86a1e'],noche:['#3a4f9a','#121a40'],azotea:['#ff8a6b','#7a3ca8'],playa:['#7fd6ff','#ffcf6b'],atardecer:['#ff9a6b','#5a4fc4']};
 const MART={};let martBusy=false;
 const mRT=new THREE.WebGLRenderTarget(420,300),mCam=new THREE.PerspectiveCamera(42,420/300,.1,200),mPix=new Uint8Array(420*300*4),mCv=document.createElement('canvas');mCv.width=420;mCv.height=300;

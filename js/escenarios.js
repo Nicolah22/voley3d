@@ -46,7 +46,7 @@ function applyArena(){fitProps();const pl=GAME==='playa',a=ARN[arenaKey(GAME)]||
   show(AR_W,!pl&&(a==='coliseo'||a==='gimnasio'));show(AR_ADS,!pl&&a!=='azotea');show(AR_DOTS,!pl&&a==='coliseo');show(AR_STANDS,!pl&&(a==='coliseo'||a==='gimnasio'));show(AR_BAN,!pl&&a==='coliseo');
   crowdOn=!pl&&(a==='coliseo'||a==='gimnasio');
   const fm=floorM.material;fm.map=a==='gimnasio'?WOOD:null;fm.needsUpdate=true;
-  const T_={coliseo:{fl:0xe0c49a,ct:0xeed2a4,ln:0xffffff,bg:0xd8e2ee,fn:40,ff:95,sun:.85,sc:0xffffff,he:.7,w:0xffffff},
+  const T_={coliseo:{fl:0xf2c58c,ct:0xf2c58c,ln:0xffffff,bg:0xe9d6bf,fn:40,ff:95,sun:.85,sc:0xfff2dc,he:.75,w:0xffffff},
     gimnasio:{fl:0xd9c0a0,ct:0xc8783a,ln:0xffffff,bg:0xc9d3e4,fn:36,ff:80,sun:.75,sc:0xffffff,he:.75,w:0xd5d8de},
     noche:{fl:0x262b3d,ct:0x2f6fd6,ln:0xffffff,bg:0x05070f,fn:30,ff:75,sun:.55,sc:0xc9d6ff,he:.5,w:0x20274a},
     azotea:{fl:0x8a909c,ct:0xd9503f,ln:0xffffff,bg:SKY.azotea,fg:0xff9a7a,fn:34,ff:95,sun:.95,sc:0xffc48a,he:.7,w:0x20274a},
