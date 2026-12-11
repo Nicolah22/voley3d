@@ -11,15 +11,23 @@ function blockerFor(t,X){const c=T[t].filter(p=>!isH(p));if(!c.length)return nul
 function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6*VK,0,dz/l*6.6*VK);p.dashCd=.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
 let badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
 // rotación real: todos sacan en orden (IA incluida); el que saca sigue mientras su equipo gane; al recuperar el saque rota al siguiente
+// ---- rotación real de posiciones: al recuperar el saque todo el equipo gira una posición en sentido horario
+// (adelante derecha → atrás derecha → atrás izquierda → adelante izquierda...). Saca el que queda atrás a la derecha.
+function rotOrder(t){const F=FORMS[FORM[t]],n=T[t].length,a=[];for(let i=0;i<n;i++){const b=F.bases[i]||[0,4.5];a.push([i,Math.atan2(4.5-b[1],b[0])])}return a.sort((x,y)=>y[1]-x[1]).map(x=>x[0])}
+function srvSlot(t){const F=FORMS[FORM[t]];let best=0,bv=-9;T[t].forEach((_,i)=>{const b=F.bases[i]||[0,4.5],an=Math.atan2(4.5-b[1],b[0]);const v=an<=0?an:-9+an*.01;if(v>bv){bv=v;best=i}});return best}
+function rotTeam(t){const n=T[t].length;if(n<2)return;const o=rotOrder(t),old=T[t].slice();for(let k=0;k<n;k++)T[t][o[(k+1)%n]]=old[o[k]];
+  setForm(t,FORM[t]);const F=FORMS[FORM[t]];
+  HU.forEach(h=>{if(!h.active||h.team!==t||!h.p)return;const s=T[t].indexOf(h.p);if(s<0)return;h.slot=s;try{sayH('🔄 Rotación: ahora juegas '+(F.pos[s]||'otra posición').toLowerCase(),h)}catch(e){}})}
 const SRVORD=n=>n===2?[1,0]:n===3?[1,0,2]:n===4?[1,0,3,2]:[1,4,2,3,0,5];
 function setupServe(team){
+  if(SRVM==='real'&&!tut&&srvPrev>=0&&srvPrev!==team){rotTeam(team);srvPrev=-2-team}
   serveTeam=team;st='serve';fx('s','whi');rallyN=0;rallyHum=-1;HU.forEach(h=>h.ask=0);if(WXK==='viento'&&Math.random()<.5){newWind();updWindUI()}B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=roles.spot=null;lastP=null;blockWatch=null;
   T.forEach(t=>t.forEach(p=>{p.pos.copy(p.base);p.y=p.vy=0;p.tgt=p.base.clone();p.jumpAt=0;p.dashT=p.recT=0;p.b.rotation.x=0;p.hitT=0}));
   bindHumans();
   HU.forEach(h=>{if(!h.active||!h.p)return;const t=h.team;h.mine=false;h.charging=false;h.savedPow=0;h.attackPow=0;h.hitBuf=0;h.meterT=0;h.aimUsed=false;h.sAim.set(0,0,t?5.8:-5.8);h.fxPos=Math.random()<.5?rnd(.05,.12):rnd(.88,.95)});
   let sh=null;
-  if(SRVM==='real'&&!tut){const o=SRVORD(T[team].length);if(srvDone[team]&&srvPrev!==team)srvIdx[team]=(srvIdx[team]+1)%o.length;srvDone[team]=true;srvPrev=team;
-    server=T[team][o[srvIdx[team]%o.length]]||T[team][0];sh=server.hum&&server.hum.active?server.hum:null;
+  if(SRVM==='real'&&!tut){srvDone[team]=true;srvPrev=team;
+    server=T[team][srvSlot(team)]||T[team][0];sh=server.hum&&server.hum.active?server.hum:null;
     if(!sh&&teamHas(team))say('Saca '+(NAMES[team][server.slot]||'la IA')+' (rotación)',team)}
   else{const hs=humansOf(team);if(hs.length){sh=hs[srvRot[team]%hs.length];srvRot[team]++}server=sh?sh.p:T[team][0]}
   server.pos.set(server.base.x,0,team?-9.8:9.8);server.tgt=server.pos.clone();
