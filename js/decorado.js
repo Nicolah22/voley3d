@@ -38,7 +38,7 @@ function drawBoards(){const sc=mode==='guest'?gS.sc:score;if(!sc)return;const ss
   const m=new THREE.MeshBasicMaterial({color:cols[i],transparent:true,opacity:.08,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
   const c=new THREE.Mesh(new THREE.ConeGeometry(2.8,15,18,1,true),m),L=new THREE.Vector3(x*.6,11,z*.6),d=L.clone().sub(new THREE.Vector3(x*.15,0,z*.15)).normalize();c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().negate());c.position.copy(L).addScaledVector(d,-7.5);c.userData.ph=i*1.7;dAdd('coliseo',c);DECO.beams.push(c);CAMSIDE.push(c)})}
 // ---- gimnasio: banderines en las paredes y ventanas altas ----
-{const fc=[0xff5d5d,0xffd23f,0x3fbfff,0x7cf29a,0xc98bff];[-1,1].forEach(s=>{for(let z=-20;z<=20;z+=1.3){const f=new THREE.Mesh(new THREE.ConeGeometry(.35,.7,3),dB(fc[Math.round((z+20)/1.3)%5]));f.rotation.z=Math.PI;f.position.set(s*15.7,6.7-.2*Math.cos(z*.9),z);dAdd('gimnasio',f)}
+{[-1,1].forEach(s=>{
    for(let z=-16;z<=16;z+=8){const w=new THREE.Mesh(new THREE.PlaneGeometry(4.5,2.2),new THREE.MeshBasicMaterial({color:0xe8f6ff,fog:false}));w.position.set(s*15.9,8.5,z);w.rotation.y=-s*Math.PI/2;dAdd('gimnasio',w)}})}
 // ---- noche: estrellas y luna ----
 {const n=420,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,e=rnd(.12,1.35),r=95;pos[i*3]=Math.cos(a)*Math.cos(e)*r;pos[i*3+1]=Math.sin(e)*r;pos[i*3+2]=Math.sin(a)*Math.cos(e)*r}
@@ -112,3 +112,36 @@ const SHORE=-31;{const sm=new THREE.MeshLambertMaterial({color:0xcfa76a}),sand=n
 {const _dt=decorTick;decorTick=function(dt,t){_dt(dt,t);if(GAME!=='playa'||!DECO.foam)return;
   DECO.foam.forEach(f=>{const k=((t*.25+f.userData.ph/6.3)%1);f.position.z=SHORE-3+k*3.4;f.material.opacity=Math.sin(k*Math.PI)*.8;f.scale.y=1+k});
   DECO.boats.forEach(b=>{b.position.y=Math.sin(t*1.2+b.userData.ph)*.15;b.rotation.z=Math.sin(t*.9+b.userData.ph)*.06})}}
+
+// ---- gimnasio estilo coliseo escolar: piso de madera también en la cancha, líneas rojas de basket, franja roja alrededor,
+// paredes claras con colchonetas rojas, tableros de vidrio colgados del techo, gradas rojas y un carrito de balones ----
+const GYM={W:[],S:[]};
+{const red=new THREE.MeshBasicMaterial({color:0xc81e28}),gw=o=>{o.visible=false;W.add(o);GYM.W.push(o);return o},fl=(geo,x,z,y,rz)=>{const m=new THREE.Mesh(geo,red);m.rotation.x=-Math.PI/2;if(rz)m.rotation.z=rz;m.position.set(x,y||.012,z);return gw(m)};
+ // franja roja alrededor de la zona de juego
+ [[17,1.6,0,-12.3],[17,1.6,0,12.3],[1.6,26.2,-7.7,0],[1.6,26.2,7.7,0]].forEach(([w,d,x,z])=>fl(new THREE.PlaneGeometry(w,d),x,z,.008));
+ // líneas de basket en rojo (debajo de las blancas del voley)
+ fl(new THREE.RingGeometry(1.75,1.85,40),0,0);[-1,1].forEach(s=>{fl(new THREE.RingGeometry(6.2,6.32,48,1,s>0?Math.PI:0,Math.PI),0,s*10.4);
+   [[4.9,.1,0,s*(10.4-5.8)],[.1,5.8,-2.45,s*(10.4-2.9)],[.1,5.8,2.45,s*(10.4-2.9)]].forEach(([w,d,x,z])=>fl(new THREE.PlaneGeometry(w,d),x,z));fl(new THREE.RingGeometry(1.75,1.85,32,1,s>0?Math.PI:0,Math.PI),0,s*(10.4-5.8))});
+ // carrito de balones (bolsa negra sobre patas cruzadas) al lado de la cancha
+ {const g=new THREE.Group(),mt=new THREE.MeshLambertMaterial({color:0xc9ccd4});[[-1,-1],[1,-1]].forEach(([a])=>{[-1,1].forEach(b=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.25,5),mt);l.position.set(a*.3,.5,0);l.rotation.x=b*.6;g.add(l)})});
+  const bag=new THREE.Mesh(new THREE.CylinderGeometry(.62,.45,.4,6,1,true),new THREE.MeshLambertMaterial({color:0x15151c,side:THREE.DoubleSide}));bag.position.y=1.05;bag.scale.z=.7;g.add(bag);
+  const bt=cvTex(32,32,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#d8343c';x.fillRect(0,0,w,h/3);x.fillStyle='#2346a8';x.fillRect(0,h*2/3,w,h/3)});
+  [[-.25,0],[.2,.08],[0,-.18],[.05,.2]].forEach(([a,b])=>{const ba=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshLambertMaterial({map:bt}));ba.position.set(a,1.22,b);ba.rotation.set(Math.random()*3,Math.random()*3,0);g.add(ba)});
+  g.position.set(-6.6,0,-4.5);gw(g)}
+ // colchonetas rojas en las paredes del fondo y una puerta
+ const pad=new THREE.MeshLambertMaterial({color:0x8f1620});[-1,1].forEach(s=>{const p=new THREE.Mesh(new THREE.BoxGeometry(7,2.6,.2),pad);p.position.set(4,1.4,s*21.85);dAdd('gimnasio',p);
+   const d=new THREE.Mesh(new THREE.BoxGeometry(2.2,3.2,.2),new THREE.MeshLambertMaterial({color:0x9aa0ab}));d.position.set(-6,1.6,s*21.85);dAdd('gimnasio',d)});
+ // tableros: vidrio con marco, cuadro y aro naranja, red blanca y estructura colgando del techo
+ PROPS.gimnasio.slice(0,2).forEach(g=>{const s=Math.sign(g.position.z);g.children.slice().forEach(c=>g.remove(c));
+   const glass=new THREE.Mesh(new THREE.BoxGeometry(3.2,2.1,.06),new THREE.MeshLambertMaterial({color:0xe8f4ff,transparent:true,opacity:.55}));glass.position.set(0,6.9,0);g.add(glass);
+   const fr=new THREE.MeshLambertMaterial({color:0xe04a1a});[[3.3,.1,0,7.95],[3.3,.1,0,5.85],[.1,2.1,-1.6,6.9],[.1,2.1,1.6,6.9]].forEach(([w,h,x,y])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.1),fr);b.position.set(x,y,0);g.add(b)});
+   [[1.2,.06,0,7.0],[1.2,.06,0,6.3],[.06,.76,-.6,6.65],[.06,.76,.6,6.65]].forEach(([w,h,x,y])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.08),fr);b.position.set(x,y,-s*.04);g.add(b)});
+   const rim=new THREE.Mesh(new THREE.TorusGeometry(.42,.035,6,22),new THREE.MeshLambertMaterial({color:0xff5a10}));rim.rotation.x=Math.PI/2;rim.position.set(0,6.05,-s*.5);g.add(rim);
+   const net=new THREE.Mesh(new THREE.CylinderGeometry(.42,.26,.6,12,3,true),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true}));net.position.set(0,5.72,-s*.5);g.add(net);
+   const bk=new THREE.MeshLambertMaterial({color:0x1d1f26});const v=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,4.2,6),bk);v.position.set(0,10.1,s*.25);g.add(v);
+   [-1,1].forEach(k=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,4.6,5),bk);d.position.set(k*1.1,10.2,s*.6);d.rotation.z=k*.5;g.add(d)})});}
+{const _aa=applyArena;applyArena=function(){_aa();const gym=GAME!=='playa'&&ARN[arenaKey(GAME)]==='gimnasio';
+  GYM.W.forEach(o=>o.visible=gym);courtM.material.map=gym?WOOD:null;if(gym)courtM.material.color.set(0xe6c49a);courtM.material.needsUpdate=true;
+  AR_STANDS.forEach((o,i)=>{if(!o.material||!o.material.color||o.isInstancedMesh||!o.geometry||o.geometry.type!=='BoxGeometry')return;if(o.userData.c0==null)o.userData.c0=o.material.color.getHex();o.material.color.setHex(gym?(i%2?0xb3202a:0xd02a34):o.userData.c0)});
+  AR_ADS.forEach(o=>{if(o.userData.c0==null)o.userData.c0=o.material.color.getHex();o.material.color.setHex(gym?0x8f1620:o.userData.c0)});
+  PROPS.gimnasio.forEach(o=>{if(o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===56)o.material.color.set(0xc81e28)})}}
