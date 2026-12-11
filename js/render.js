@@ -42,8 +42,8 @@ function render(dt){
   if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;
     if(czTab==='win'){p.g.position.set(p.pos.x,0,p.pos.z);celebrate(p,CUS.cel||0,t,custRot)}else{gsc(p.g,1);p.b.rotation.set(0,0,0);p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0)}czStage(p,true);
     if(czTab==='ball'){setBall(CUS.ball||0);ball.visible=true;ball.position.set(p.pos.x+.75,1.25+Math.abs(Math.sin(t*3.2))*.7,p.pos.z+.35)}
-    const gp=p.g.getWorldPosition(tv2);cam.fov=por?50:34;cam.updateProjectionMatrix();cam.position.set(gp.x+(por?0:.85),gp.y+(por?1.5:1.4),gp.z+(por?5.6:4.4));
-    cam.lookAt(gp.x+(por?0:.85),gp.y+(por?-.35:1.1),gp.z)}else czStage(null,false);
+    const gp=p.g.getWorldPosition(tv2);cam.fov=por?50:34;cam.updateProjectionMatrix();cam.position.set(gp.x+(por?0:.85),por?1.5:1.4,gp.z+(por?5.6:4.4)); // altura fija: las celebraciones con salto no mueven la cámara
+    cam.lookAt(gp.x+(por?0:.85),por?-.35:1.1,gp.z)}else czStage(null,false);
   renderer.render(scene,cam);
 }
 let custRot=0,camZ=0,CAMF=true;try{CAMF=localStorage.getItem('v3d_cam')!=='0'}catch(e){}

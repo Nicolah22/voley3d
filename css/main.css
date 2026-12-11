@@ -351,3 +351,9 @@ body.mz #emoB,body.cv #emoB{visibility:hidden}
 .lgn{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid var(--rc)}.lgn span{font-size:30px}.lgn b{display:block;font-size:16px}.lgn small{display:block;font-size:12px;opacity:.8}
 .csg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
 .cst{background:rgba(255,255,255,.08);border-radius:12px;padding:6px 8px;text-align:center}.cst i{font-style:normal;font-size:18px;display:block;line-height:1.1}.cst b{display:block;font-size:20px;color:#ffe14d;line-height:1.15}.cst small{display:block;font-size:11px;opacity:.8;line-height:1.15}
+
+/* personalizar: aleatorio pequeño arriba y nombre abajo para que no tape al personaje */
+.czT #crnd{width:40px;height:36px;border-radius:10px;font-size:20px;padding:0;cursor:pointer;flex:none;background:rgba(20,30,110,.75);border:2px solid rgba(255,255,255,.35);transform:none}
+#czCo+#crnd{margin-left:6px}
+.czTag{bottom:12px!important;left:calc(50% + 70px)!important;z-index:2}.czTag b{font-size:15px;padding:2px 16px}.czTag span{font-size:11.5px;padding:1px 14px}
+@media (max-width:759px){.czTag{left:50%!important;bottom:60px!important}}
