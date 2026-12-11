@@ -73,5 +73,5 @@ function carsTick(dt){if(!barrio||!barrio.visible)return;CARS.forEach(c=>{const 
 // ---- Acantilados de la playa: rocas de "Little Private Beach" de Carson Lam (Poly Pizza, CC-BY) detrás de la cancha ----
 loadGLB('assets/modelos/acantilado.glb',{only:['mat15','mat10']}).catch(()=>loadGLB('https://nicolah22.github.io/voley3d/assets/modelos/acantilado.glb',{only:['mat15','mat10']})).then(M=>{
   const b=new THREE.Box3().setFromObject(M),c=b.getCenter(new THREE.Vector3()),w=new THREE.Group();M.position.set(-c.x,-b.min.y-.0,-c.z);w.add(M);const h=b.max.y-b.min.y||1;
-  [[0,-33,7.5,0],[-25,-18,6,Math.PI/2.2],[25,-20,5.5,-Math.PI/2.4]].forEach(([x,z,hh,ry])=>{const m=w.clone(),k=hh/h;m.scale.setScalar(k);m.position.set(x,-.6,z);m.rotation.y=ry;m.visible=GAME==='playa';scene.add(m);BEACH.push(m)});
+  [[-34,-30,8,Math.PI/2.2],[36,-28,7,-Math.PI/2.4]].forEach(([x,z,hh,ry])=>{const m=w.clone(),k=hh/h;m.scale.setScalar(k);m.position.set(x,-.6,z);m.rotation.y=ry;m.visible=GAME==='playa';scene.add(m);BEACH.push(m)});
   if(typeof applyArena==='function')applyArena()}).catch(e=>console.warn('acantilado',e));

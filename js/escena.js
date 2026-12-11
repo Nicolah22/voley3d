@@ -34,7 +34,7 @@ box(26,.8,.2,0x1f8f5a,0,.4,-13),box(26,.8,.2,0x1f8f5a,0,.4,13),box(.2,.8,26,0x1f
  const pts=new THREE.Points(g,new THREE.PointsMaterial({size:3,sizeAttenuation:false,vertexColors:true}));scene.add(pts);ARENA.push(pts);}
 // playa: mar, palmeras y sombrillas (ocultos en cancha)
 const BEACH=[],PALMS=[];
-{const sea=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:0x2a9fd6}));sea.rotation.x=-Math.PI/2;sea.position.y=-.05;scene.add(sea);BEACH.push(sea);
+{const sea=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:0x2a9fd6,fog:false}));sea.rotation.x=-Math.PI/2;sea.position.y=-.05;scene.add(sea);BEACH.push(sea);
  const palm=(x,z,s)=>{const gp=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.28*s,5*s,8),mat(0x8a5a2b));tr.position.y=2.5*s;tr.rotation.z=.12;gp.add(tr);
    for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(.35*s,2.6*s,4),mat(0x2f9e44));l.position.set(Math.cos(i)*1.1*s+.3,5*s,Math.sin(i)*1.1*s);l.rotation.set(Math.sin(i)*1.2,0,Math.PI/2+Math.cos(i)*1.2);gp.add(l)}
    gp.position.set(x,0,z);gp.userData.s=s;gp.traverse(m=>m.castShadow=true);scene.add(gp);BEACH.push(gp);PALMS.push(gp)};

@@ -84,3 +84,17 @@ function decorTick(dt,t){if(!cam)return;
       g.children.forEach(w=>w.rotation.z=w.userData.k*(.3+Math.sin(t*6+u.a)*.35))});
     DECO.clouds.forEach(c=>{c.position.x+=c.userData.sp*dt;if(c.position.x>90)c.position.x=-90})}}
 applyArena();
+
+// ---- playa de verdad: arena hacia todos lados y el mar solo al fondo (detrás del rival), con orilla y espuma ----
+const SHORE=-31;{const sm=new THREE.MeshLambertMaterial({color:0xcfa76a}),sand=new THREE.Mesh(new THREE.PlaneGeometry(420,330),sm);sand.rotation.x=-Math.PI/2;sand.position.set(0,-.02,SHORE+165);sand.receiveShadow=true;BEACH.push(sand);scene.add(sand);
+ const wet=new THREE.Mesh(new THREE.PlaneGeometry(420,5),new THREE.MeshLambertMaterial({color:0xb8925a}));wet.rotation.x=-Math.PI/2;wet.position.set(0,-.015,SHORE+2.5);BEACH.push(wet);scene.add(wet);
+ const shal=new THREE.Mesh(new THREE.PlaneGeometry(420,14),new THREE.MeshBasicMaterial({color:0x5fd6dc,fog:false}));shal.rotation.x=-Math.PI/2;shal.position.set(0,-.04,SHORE-7);BEACH.push(shal);scene.add(shal);
+ const fm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false});DECO.foam=[0,1,2].map(i=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(420,.9),fm.clone());f.rotation.x=-Math.PI/2;f.position.set(0,-.01,SHORE-1);f.userData.ph=i*2.1;BEACH.push(f);scene.add(f);return f});
+ DECO.sand=sm;DECO.shal=shal;
+ // botecitos a lo lejos en el mar
+ DECO.boats=[[-30,-75],[22,-95],[55,-70]].map(([x,z],i)=>{const g=new THREE.Group(),h=new THREE.Mesh(new THREE.BoxGeometry(3,.8,1.2),dM(0xffffff));h.position.y=.3;g.add(h);
+   const sl=new THREE.Mesh(new THREE.ConeGeometry(1.1,3.2,3),dM([0xff5d5d,0xffd23f,0x3fbfff][i]));sl.position.set(.2,2.1,0);sl.scale.z=.15;g.add(sl);g.position.set(x,0,z);g.userData.ph=i;BEACH.push(g);scene.add(g);return g})}
+{const _aa=applyArena;applyArena=function(){_aa();if(GAME==='playa'){DECO.sand.color.copy(floorM.material.color);const a=ARN[arenaKey(GAME)];DECO.shal.material.color.set(a==='atardecer'?0x8a8fc8:0x5fd6dc)}}}
+{const _dt=decorTick;decorTick=function(dt,t){_dt(dt,t);if(GAME!=='playa'||!DECO.foam)return;
+  DECO.foam.forEach(f=>{const k=((t*.25+f.userData.ph/6.3)%1);f.position.z=SHORE-3+k*3.4;f.material.opacity=Math.sin(k*Math.PI)*.8;f.scale.y=1+k});
+  DECO.boats.forEach(b=>{b.position.y=Math.sin(t*1.2+b.userData.ph)*.15;b.rotation.z=Math.sin(t*.9+b.userData.ph)*.06})}}
