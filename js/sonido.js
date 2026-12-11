@@ -37,12 +37,14 @@ function snd(k,a){if(!SND||!ac||!sInit())return;const t=sNow()+.005;try{
   else if(k==='win'){sWhistle(t,.6);sCrowd(t+.3,.3,3.2,false);[523,659,784,1047,784,1047].forEach((f,i)=>sOsc('triangle',f,0,t+.5+i*.13,i===5?.6:.16,.16))}
   else if(k==='lose'){sWhistle(t,.6);[392,349,330,262].forEach((f,i)=>sOsc('triangle',f,0,t+.6+i*.22,.3,.12))}
   else if(k==='click'){sOsc('sine',880,660,t,.05,.12)}
+  else if(k==='beat'){const v=a===2?.75:.55;sOsc('sine',58,40,t,.13,v);sOsc('sine',54,38,t+.17,.12,v*.7)}// latido en los puntos de presión
   else if(k==='sel'){sOsc('sine',660,990,t,.08,.12)}
 }catch(e){}}
 // ---- público de fondo durante el partido y música del menú ----
 const MCH=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],MBASS=[131,110,87,98];
 function sTick(){if(!ac||!sInit())return;const t=sNow(),inMatch=mode!=='menu'&&!tut;
   if(SND&&inMatch&&!sAmb){sAmbG=ac.createGain();sAmbG.gain.value=0;sAmbG.gain.linearRampToValueAtTime(.035,t+1.5);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type='bandpass';f.frequency.value=650;f.Q.value=.6;s.connect(f).connect(sAmbG).connect(sMaster);s.start();sAmb=s}
+  if(sAmbG&&sAmb)sAmbG.gain.setTargetAtTime(PRESS&&st==='serve'?.006:.035,t,.35);// el público se calla en los puntos de presión
   else if(sAmb&&(!SND||!inMatch)){const s=sAmb;sAmbG.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{try{s.stop()}catch(e){}},500);sAmb=null}
   const rainOn=SND&&inMatch&&(WXK==='lluvia'||WXK==='viento');
   if(rainOn&&!sRain){sRainG=ac.createGain();sRainG.gain.value=0;sRainG.gain.linearRampToValueAtTime(WXK==='lluvia'?.06:.04,t+1.2);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type=WXK==='lluvia'?'highpass':'lowpass';f.frequency.value=WXK==='lluvia'?2500:500;s.connect(f).connect(sRainG).connect(sMaster);s.start();sRain=s}

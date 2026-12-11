@@ -16,7 +16,7 @@ function viewFor(h){if(!h||!h.p)return null;const t=h.team;
   if(st==='play'&&h.mine&&touches===2&&poss===t&&roles.spot){v.sm=[r2(roles.spot.x),r2(roles.spot.z)];const a=aimTarget(h);v.rt=[r2(a.x),r2(a.z)]}
   if(st==='play'&&h.mine&&poss===t&&touches===1)v.sd=1;
   if(st==='play'&&h.mine&&poss===t&&touches===2)v.ad=1;
-  if(st==='serve'&&server===h.p){v.am=[r2(h.sAim.x),r2(h.sAim.z)];v.sv=r2(h.meterV);v.fp=r2(h.fxPos)}
+  if(st==='serve'&&server===h.p){v.am=[r2(h.sAim.x),r2(h.sAim.z)];v.sv=r2(h.meterV);v.fp=r2(h.fxPos);v.gz=r2(gzOf(h,h.serveKind)*1000)/1000;v.spm=r2(spOf(h,h.serveKind)/SP[h.serveKind]);v.rch=h.racha||0;v.pr=pressLv()}
   if(st==='play'&&(h.charging||h.savedPow>0)&&!(poss===t&&touches===1&&h.mine)&&!(poss===t&&touches===2&&roles.hitter!==h.p))v.cg=[r2(h.charging?Math.max(chg(h),h.savedPow):h.savedPow),h.charging?1:0];
   return v;
 }
@@ -32,7 +32,7 @@ function applyView(v,dt){
   if(v.rt){[retM,retO,retD].forEach(m=>{m.visible=true;m.position.x=v.rt[0];m.position.z=v.rt[1]})}else retM.visible=retO.visible=retD.visible=false;
   if(v.am){aimM.visible=true;aimM.position.set(v.am[0],.03,v.am[1])}else aimM.visible=false;
   // saque
-  if(v.sv!=null){setUI('srv','display','flex');setUI('mx','left',(v.fp*100)+'%');let mvv=v.sv;if(mode==='guest'){gMeterT+=dt;mvv=1-Math.abs(((gMeterT*SP[v.sk])%2)-1);gMeter=mvv}
+  if(v.sv!=null){setUI('srv','display','flex');setUI('mx','left',(v.fp*100)+'%');let mvv=v.sv;if(mode==='guest'){gMeterT+=dt;mvv=1-Math.abs(((gMeterT*SP[v.sk]*(v.spm||1))%2)-1);gMeter=mvv}
     setUI('needle','left',(Math.round(mvv*200)/2)+'%')}else{setUI('srv','display','none');gMeterT=0}
   // fuerza
   if(v.cg){setUI('chg','display','flex');setUI('chgf','width',Math.round(v.cg[0]*100)+'%');setTxt('chgl',v.cg[1]?'Fuerza':'Fuerza lista')}else setUI('chg','display','none');
@@ -42,7 +42,7 @@ function applyView(v,dt){
     document.querySelectorAll('#fbar [data-f]').forEach(b=>{b.classList.toggle('sel',b.dataset.f===v.f);b.style.display=FL(GAME).includes(b.dataset.f)?'':'none'});
     document.querySelectorAll('#fbar [data-s]').forEach(b=>{const l=FORMS[v.f].pos[+b.dataset.s];b.textContent=l||'';b.style.display=l?'':'none';b.classList.toggle('sel',+b.dataset.s===v.sl)});
     $('fbar').firstElementChild.style.display=v.f==='P'||v.cp===0||tut?'none':'flex';
-    document.querySelectorAll('.kinds button').forEach(b=>b.classList.toggle('sel',b.dataset.k===v.sk));$('mg').style.width=(GZ[v.sk]*200)+'%'}
+    document.querySelectorAll('.kinds button').forEach(b=>b.classList.toggle('sel',b.dataset.k===v.sk));$('mg').style.width=((v.gz||GZ[v.sk])*200)+'%';$('srv').classList.toggle('hot',(v.rch||0)>=2);$('srv').classList.toggle('pres',!!v.pr)}
   drawZones(LT,v.f,v.sl);
   setUI('setc','display',v.sd?'grid':'none');setUI('aimc','display',v.ad?'block':'none');
   if(v.sd){const ax=aimV.used?aimV.x:0,ay=aimV.used?aimV.y:0,sel=ay>.45?'d':ay<-.45?'u':ax<-.35?'l':ax>.35?'r':'';if(sel!==UIc.setSel){UIc.setSel=sel;document.querySelectorAll('#setc [data-c]').forEach(e=>e.classList.toggle('on',e.dataset.c===sel))}}

@@ -6,7 +6,8 @@ function step(dt){
   HU.forEach(h=>h.active&&preHuman(h,dt));
   if(st==='serve'){
     const h=server.hum;
-    if(h){h.meterT+=dt;h.meterV=1-Math.abs(((h.meterT*SP[h.serveKind])%2)-1);
+    if(PRESS){beatT-=dt;if(beatT<=0){beatT=PRESS===2?.62:.8;fx('s','beat',PRESS)}}
+    if(h){h.meterT+=dt;h.meterV=1-Math.abs(((h.meterT*spOf(h,h.serveKind))%2)-1);
       h.sAim.x=clamp(h.sAim.x+h.inp.x*6*dt,-4.2,4.2);h.sAim.z=serveTeam?clamp(h.sAim.z+h.inp.z*6*dt,2,8.6):clamp(h.sAim.z+h.inp.z*6*dt,-8.6,-2)}
     else{pause-=dt;if(pause<=0)doServe(null)}
     if(st==='serve'){const sg=serveTeam?-1:1;B.p.set(server.pos.x+.3*sg,1.5+Math.abs(Math.sin(gt*4))*.5,server.pos.z-.3*sg)}

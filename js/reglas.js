@@ -6,10 +6,17 @@ const DIFS={facil:{react:[.28,.42],dive:.3,err:1.5,spd:4.8,blkTry:.45,blk:.4,str
 const MATE={facil:{...DIFS.normal,react:[.05,.09],dive:.75,spd:6.2,err:.6,dev:.6,strong:.82},normal:{...DIFS.normal,react:[.07,.13],dive:.68,spd:6.0,err:.8,dev:.75,strong:.82},
   dificil:{...DIFS.dificil,dev:.8}};
 let difficulty='normal';const dif=t=>{const k=(mode==='cpu'||(mode==='host'&&TOR.active))?difficulty:'normal';return teamHas(t)?MATE[k]:DIFS[k]};
+// ---- presión y racha ----
+// presión: desde 20-20 (o 10-10 en sets a 15) y en punto de set/partido; la barra va más rápido y la zona perfecta se achica.
+// racha: 2 o más saques buenos seguidos agrandan la zona perfecta (🔥). Un saque malo la corta.
+function pressLv(){if(tut||mode==='menu'||st==='over')return 0;const tg=setTarget(),lo=Math.min(score[0],score[1]),hi=Math.max(score[0],score[1]);
+  if(hi>=tg-1&&hi>lo)return 2;return lo>=tg-5?1:0}
+function gzOf(h,kind){const pl=pressLv(),r=h?h.racha||0:0;return GZ[kind]*(pl===2?.68:pl?.78:1)*(r>=4?1.4:r>=2?1.25:1)}
+function spOf(h,kind){const pl=pressLv();return SP[kind]*(pl===2?1.22:pl?1.14:1)}
 const SE={fuerte:.24,suave:.07,globo:.03},SFX={top:.22,flot:.3,sky:.1},GZ={fuerte:.07,suave:.11,globo:.13},SP={fuerte:1.5,suave:1.0,globo:.85};
 function blockerFor(t,X){const c=T[t].filter(p=>!isH(p));if(!c.length)return null;const fr=c.filter(p=>Math.abs(p.base.z)<3.2);return nearest(fr.length?fr:c,V(X,0,0))}
 function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6*VK,0,dz/l*6.6*VK);p.dashCd=.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
-let badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
+let PRESS=0,beatT=0,badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
 // rotación real: todos sacan en orden (IA incluida); el que saca sigue mientras su equipo gane; al recuperar el saque rota al siguiente
 // ---- rotación real de posiciones: al recuperar el saque todo el equipo gira una posición en sentido horario
 // (adelante derecha → atrás derecha → atrás izquierda → adelante izquierda...). Saca el que queda atrás a la derecha.
@@ -31,6 +38,8 @@ function setupServe(team){
     if(!sh&&teamHas(team))say('Saca '+(NAMES[team][server.slot]||'la IA')+' (rotación)',team)}
   else{const hs=humansOf(team);if(hs.length){sh=hs[srvRot[team]%hs.length];srvRot[team]++}server=sh?sh.p:T[team][0]}
   server.pos.set(server.base.x,0,team?-9.8:9.8);server.tgt=server.pos.clone();
+  {const pl=pressLv(),tg=setTarget(),lead=score[0]>score[1]?0:1,mp=pl===2&&sets[lead]+1>=setsNeed();
+    if(pl===2)say(mp?'⚠️ ¡PUNTO DE PARTIDO!':'⚠️ ¡PUNTO DE SET!',-1);else if(pl&&score[0]===score[1])say('😰 '+score[0]+'–'+score[1]+' · ¡Momento de presión!',-1);PRESS=pl;beatT=0}
   pause=sh?0:2.4;setBall(server.hum&&server.hum.cus?server.hum.cus.ball||0:tut?(CUS.ball||0):0);
 }
 function specAdd(p,v){if(!isH(p)||tut)return;const h=p.hum,was=(h.spec||0)>=1;h.spec=Math.min(1,(h.spec||0)+v);if(!was&&h.spec>=1){sayH('⚡ ¡ESPECIAL LISTO! Toca ⚡',h);fx('s','sel')}}
@@ -64,11 +73,11 @@ function doServe(h){
   if(h){kind=h.serveKind;q=Math.abs(h.meterV-.5);
     if(Math.abs(h.meterV-h.fxPos)<.032){eff={fuerte:'top',suave:'flot',globo:'sky'}[kind];q=0}
     else if(kind==='suave'&&q>=.25){eff='flot';q=Math.random()<.5?.2:.5}} // pasito en rojo: flotado, a veces se va
-  else{const D=dif(t);kind=['fuerte','suave','globo'][Math.random()*3|0];q=Math.random()<D.sFail?.4:Math.random()*.15;if(Math.random()<D.sFx){eff={fuerte:'top',suave:'flot',globo:'sky'}[kind];q=0}}
+  else{const D=dif(t);kind=['fuerte','suave','globo'][Math.random()*3|0];q=Math.random()<D.sFail*(pressLv()===2?1.8:pressLv()?1.5:1)?.4:Math.random()*.15;if(Math.random()<D.sFx){eff={fuerte:'top',suave:'flot',globo:'sky'}[kind];q=0}}
   let tx=h?h.sAim.x:rnd(-3.8,3.8),tz=h?h.sAim.z:-sg*rnd(2.5,8.3);
   if(tut&&!h){const me=LH().p,id=tut.L.id;kind=id==='flot'?'suave':id==='wind'?'globo':tut.count<2?'suave':'fuerte';q=.03;eff=id==='flot'?'flot':null;tx=clamp(me.pos.x+rnd(-.7,.7),id==='wind'?-2.4:-4,id==='wind'?2.4:4);tz=clamp(me.pos.z+rnd(-.6,.6),1.5,8.5);if(id==='wind')tx=clamp(tx-WIND*1.1,-3.2,3.2)}
   if(kind==='suave'&&!(tut&&!h))tz=-sg*clamp(Math.abs(tz),1.5,4.2);
-  const from=V(s.pos.x+.3*sg,kind==='fuerte'?3.1:2.5,s.pos.z),G=GZ[kind];
+  const from=V(s.pos.x+.3*sg,kind==='fuerte'?3.1:2.5,s.pos.z),G=h?gzOf(h,kind):GZ[kind];
   touch(s,'serve');if(kind==='fuerte'&&s.y===0)s.vy=JV;
   if(q>=.25&&eff!=='flot'){if(Math.random()<.5)launch(from,V(tx,R,-sg*2),from.y+.02,1.0);else launch(from,V(clamp(tx*1.4+rnd(-1,1),-7,7),R,-sg*rnd(10.3,12)),kind==='globo'?9:4.5,kind==='globo'?2.4:1.3)}
   else if(q>=.25){launch(from,V(clamp(tx+rnd(-2.5,2.5),-6.5,6.5)*1.3,R,-sg*rnd(9.6,11)),3.8,1.4);B.wob=rnd(.5,.8)*(Math.random()<.5?-1:1);B.wf=3} // flotado que se va
@@ -80,7 +89,8 @@ function doServe(h){
     else if(kind==='fuerte')launch(from,to,clearPeak(from,to,3),1.0);else if(kind==='suave')launch(from,to,clearPeak(from,to,4)+.5,1.25);else launch(from,to,9,2.5)}
   if(eff)say({top:'¡Saque con efecto!',flot:'Saque flotado',sky:'¡Globo al cielo!'}[eff],-1);
   if(tut&&h)setTimeout(()=>tutEv('serve',eff),10);
-  else if(h)sayH(q<G?'¡PERFECTO!':q<.25?'Bien':'¡Uy!',h);
+  else if(h){const was=h.racha||0;h.racha=q<.25?was+1:0;
+    sayH(q<G?(h.racha>=2?'🔥 ¡PERFECTO! Racha x'+h.racha:'¡PERFECTO!'):q<.25?(h.racha===2?'🔥 ¡En racha! La zona perfecta se agranda':'Bien'):(was>=2?'¡Uy! Se cortó la racha':'¡Uy!'),h)}
   if(kind==='fuerte'){fx('r',from.x,from.y,from.z,eff==='top'?'o':'w',0,1);fx('k',eff==='top'?.18:.1)}
   fx('s','srv',kind==='fuerte'?.9:kind==='globo'?.3:.55);
   st='play';poss=t;touches=3;lastKind='serve';lastServe=kind;lastSfx=eff;lastTeam=t;s.tgt=s.base.clone();sendOver(t);
