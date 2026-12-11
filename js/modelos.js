@@ -21,24 +21,51 @@ const altoDe=o=>{const b=new THREE.Box3().setFromObject(o);return b.max.y-b.min.
 loadGLB('assets/modelos/palmera.glb').catch(()=>loadGLB('https://nicolah22.github.io/voley3d/assets/modelos/palmera.glb')).then(M=>{const h=altoDe(M)||1;PALMS.forEach((gp,i)=>{const s=gp.userData.s||1,m=M.clone();m.scale.multiplyScalar(6.2*s/h);m.rotation.y=i*1.3;
   gp.children.forEach(c=>c.visible=false);gp.add(m)})}).catch(e=>console.warn('palmera',e));
 
-// ---- Ciudad de KayKit (City Builder Bits, CC0) alrededor de la cancha de noche ----
+// ---- Barrio de KayKit (City Builder Bits, CC0) alrededor de la cancha de noche ----
+// la cancha queda en medio de una manzana: andén, calle con carros y semáforos, y casas alrededor en cuadrado
 const glbUrl=f=>loadGLB('assets/modelos/'+f,{emis:0x4a4a5c,nofog:true}).catch(()=>loadGLB('https://nicolah22.github.io/voley3d/assets/modelos/'+f,{emis:0x4a4a5c,nofog:true}));
-let cityDone=false;const CITY=[];
-function cityLoad(){if(cityDone)return;cityDone=true;Promise.all([1,2,3,4,5,6,7,8].map(i=>glbUrl('ciudad/edificio'+i+'.glb')).concat(['tanque','arbusto','farol','banca'].map(n=>glbUrl('ciudad/'+n+'.glb')))).then(L=>{
-  const B=L.slice(0,8),[tank,bush,lamp,bench]=L.slice(8),put=(M,x,z,h,ry)=>{const m=M.clone(),k=h/(altoDe(M)||1);m.scale.multiplyScalar(k);m.position.set(x,-.05,z);m.rotation.y=ry;m.userData.p0=[x,z];pAdd('noche',m);CITY.push(m);return m};
-  // fuera la ciudad vieja de cajas: se reemplaza por edificios de verdad
-  PROPS.noche.filter(o=>o.userData.oldCity).forEach(o=>{scene.remove(o);o.visible=false;PROPS.noche.splice(PROPS.noche.indexOf(o),1)});
-  // anillo cercano: edificios de altura normal mirando a la cancha
-  for(let i=0;i<20;i++){const a=i/20*Math.PI*2+.08,r=27+(i%3)*1.8;put(B[(i*5)%8],Math.cos(a)*r,Math.sin(a)*r,rnd(10,14),-a-Math.PI/2)}
-  // anillo lejano: edificios altos (estirados) que hacen de rascacielos
-  for(let i=0;i<30;i++){const a=i/30*Math.PI*2+.2,r=37+(i%4)*3,m=put(B[(i*3+1)%8],Math.cos(a)*r,Math.sin(a)*r,rnd(14,20),-a-Math.PI/2);m.scale.y*=rnd(1.4,2.3)}
-  [[-21,-22],[22,21],[23,-20],[-24,19]].forEach(([x,z])=>put(tank,x,z,6,Math.random()*6));
-  for(let x=-15;x<=15;x+=5)[-1,1].forEach(s=>put(bush,x+rnd(-1,1),s*(19.5+rnd(0,1)),1.4,Math.random()*6));
-  [[-6,-18.5,0],[6,-18.5,0],[-6,18.5,Math.PI],[6,18.5,Math.PI]].forEach(([x,z,r])=>put(bench,x,z,1.1,r));
-  // postes de luz: el modelo de farol reemplaza el poste de cilindro (el haz de luz se queda)
-  PROPS.noche.filter(o=>o.userData.pole).forEach(g=>{g.children.forEach(c=>{if(c.userData.old)c.visible=false});const m=lamp.clone(),k=9.6/(altoDe(lamp)||1);m.scale.multiplyScalar(k);
-    m.rotation.y=Math.atan2(-g.position.x,-g.position.z)+Math.PI/2;g.add(m)});
-  applyArena()}).catch(e=>console.warn('ciudad',e))}
-// se descarga solo cuando se usa la cancha de noche
-{const _aa=applyArena;applyArena=function(){_aa();if(GAME!=='playa'&&ARN[arenaKey(GAME)]==='noche')cityLoad();
-  const add=Math.max(0,CS-1.1)*13;CITY.forEach(m=>{const[x,z]=m.userData.p0,r=Math.hypot(x,z),k=(r+add)/r;m.position.x=x*k;m.position.z=z*k})}} // en canchas grandes la ciudad se abre
+const CM={};let cityState=0,barrio=null,barrioAdd=-1;const CARS=[];
+function cityLoad(){if(cityState)return;cityState=1;const n=['edificio1','edificio2','edificio3','edificio4','edificio5','edificio6','edificio7','edificio8','tanque','arbusto','farol','banca','taxi','patrulla','camioneta','carro','semaforo','hidrante','contenedor'];
+  Promise.all(n.map(k=>glbUrl('ciudad/'+k+'.glb').then(m=>CM[k]=m))).then(()=>{cityState=2;
+    PROPS.noche.filter(o=>o.userData.oldCity).forEach(o=>{scene.remove(o);o.visible=false;PROPS.noche.splice(PROPS.noche.indexOf(o),1)});
+    PROPS.noche.filter(o=>o.userData.pole).forEach(g=>{g.children.forEach(c=>{if(c.userData.old)c.visible=false});const m=CM.farol.clone();m.scale.multiplyScalar(9.6/(altoDe(CM.farol)||1));m.rotation.y=Math.atan2(-g.position.x,-g.position.z)+Math.PI/2;g.add(m)});
+    applyArena()}).catch(e=>{cityState=0;console.warn('ciudad',e)})}
+const roadTex=cvTex(64,256,(x,w,h)=>{x.fillStyle='#2b2e38';x.fillRect(0,0,w,h);x.fillStyle='#f2c94c';for(let y=0;y<h;y+=64)x.fillRect(w/2-2,y,4,34)});roadTex.wrapS=roadTex.wrapT=THREE.RepeatWrapping;
+const zebra=cvTex(64,64,(x,w,h)=>{x.fillStyle='#2b2e38';x.fillRect(0,0,w,h);x.fillStyle='#e8e8ee';for(let i=0;i<w;i+=16)x.fillRect(i+2,0,9,h)});zebra.wrapS=THREE.RepeatWrapping;
+function buildBarrio(add){if(barrio){scene.remove(barrio);PROPS.noche.splice(PROPS.noche.indexOf(barrio),1)}CARS.length=0;
+  const G=new THREE.Group(),A=add,ix=16+A,iz=18+A,RW=7,ox=ix+RW,oz=iz+RW,SW=2.5,fx=ox+SW,fz=oz+SW;
+  const put=(M,x,z,h,ry,par)=>{const m=M.clone();m.scale.multiplyScalar(h/(altoDe(M)||1));m.position.set(x,0,z);m.rotation.y=ry||0;(par||G).add(m);return m};
+  const plane=(w,d,x,z,mat,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y||.03,z);G.add(m);return m};
+  const sw=new THREE.MeshLambertMaterial({color:0x8e93a3}),curb=new THREE.MeshLambertMaterial({color:0xb9bdc9});
+  // calle: 4 tramos (los de los lados largos con la textura girada)
+  const rm=(len,rot)=>{const t=roadTex.clone();t.needsUpdate=true;t.repeat.set(1,len/8);t.rotation=rot;t.center.set(.5,.5);return new THREE.MeshLambertMaterial({map:t})};
+  plane(2*ox,RW,0,-(iz+RW/2),rm(2*ox,Math.PI/2));plane(2*ox,RW,0,iz+RW/2,rm(2*ox,Math.PI/2));plane(RW,2*iz,-(ix+RW/2),0,rm(2*iz,0));plane(RW,2*iz,ix+RW/2,0,rm(2*iz,0));
+  // andenes (adentro y afuera de la calle) y cebras
+  [[2*ix,1.6,0,-(iz-.8)],[2*ix,1.6,0,iz-.8],[1.6,2*iz,-(ix-.8),0],[1.6,2*iz,ix-.8,0],[2*fx,SW,0,-(oz+SW/2)],[2*fx,SW,0,oz+SW/2],[SW,2*oz,-(ox+SW/2),0],[SW,2*oz,ox+SW/2,0]].forEach(([w,d,x,z])=>{
+    const b=new THREE.Mesh(new THREE.BoxGeometry(w,.14,d),sw);b.position.set(x,.07,z);G.add(b)});
+  [-1,1].forEach(s=>{plane(5,RW,0,s*(iz+RW/2),new THREE.MeshLambertMaterial({map:zebra}),.04);const zm=new THREE.MeshLambertMaterial({map:zebra.clone()});zm.map.needsUpdate=true;const m=plane(RW,5,s*(ix+RW/2),0,zm,.04);m.rotation.z=Math.PI/2});
+  // casas alrededor, de frente a la calle; detrás una segunda fila más alta
+  const B=[1,2,3,4,5,6,7,8].map(i=>CM['edificio'+i]);let bi=0;
+  const row=(off,hMin,hMax,tall)=>{const H=(hMin+hMax)/2,w=H*1.2;
+    const side=(len,fn)=>{const n=Math.max(1,Math.round(len/w));for(let i=0;i<n;i++){const t=-len/2+(i+.5)*len/n;fn(t,rnd(hMin,hMax))}};
+    const L=2*(fx+off+w);side(L,(t,h)=>{const m=put(B[bi++%8],t,-(fz+off+h*.6),h,0);if(tall)m.scale.y*=rnd(1.3,2)});
+    side(L,(t,h)=>{const m=put(B[bi++%8],t,fz+off+h*.6,h,Math.PI);if(tall)m.scale.y*=rnd(1.3,2)});
+    side(2*(fz+off),(t,h)=>{const m=put(B[bi++%8],-(fx+off+h*.6),t,h,Math.PI/2);if(tall)m.scale.y*=rnd(1.3,2)});
+    side(2*(fz+off),(t,h)=>{const m=put(B[bi++%8],fx+off+h*.6,t,h,-Math.PI/2);if(tall)m.scale.y*=rnd(1.3,2)})};
+  row(0,7.5,9.5,false);row(13,11,14,true);
+  // semáforos en las esquinas de adentro, mirando a la calle
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>put(CM.semaforo,a*(ix-.6),b*(iz-.6),4.2,Math.atan2(-a,-b)-Math.PI/4));
+  // andén: faroles, hidrantes, contenedores, bancas y arbustos
+  for(let x=-ix+5;x<=ix-5;x+=10)[-1,1].forEach(s=>put(CM.farol,x,s*(oz+1),5,s>0?0:Math.PI));
+  put(CM.hidrante,-ox-.9,iz*.5,.9);put(CM.hidrante,ox+.9,-iz*.4,.9);put(CM.contenedor,fx-1.4,-fz+1.2,1.4,Math.PI/2);put(CM.contenedor,-fx+1.4,fz-1.2,1.4,-Math.PI/2);
+  [[-6,-(iz-.8)],[6,iz-.8]].forEach(([x,z])=>put(CM.banca,x,z,1.1,z<0?0:Math.PI));
+  for(let x=-ix+3;x<=ix-3;x+=6)[-1,1].forEach(s=>put(CM.arbusto,x,s*(iz-.8),1.3,Math.random()*6));
+  [[-1,-1],[1,1]].forEach(([a,b])=>put(CM.tanque,a*(fx+20),b*(fz+20),9,Math.random()*6));
+  // carros dando vueltas a la manzana
+  const lane=[[-(ix+RW*.3),-(iz+RW*.3)],[ix+RW*.3,-(iz+RW*.3)],[ix+RW*.3,iz+RW*.3],[-(ix+RW*.3),iz+RW*.3]],per=2*(lane[1][0]-lane[0][0])+2*(lane[2][1]-lane[1][1]);
+  ['taxi','patrulla','camioneta','carro'].forEach((k,i)=>{const c=put(CM[k],0,0,1.5,0);c.userData={s:i/4*per,v:rnd(6,9),lane,per};CARS.push(c)});
+  G.userData.barrio=1;pAdd('noche',G);barrio=G;barrioAdd=add}
+function carsTick(dt){if(!barrio||!barrio.visible)return;CARS.forEach(c=>{const u=c.userData;u.s=(u.s+u.v*dt)%u.per;let s=u.s;
+  for(let i=0;i<4;i++){const a=u.lane[i],b=u.lane[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=L){const t=s/L;c.position.set(a[0]+(b[0]-a[0])*t,0,a[1]+(b[1]-a[1])*t);c.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);break}s-=L}})}
+{const _dt=decorTick;decorTick=function(dt,t){_dt(dt,t);carsTick(Math.min(dt,.05))}}
+{const _aa=applyArena;applyArena=function(){_aa();if(GAME!=='playa'&&ARN[arenaKey(GAME)]==='noche'){cityLoad();if(cityState===2){const add=Math.round(Math.max(0,CS-1.05)*12*10)/10;if(add!==barrioAdd)buildBarrio(add);barrio.visible=true}}}}
