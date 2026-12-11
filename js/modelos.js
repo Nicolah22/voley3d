@@ -10,7 +10,7 @@ function loadGLB(url,opt){opt=opt||{};return fetch(url).then(r=>{if(!r.ok)throw 
   const mats=(J.materials||[]).map(m=>{const pb=m.pbrMetallicRoughness||{},c=pb.baseColorFactor||[1,1,1,1],o={color:new THREE.Color(c[0],c[1],c[2]),gradientMap:TG};
     if(pb.baseColorTexture)o.map=texs[pb.baseColorTexture.index];if(opt.emis&&o.map){o.emissive=new THREE.Color(opt.emis);o.emissiveMap=o.map}if(opt.nofog)o.fog=false;return new THREE.MeshToonMaterial(o)});
   const mk=ni=>{const N=J.nodes[ni],g=new THREE.Group();if(N.translation)g.position.fromArray(N.translation);if(N.rotation)g.quaternion.fromArray(N.rotation);if(N.scale)g.scale.fromArray(N.scale);
-    if(N.mesh!=null)J.meshes[N.mesh].primitives.forEach(P=>{const G=new THREE.BufferGeometry(),A=P.attributes;
+    if(N.mesh!=null)J.meshes[N.mesh].primitives.forEach(P=>{if(opt.only&&!opt.only.includes((J.materials[P.material]||{}).name))return;const G=new THREE.BufferGeometry(),A=P.attributes;
       [['POSITION','position'],['NORMAL','normal'],['TEXCOORD_0','uv']].forEach(([k,n])=>{if(A[k]!=null){const a=acc(A[k]);G.setAttribute(n,new THREE.BufferAttribute(a.arr,a.n))}});
       if(P.indices!=null){const a=acc(P.indices);G.setIndex(new THREE.BufferAttribute(a.arr,1))}if(!A.NORMAL)G.computeVertexNormals();
       const m=new THREE.Mesh(G,mats[P.material]||tmat(0xcccccc));m.castShadow=true;g.add(m)});
@@ -69,3 +69,9 @@ function carsTick(dt){if(!barrio||!barrio.visible)return;CARS.forEach(c=>{const 
   for(let i=0;i<4;i++){const a=u.lane[i],b=u.lane[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=L){const t=s/L;c.position.set(a[0]+(b[0]-a[0])*t,0,a[1]+(b[1]-a[1])*t);c.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);break}s-=L}})}
 {const _dt=decorTick;decorTick=function(dt,t){_dt(dt,t);carsTick(Math.min(dt,.05))}}
 {const _aa=applyArena;applyArena=function(){_aa();if(GAME!=='playa'&&ARN[arenaKey(GAME)]==='noche'){cityLoad();if(cityState===2){const add=Math.round(Math.max(0,CS-1.05)*12*10)/10;if(add!==barrioAdd)buildBarrio(add);barrio.visible=true}}}}
+
+// ---- Acantilados de la playa: rocas de "Little Private Beach" de Carson Lam (Poly Pizza, CC-BY) detrás de la cancha ----
+loadGLB('assets/modelos/acantilado.glb',{only:['mat15','mat10']}).catch(()=>loadGLB('https://nicolah22.github.io/voley3d/assets/modelos/acantilado.glb',{only:['mat15','mat10']})).then(M=>{
+  const b=new THREE.Box3().setFromObject(M),c=b.getCenter(new THREE.Vector3()),w=new THREE.Group();M.position.set(-c.x,-b.min.y-.0,-c.z);w.add(M);const h=b.max.y-b.min.y||1;
+  [[0,-33,7.5,0],[-25,-18,6,Math.PI/2.2],[25,-20,5.5,-Math.PI/2.4]].forEach(([x,z,hh,ry])=>{const m=w.clone(),k=hh/h;m.scale.setScalar(k);m.position.set(x,-.6,z);m.rotation.y=ry;m.visible=GAME==='playa';scene.add(m);BEACH.push(m)});
+  if(typeof applyArena==='function')applyArena()}).catch(e=>console.warn('acantilado',e));
