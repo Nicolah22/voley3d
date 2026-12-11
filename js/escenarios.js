@@ -20,14 +20,14 @@ const pAdd=(k,m)=>{m.visible=false;scene.add(m);PROPS[k].push(m);return m};
  [-1,1].forEach(s=>{const b=new THREE.Mesh(new THREE.PlaneGeometry(56,1.2),new THREE.MeshBasicMaterial({color:0x3a6df0}));b.position.set(s*17.95,4,0);b.rotation.y=-s*Math.PI/2;pAdd('gimnasio',b)});}
 // noche: postes de luz, reja y ciudad iluminada
 {const poleM=new THREE.MeshLambertMaterial({color:0x5a6278}),lampM=new THREE.MeshBasicMaterial({color:0xfff3c4}),coneM=new THREE.MeshBasicMaterial({color:0xfff3c4,transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide});
- [[-9,-12],[9,-12],[-9,12],[9,12]].forEach(([x,z])=>{const g=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,9,8),poleM);p.position.y=4.5;g.add(p);
-   const hd=new THREE.Mesh(new THREE.BoxGeometry(1.4,.35,.6),lampM);hd.position.set(-Math.sign(x)*.5,9,0);g.add(hd);
+ [[-9,-12],[9,-12],[-9,12],[9,12]].forEach(([x,z])=>{const g=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,9,8),poleM);p.position.y=4.5;p.userData.old=1;g.add(p);g.userData.pole=1;
+   const hd=new THREE.Mesh(new THREE.BoxGeometry(1.4,.35,.6),lampM);hd.position.set(-Math.sign(x)*.5,9,0);hd.userData.old=1;g.add(hd);
    const cn=new THREE.Mesh(new THREE.ConeGeometry(4.2,9,20,1,true),coneM);cn.position.set(-Math.sign(x)*2.2,4.5,-Math.sign(z)*1.5);cn.rotation.z=Math.sign(x)*.25;g.add(cn);g.position.set(x,0,z);pAdd('noche',g)});
  const fen=cvTex(64,64,(x,w,h)=>{x.strokeStyle='#9aa6c0';x.lineWidth=3;x.beginPath();x.moveTo(0,0);x.lineTo(w,h);x.moveTo(w,0);x.lineTo(0,h);x.stroke()});fen.wrapS=fen.wrapT=THREE.RepeatWrapping;
  const fm=(len)=>{const t=fen.clone();t.needsUpdate=true;t.repeat.set(len/1.2,3);return new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide})};
  [[0,-15,26,0],[0,15,26,0],[-13,0,30,1],[13,0,30,1]].forEach(([x,z,l,r])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(l,3.6),fm(l));m.position.set(x,1.8,z);if(r)m.rotation.y=Math.PI/2;pAdd('noche',m)});
  const wl=new THREE.MeshBasicMaterial({map:winTex(.45),fog:false});
- for(let i=0;i<26;i++){const a=i/26*Math.PI*2,r=rnd(34,46),h=rnd(8,26),w=rnd(4,8),m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),wl);m.position.set(Math.cos(a)*r,h/2-1,Math.sin(a)*r);pAdd('noche',m)}}
+ for(let i=0;i<26;i++){const a=i/26*Math.PI*2,r=rnd(34,46),h=rnd(8,26),w=rnd(4,8),m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),wl);m.position.set(Math.cos(a)*r,h/2-1,Math.sin(a)*r);m.userData.oldCity=1;pAdd('noche',m)}}
 // azotea: baranda, edificios alrededor (más bajos y más altos), tanque de agua
 {const rm=new THREE.MeshLambertMaterial({color:0xd9dde6});
  [[0,-17.5,27,0],[0,17.5,27,0],[-13.5,0,35,1],[13.5,0,35,1]].forEach(([x,z,l,r])=>{const g=new THREE.Group();const top=new THREE.Mesh(new THREE.BoxGeometry(l,.1,.1),rm);top.position.y=1.1;g.add(top);
