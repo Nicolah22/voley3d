@@ -12,7 +12,7 @@ const LOCKS={style:{v:()=>HSTY.map((_,i)=>i),free:6,fv:[12]},beard:{v:()=>BSTY.m
   ball:{v:()=>BALLS.map((_,i)=>i),free:3},cel:{v:()=>CEL.map((_,i)=>i),free:2},
   pwc:{v:()=>PWC.map((_,i)=>i),free:1,pr:[400,150,200],lv:[8,3,5]}};
 // devuelve null si ya es tuyo, o {p:precio,l:nivel mínimo}
-function lockOf(k,v){const L=LOCKS[k];if(!L)return null;if(L.fv&&L.fv.includes(+v))return null;const vs=L.v(),j=vs.indexOf(+v)-L.free;if(j<0)return null;
+function lockOf(k,v){const L=LOCKS[k];if(!L||PROG.creator)return null;if(L.fv&&L.fv.includes(+v))return null;const vs=L.v(),j=vs.indexOf(+v)-L.free;if(j<0)return null;
   if((PROG.own[k]||[]).includes(+v))return null;return {p:L.pr?L.pr[j]:Math.round((50+18*j)/5)*5,l:L.lv?L.lv[j]:Math.min(1+j,20)}}
 const owned=(k,v)=>!lockOf(k,v);
 // Al estrenar el sistema, todo lo que ya tienes puesto queda tuyo
@@ -66,7 +66,7 @@ function prOverHTML(){const L=PROG.last;if(!L)return '';PROG.last=null;
 
 // ---- Interfaz ----
 function prToast(t){const e=$('ptoast');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
-function prHud(){$('pLv').textContent='Nv '+PROG.lvl;$('pXp').style.width=Math.round(PROG.xp/xpNeed(PROG.lvl)*100)+'%';$('pCo').textContent='🪙 '+PROG.coins;
+function prHud(){$('pLv').textContent=(PROG.creator?'👑 ':'')+'Nv '+PROG.lvl;$('pXp').style.width=Math.round(PROG.xp/xpNeed(PROG.lvl)*100)+'%';$('pCo').textContent='🪙 '+PROG.coins;
   $('czCo').textContent='🪙 '+PROG.coins+' · Nv '+PROG.lvl;const n=claimable();$('misb').classList.toggle('dot',n>0)}
 function misUI(){dayCheck();const D=PROG.day,bar=(p,n)=>`<div class="mbar"><i style="width:${Math.round(p/n*100)}%"></i><em>${p}/${n}</em></div>`;
   const btn=(ok,c,id,r)=>c?'<button class="sm mcl done" disabled>✓</button>':`<button class="sm mcl${ok?' go':''}" data-cl="${id}" ${ok?'':'disabled'}>+${r} 🪙</button>`;
@@ -92,6 +92,10 @@ $('bkCopy').addEventListener('click',async()=>{const c=bkMake(),t=$('bkTxt');t.s
   try{if(navigator.share){await navigator.share({title:'Respaldo Voley 3D',text:c});ok=true}}catch(e){}
   if(!ok){try{await navigator.clipboard.writeText(c);ok=true}catch(e){try{t.select();ok=document.execCommand('copy')}catch(_){}}}
   prToast(ok?'✅ Código copiado: guárdalo en WhatsApp o notas':'Copia el código de la caja de abajo')});
+// ---- modo creador: escribe el código secreto en la caja de respaldo y toca Restaurar ----
+const CRH=4146991465,crHash=c=>{let h=2166136261;for(const ch of c.trim().toUpperCase()){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
+$('bkPaste').addEventListener('click',e=>{const t=$('bkTxt');if(t.style.display==='block'&&crHash(t.value)===CRH){e.stopImmediatePropagation();PROG.creator=!PROG.creator;progSave();t.value='';
+  prToast(PROG.creator?'👑 Modo creador: todo desbloqueado':'Modo creador desactivado');prHud();if(typeof custUI==='function')try{custUI()}catch(_){}}},true);
 $('bkPaste').addEventListener('click',async()=>{const t=$('bkTxt');if(t.style.display!=='block'||!t.value.includes('V3D1:')){t.style.display='block';t.value='';
     try{const c=await navigator.clipboard.readText();if(c&&c.includes('V3D1:'))t.value=c}catch(e){}if(!t.value){t.focus();prToast('Pega tu código en la caja y toca Restaurar otra vez');return}}
   let o;try{o=bkRead(t.value)}catch(e){prToast('❌ Ese código no es válido');return}
