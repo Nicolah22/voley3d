@@ -18,5 +18,5 @@ function loadGLB(url){return fetch(url).then(r=>{if(!r.ok)throw new Error(url);r
   const root=new THREE.Group();J.scenes[J.scene||0].nodes.forEach(n=>root.add(mk(n)));return root})}
 const altoDe=o=>{const b=new THREE.Box3().setFromObject(o);return b.max.y-b.min.y};
 // Palmera de Quaternius (CC0): reemplaza las palmeras hechas con código en la playa
-loadGLB('assets/modelos/palmera.glb').then(M=>{const h=altoDe(M)||1;PALMS.forEach((gp,i)=>{const s=gp.userData.s||1,m=M.clone();m.scale.multiplyScalar(6.2*s/h);m.rotation.y=i*1.3;
+loadGLB('assets/modelos/palmera.glb').catch(()=>loadGLB('https://nicolah22.github.io/voley3d/assets/modelos/palmera.glb')).then(M=>{const h=altoDe(M)||1;PALMS.forEach((gp,i)=>{const s=gp.userData.s||1,m=M.clone();m.scale.multiplyScalar(6.2*s/h);m.rotation.y=i*1.3;
   gp.children.forEach(c=>c.visible=false);gp.add(m)})}).catch(e=>console.warn('palmera',e));
