@@ -27,6 +27,15 @@ function strandGeo(pts,w,fl,tp,inf,side){const c=new THREE.CatmullRomCurve3(pts)
   for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M;idx.push(a,a+M,b,b,a+M,b+M)}
   for(let j=0;j<M;j++)idx.push(N*M+j,e,N*M+(j+1)%M);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+// cresta continua del mohicano: una aleta sólida de la frente a la nuca, más alta en el medio
+function crestGeo(inf){const N=40,pos=[],idx=[],sec=[];
+  for(let i=0;i<=N;i++){const t=i/N,th=.38+t*2.45,h=.1+.24*Math.pow(Math.sin(t*PI*.92+.1),.8),w=.085*(1-.35*Math.abs(t-.45))+inf,r0=.9,
+    ry=HR[1],rz=HR[2],dy=Math.sin(th),dz=Math.cos(th),y0=HCy+dy*ry*r0,z0=dz*rz*r0,lean=-.1*h;
+    const yi=y0-inf,zi=z0,yo=HCy+dy*(ry*r0+h+inf)+0,zo=dz*(rz*r0+h+inf)+lean;
+    pos.push(-w,yi,zi, w,yi,zi, w*.55,yo,zo, -w*.55,yo,zo)}
+  for(let i=0;i<N;i++)for(let j=0;j<4;j++){const a=i*4+j,b=i*4+(j+1)%4;idx.push(a,a+4,b,b,a+4,b+4)}
+  const e0=0,e1=N*4;idx.push(e0,e0+1,e0+2,e0,e0+2,e0+3,e1,e1+2,e1+1,e1,e1+3,e1+2);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
 const SG=new THREE.SphereGeometry(1,14,10);
 function build(i){const P=[];
   const cap=o=>P.push({g:capGeo(o),o:capGeo(o,.032)});
@@ -68,9 +77,7 @@ function build(i){const P=[];
     [-.45,-.15,.15,.45].forEach(a=>str([hp(a,.75,.98),hp(a*1.3,.95,1.14),hp(a*1.5,1.2,1.16)],.045,1,.25));ball(v(0,1.62,-.38),.09,[2.6,.5,1.6],'a');break;
   case 9:cap({f:.45,b:-.42,s:-.05,r:1.015,vol:0});
     [-.27,-.14,0,.14,.27].forEach((x,k)=>str([v(x,1.38,.4),v(x*1.08,1.68,.22+(k%2)*.03),v(x*1.05,1.72,-.12),v(x,1.56,-.38)],.1,.6,.85));break;
-  case 10:cap({f:.45,b:-.4,s:-.1,r:1.012,vol:0});
-    for(let k=0;k<8;k++){const th=.35+k*.33,p=v(0,HCy+Math.sin(th)*HR[1]*.94,Math.cos(th)*HR[2]*.94),d=p.clone().sub(HCv).normalize(),l=.26+Math.sin(k/7*PI)*.16;
-      str([p,p.clone().addScaledVector(d,l*.6).add(v(0,0,-l*.12)),p.clone().addScaledVector(d,l).add(v(0,0,-l*.3))],.12,.3,1,0,'x')}break;
+  case 10:P.push({g:crestGeo(0),o:crestGeo(.016)});break;
   case 11:cap({f:.44,b:-.3});[.55,.75,.95,1.15].forEach(e=>str([hp(.55,e,.98),hp(0,e+.22,1.14),hp(-.75,e-.05,1.1)],.11,.45,.9));
     str([hp(.5,.52,.98),hp(-.15,.6,1.15),hp(-.78,.3,1.09)],.12,.45,.95);sides(.02);break;
   case 12:break;
