@@ -40,15 +40,17 @@ function czItems(){const J=CUS.jersey;
   if(czTab==='eye')return {cols:[['Color','eyeC',EYEC]],list:ESTY.map((n,i)=>({n,v:i,img:czSnap(czLook({eye:i}),J)})),key:'eye'};
   if(czTab==='acc'){const cols=[];if(CUS.acc&&CUS.acc!==4)cols.push(['Cabeza','accC',ACCC]);if(CUS.accF&&![6,25].includes(CUS.accF))cols.push(['Cara','accFC',ACCC]);if(CUS.accB)cols.push(['Cuerpo','accBC',ACCC]);
     const it=(k,arr,full)=>[0,...arr].map(i=>({n:i?ASTY[i]:'Nada',v:i,img:czSnap(czLook({[k]:i}),J,full)}));
-    return {cols,secs:[{t:'Cabeza',key:'acc',list:it('acc',ACC_HEAD,false)},{t:'Cara',key:'accF',list:it('accF',ACC_FACE,false)},{t:'Cuerpo',key:'accB',list:it('accB',ACC_BODY,true)}]}}
+    const cl=k=>(cols.find(c=>c[1]===k)||null);
+    return {cols:[],secs:[{t:'Cabeza',key:'acc',col:cl('accC'),list:it('acc',ACC_HEAD,false)},{t:'Cara',key:'accF',col:cl('accFC'),list:it('accF',ACC_FACE,false)},{t:'Cuerpo',key:'accB',col:cl('accBC'),list:it('accB',ACC_BODY,true)}]}}
   if(czTab==='skin')return {cols:[],list:SKIN.map((c,i)=>({n:'Tono '+(i+1),v:i,img:czSnap(czLook({skin:i}),J)})),key:'skin'};
   if(czTab==='jersey')return {cols:[['Camiseta','jersey',JERS],['Diseño','patC',PATC]],list:JPAT.map((n,i)=>({n,v:i,img:czSnap(czLook({pat:i}),J,true)})),key:'pat'};
-  if(czTab==='ropa')return {cols:[['Abajo','shC',SHC],['Calzado','shoeC',SHOC],['Rodilleras','kneeC',SHC],['Medias','sockC',SHOC]],secs:[
+  // cada color va junto a su sección para que la ropa se vea sin bajar tanto
+  if(czTab==='ropa')return {cols:[],secs:[
     {t:'Parte de arriba',key:'top',list:TOPS.map((n,i)=>({n,v:i,img:czSnap(czLook({top:i}),J,true)}))},
-    {t:'Parte de abajo',key:'bot',list:BOTS.map((n,i)=>({n,v:i,img:czSnap(czLook({bot:i}),J,true)}))},
-    {t:'Calzado',key:'shoe',list:FSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({shoe:i}),J,true)}))},
-    {t:'Rodilleras',key:'knee',list:KNEE.map((n,i)=>({n,v:i,img:czSnap(czLook({knee:i}),J,true)}))},
-    {t:'Medias',key:'sock',list:SOCK.map((n,i)=>({n,v:i,img:czSnap(czLook({sock:i}),J,true)}))}]};
+    {t:'Parte de abajo',key:'bot',col:['Color','shC',SHC],list:BOTS.map((n,i)=>({n,v:i,img:czSnap(czLook({bot:i}),J,true)}))},
+    {t:'Calzado',key:'shoe',col:['Color','shoeC',SHOC],list:FSTY.map((n,i)=>({n,v:i,img:czSnap(czLook({shoe:i}),J,true)}))},
+    {t:'Rodilleras',key:'knee',col:CUS.knee?['Color','kneeC',SHC]:null,list:KNEE.map((n,i)=>({n,v:i,img:czSnap(czLook({knee:i}),J,true)}))},
+    {t:'Medias',key:'sock',col:CUS.sock?['Color','sockC',SHOC]:null,list:SOCK.map((n,i)=>({n,v:i,img:czSnap(czLook({sock:i}),J,true)}))}]};
   if(czTab==='ball')return {cols:[],list:BALLS.map(([n],i)=>({n,v:i,img:ballThumbC(i)})),key:'ball'};
   if(czTab==='pwr')return {cols:[],list:PWC.map((P,i)=>({n:P.n,v:i,img:pwThumb(i)})),key:'pwc'};
   if(czTab==='win')return {cols:[],list:CEL.map((n,i)=>({n,v:i,img:czSnap(czLook({}),J,true,i)})),key:'cel'};
@@ -61,9 +63,10 @@ function custUI(){if(SCR!=='custom')return;const T=CZT.find(t=>t.k===czTab);$('c
     $('cname').addEventListener('input',()=>{CUS.name=$('cname').value.trim().slice(0,12)||'Jugador';try{localStorage.setItem('v3d_cus',JSON.stringify(CUS))}catch(e){}looksKey='';$('czItem').textContent=CUS.name});
     $('cnum').addEventListener('change',()=>{CUS.num=clamp(parseInt($('cnum').value)||0,0,99);saveCus()});
     $('czItem').textContent=CUS.name;$('czSub').textContent='#'+CUS.num;return}
-  $('czCol').innerHTML=d.cols.map(([lb,k,pal])=>`<div class="czRow"><b>${lb}</b>${pal.map(c=>`<button style="background:${c}" data-k="${k}" data-c="${c}" class="${CUS[k]===c?'sel':''}" aria-label="${lb}"></button>`).join('')}</div>`).join('');
+  const row=([lb,k,pal])=>`<div class="czRow"><b>${lb}</b>${pal.map(c=>`<button class="czSw${CUS[k]===c?' sel':''}" style="background:${c}" data-k="${k}" data-c="${c}" aria-label="${lb}"></button>`).join('')}</div>`;
+  $('czCol').innerHTML=d.cols.map(row).join('');
   const secs=d.secs||[{key:d.key,list:d.list}],card=(k,it)=>`<button class="cd ${CUS[k]===it.v?'sel':''}" style="--c1:${c1};--c2:${c2}" data-k="${k}" data-c="${it.v}"><img src="${it.img}" alt=""><i>${it.n}</i>${lockHTML(k,it.v)}</button>`;
-  $('czGrid').innerHTML=secs.map(s=>(s.t?`<h4 class="czH">${s.t}</h4>`:'')+s.list.map(it=>card(s.key,it)).join('')).join('');
+  $('czGrid').innerHTML=secs.map(s=>(s.t?`<h4 class="czH">${s.t}</h4>`:'')+(s.col?row(s.col).replace('class="czRow"','class="czRow czIn"'):'')+s.list.map(it=>card(s.key,it)).join('')).join('');
   const s0=secs[0],cur=s0.list.find(it=>it.v===CUS[s0.key]);$('czItem').textContent=cur&&cur.n||T.n;$('czSub').textContent=T.n}
 $('czTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){czTab=b.dataset.t;custUI();$('czGrid').scrollTop=0}});
 ['czCol','czGrid'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.c;if(LOCKS[k]&&!prBuy(k,v))return;CUS[k]=/^\d+$/.test(v)?+v:v;saveCus()}));

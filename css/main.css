@@ -207,9 +207,10 @@ body.cv #jz,body.cv #joy,body.cv .btn,body.cv #hint,body.cv #kbl,body.cv #hud,bo
 #czOk{background:linear-gradient(#ffe14d,#ffb81c);color:#3a2400;font-size:20px;padding:8px 26px;box-shadow:0 4px 0 #b9790a}
 .czR{width:min(42vw,470px);background:linear-gradient(#22307e,#18225f);border-left:5px solid #3e6bff;box-shadow:-6px 0 0 rgba(10,14,50,.5);display:flex;flex-direction:column;padding:12px max(12px,env(safe-area-inset-right)) 12px 12px;overflow:hidden}
 .czCol{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.czCol:empty{display:none}
-.czRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.czRow b{font-size:12px;min-width:58px;opacity:.85}
-.czCol button{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.3);padding:0;cursor:pointer}
-.czCol button.sel{border-color:#fff;box-shadow:0 0 0 2px #7cf29a}
+.czRow{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:3px 2px}.czRow::-webkit-scrollbar{display:none}.czRow b{font-size:12px;min-width:50px;opacity:.85;flex:none}
+.czRow .czSw{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.3);padding:0;cursor:pointer}
+.czRow .czSw.sel{border-color:#fff;box-shadow:0 0 0 2px #7cf29a}
+.czGrid .czIn{grid-column:1/-1;margin-top:-4px}
 .czGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;overflow-y:auto;flex:1;min-height:0;grid-auto-rows:max-content;padding:4px 4px 20px;align-content:start}
 .czGrid .cd{position:relative;display:flex;flex-direction:column;border-radius:12px;border:3px solid rgba(255,255,255,.55);cursor:pointer;padding:0;overflow:hidden;
   background:radial-gradient(rgba(255,255,255,.18) 1.5px,transparent 1.6px) 0 0/8px 8px,linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 4px 0 rgba(0,0,0,.3)}
