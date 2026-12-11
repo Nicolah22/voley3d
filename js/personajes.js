@@ -139,8 +139,8 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
    for(let j=1;j<6;j++)add(S(.018,6,4),am,.28+j*.02,1.08-j*.07,.5-j*.03,0,q)}
   {const q=ag[39],gm=tmat(0xd9a520),dg=tmat(0xa8780f),bk=tmat(0x0d0a12);add(new THREE.SphereGeometry(.54,28,18,Math.PI/2-1.2,2.4,Math.PI*.16,Math.PI*.56),gm,0,1.18,.01,.5,q,[1.04,.95,1.03]);
    add(new THREE.ConeGeometry(.17,.22,14),gm,0,.86,.36,.17,q,[1.4,1,.7],[Math.PI+.45,0,0]);
-   [-1,1].forEach(k=>{add(S(.1,16,10),bk,k*.17,1.15,.545,0,q,[1.55,.85,.3],[0,k*.3,k*.5]);add(new THREE.BoxGeometry(.018,.3,.02),dg,k*.3,1.0,.42,0,q,0,[0,k*.45,k*.3])});
-   add(new THREE.BoxGeometry(.03,.42,.03),dg,0,1.36,.52,0,q,0,[-.32,0,0]);add(new THREE.BoxGeometry(.14,.02,.02),dg,0,.98,.535,0,q)}
+   // ojos angulosos (rectángulos inclinados), sin líneas en la boca ni en el centro
+   [-1,1].forEach(k=>add(new THREE.BoxGeometry(.22,.085,.06),bk,k*.165,1.15,.535,0,q,0,[0,k*.32,k*.3]))}
   ACC_FACE.forEach(i=>ag[i].traverse(m=>{if(m.material===am)m.material=amF}));ACC_BODY.forEach(i=>ag[i].traverse(m=>{if(m.material===am)m.material=amB}));wb.forEach(m=>m.material=amB);
   // número en la espalda y nombre
   const numC=document.createElement('canvas');numC.width=numC.height=64;const numT=new THREE.CanvasTexture(numC);
