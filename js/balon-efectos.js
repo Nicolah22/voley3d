@@ -2,6 +2,10 @@
 const bc=document.createElement('canvas');bc.width=256;bc.height=128;const bx=bc.getContext('2d');
 ['#ffd23f','#fff','#2f6fd6','#fff','#ffd23f','#fff','#2f6fd6','#fff'].forEach((c,i)=>{bx.fillStyle=c;bx.fillRect(0,i*16,256,16)});
 const ball=new THREE.Mesh(new THREE.SphereGeometry(R,20,16),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(bc)}));ball.castShadow=true;scene.add(ball);
+// la cancha (W) se estira en x/z; el balón se compensa con scale 1/CS. Con escala normal de three.js esa compensación se aplica ANTES del giro
+// y el balón se ve ovalado según cómo esté girando. Aquí la escala se aplica DESPUÉS del giro, así siempre queda redondo.
+{const _S=new THREE.Matrix4();ball.updateMatrix=function(){this.quaternion.setFromEuler(this.rotation);this.matrix.makeRotationFromQuaternion(this.quaternion);
+  _S.makeScale(this.scale.x,this.scale.y,this.scale.z);this.matrix.premultiply(_S);this.matrix.setPosition(this.position);this.matrixWorldNeedsUpdate=true}}
 const bsh=new THREE.Mesh(new THREE.CircleGeometry(R*1.1,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35}));bsh.rotation.x=-Math.PI/2;scene.add(bsh);
 const trail=[];for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(R*(1-i*.1),10,8),new THREE.MeshBasicMaterial({color:0xfff1a8,transparent:true,opacity:.35-i*.045,depthWrite:false}));m.visible=false;scene.add(m);trail.push(m)}
 const bHist=[];for(let i=0;i<16;i++)bHist.push(V());let bHn=0;
