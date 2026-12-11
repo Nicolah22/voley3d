@@ -52,7 +52,7 @@ function buildBarrio(add){if(barrio){scene.remove(barrio);PROPS.noche.splice(PRO
     side(L,(t,h)=>{const m=put(B[bi++%8],t,fz+off+h*.6,h,Math.PI);if(tall)m.scale.y*=rnd(1.3,2)});
     side(2*(fz+off),(t,h)=>{const m=put(B[bi++%8],-(fx+off+h*.6),t,h,Math.PI/2);if(tall)m.scale.y*=rnd(1.3,2)});
     side(2*(fz+off),(t,h)=>{const m=put(B[bi++%8],fx+off+h*.6,t,h,-Math.PI/2);if(tall)m.scale.y*=rnd(1.3,2)})};
-  row(0,7.5,9.5,false);row(13,11,14,true);
+  row(0,12,15,false);row(19,17,21,true);
   // semáforos en las esquinas de adentro, mirando a la calle
   [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>put(CM.semaforo,a*(ix-.6),b*(iz-.6),4.2,Math.atan2(-a,-b)-Math.PI/4));
   // andén: faroles, hidrantes, contenedores, bancas y arbustos
