@@ -92,7 +92,7 @@ function setOpt(o,v){try{if(o==='snd'){SND=v;localStorage.setItem('v3d_snd',v?'1
 document.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{const o=b.dataset.o,v=b.dataset.v;setOpt(o,o==='q'||o==='com'?v:v==='1')}));
 document.querySelectorAll('#owx [data-wx]').forEach(b=>b.addEventListener('click',()=>{WXSEL=b.dataset.wx;try{localStorage.setItem('v3d_wx',WXSEL)}catch(e){}wxUI();WXK=WXSEL==='azar'?'sol':WXSEL;newWind();if(mode==='menu')applyArena()}));wxUI();
 // calidad baja: menos píxeles, sombras simples, sin contornos, la mitad del público y de la lluvia
-function applyQ(){const low=QUAL==='baja'||(QUAL==='auto'&&lowQ);renderer.setPixelRatio(low?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,2));
+function applyQ(){const low=QUAL==='baja'||(QUAL==='auto'&&lowQ>=2);renderer.setPixelRatio(low?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,QUAL==='auto'&&lowQ>=1?1.5:2));
   OLM.visible=!low;CROWD.forEach(c=>[c.bodyM,c.headM,c.hairM,c.armM].forEach(m=>m.count=low?Math.ceil(c.seats.length/2):c.seats.length));
   RAIN.geometry.setDrawRange(0,low?RAIN.geometry.attributes.position.count/2:Infinity);trail.forEach((m,i)=>m.visible=m.visible&&(!low||i<3));
   renderer.shadowMap.type=low?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(low?512:1024,low?512:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}resize()}
@@ -101,6 +101,10 @@ let paused=false;
 $('pauseB').addEventListener('click',()=>{paused=mode==='cpu';$('pmP').textContent=mode==='cpu'?(tut?'Tutorial en pausa':'Partido en pausa'):'En línea el partido sigue mientras miras este menú';
   $('pmR').style.display=mode==='cpu'&&!tut?'':'none';$('pmQ').textContent=mode==='host'?'Salir (termina el partido para todos)':'Salir al menú';optUI();$('pm').style.display='grid'});
 $('pmC').addEventListener('click',()=>{paused=false;$('pm').style.display='none'});
+// al salir de la app (o cambiar de pestaña) se calla el sonido y, contra la CPU, el partido queda en pausa
+function appPause(){try{if(ac&&ac.state==='running')ac.suspend()}catch(e){}if(mode==='cpu'&&$('pauseB').style.display==='block'&&$('pm').style.display!=='grid')$('pauseB').click()}
+function appResume(){try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}}
+document.addEventListener('visibilitychange',()=>document.hidden?appPause():appResume());addEventListener('pagehide',appPause);addEventListener('pageshow',appResume);
 $('pmR').addEventListener('click',()=>{paused=false;$('pm').style.display='none';startCPU()});
 $('pmS').addEventListener('click',()=>setOpt('snd',!SND));$('pmV').addEventListener('click',()=>setOpt('vib',!VIB));
 $('pmQ').addEventListener('click',toMenu);

@@ -76,7 +76,7 @@ function drawBoards(){const sc=mode==='guest'?gS.sc:score;if(!sc)return;const ss
   {const k=Math.max(1,CS/1.3);PROPS.azotea.forEach(o=>{if(!o.userData.az)return;if(o.userData.p0==null)o.userData.p0=[o.position.x,o.position.z];o.position.x=o.userData.p0[0]*k;o.position.z=o.userData.p0[1]*k})}
   CAMSIDE.forEach(o=>o.userData.on=o.visible);PROPS.gimnasio.slice(0,2).forEach(o=>{if(!CAMSIDE.includes(o))CAMSIDE.push(o);o.userData.on=o.visible});boardKey=''}}
 function decorTick(dt,t){if(!cam)return;
-  CAMSIDE.forEach(o=>{if(o.userData.on)o.visible=Math.sign(o.position.z)!==Math.sign(cam.position.z)});
+  const lowG=QUAL==='baja'||(QUAL==='auto'&&lowQ>=1);CAMSIDE.forEach(o=>{if(o.userData.on)o.visible=Math.sign(o.position.z)!==Math.sign(cam.position.z)&&!(lowG&&DECO.beams.includes(o))});
   if(DECO.boards.some(g=>g.visible))drawBoards();
   if(PROPS.coliseo[0]&&PROPS.coliseo[0].visible)DECO.beams.forEach(c=>{c.material.opacity=.05+.05*(1+Math.sin(t*.8+c.userData.ph))/2;0});
   if(DECO.bulbs[0]&&DECO.bulbs[0].visible)DECO.bulbs.forEach(b=>{const k=.75+.25*Math.sin(t*2+b.userData.ph);b.scale.setScalar(k)});

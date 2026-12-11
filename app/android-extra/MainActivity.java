@@ -5,6 +5,18 @@ import com.getcapacitor.BridgeActivity;
 
 // Pantalla completa (sin barra de estado ni botones) para jugar
 public class MainActivity extends BridgeActivity {
+  // al minimizar la app: silenciar y pausar el juego; al volver: reanudar el sonido
+  @Override
+  public void onPause() {
+    super.onPause();
+    try { getBridge().getWebView().evaluateJavascript("window.appPause&&appPause()", null); } catch (Exception e) {}
+  }
+  @Override
+  public void onResume() {
+    super.onResume();
+    try { getBridge().getWebView().evaluateJavascript("window.appResume&&appResume()", null); } catch (Exception e) {}
+  }
+
   @Override
   public void onWindowFocusChanged(boolean hasFocus) {
     super.onWindowFocusChanged(hasFocus);

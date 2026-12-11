@@ -20,7 +20,8 @@ function render(dt){
   const sc=mode==='guest'?gS.sc:score;setTxt('sa',sc[LT]);setTxt('sb',sc[1-LT]);
   {const ss=mode==='guest'?gS.ss:sets,sn=mode==='guest'?gS.sn:setNo,multi=mode==='guest'?gS.mn>1:fmt.n>1;setUI('setl','display',multi&&mode!=='menu'?'inline':'none');if(multi)setTxt('setl',`Set ${sn} · ${ss[LT]}–${ss[1-LT]}`)}
   // cámara
-  const por=innerWidth<innerHeight;cam.fov=por?72:52;cam.updateProjectionMatrix();
+  const por=innerWidth<innerHeight;cam.fov=(por?72:52)-(CS<1.2?(CS-1)*38:0); // cancha un poco más grande: un pelín de zoom para que la cámara no se sienta lejos
+  cam.updateProjectionMatrix();
   if(WIN&&(S!=='over'||mode==='menu'))WIN=null;
   document.body.classList.toggle('winS',!!WIN);
   if(WIN){[selM,arrow,landM,landO,aimM].forEach(m=>m.visible=false);const t=performance.now()/1000-WIN.t0,wp=T[WIN.w].filter(p=>!p.out),lp=T[1-WIN.w].filter(p=>!p.out),sz=WIN.w?-1:1,n=wp.length,zc=sz*4.2/CS;
@@ -46,7 +47,7 @@ function render(dt){
   renderer.render(scene,cam);
 }
 let custRot=0,camZ=0,CAMF=true;try{CAMF=localStorage.getItem('v3d_cam')!=='0'}catch(e){}
-let perfAcc=0,perfN=0,lowQ=false;
+let perfAcc=0,perfN=0,lowQ=0,perfWarm=0; // calidad automática por pasos: 0 normal, 1 menos resolución, 2 baja
 let last=performance.now(),lastSend=0,snapN=0,gSnapN=0;
 // ---- invitado: su jugador y el balón se calculan en su celular (sin esperar al anfitrión) ----
 const GB={from:V(),to:V(),h:0,T:1,t:0,on:false,wob:0,wf:0},gPred=V();let gPredOK=false;
@@ -69,7 +70,7 @@ function guestFrame(dt){
   }else gPredOK=false;
 }
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;
-  if(!lowQ&&QUAL==='auto'&&(st==='play'||mode==='guest')){perfAcc+=raw;if(++perfN>=120){if(perfAcc/perfN>.024){lowQ=true;applyQ()}perfAcc=0;perfN=0}}
+  if(lowQ<2&&QUAL==='auto'&&(st==='play'||mode==='guest')&&(perfWarm+=raw)>5&&raw<.1){perfAcc+=raw;if(++perfN>=180){if(perfAcc/perfN>.027){lowQ++;applyQ();perfWarm=0;if(lowQ===2)try{prToast('Calidad baja automática para que vaya fluido · cámbiala en Opciones')}catch(e){}}perfAcc=0;perfN=0}}
   if(hitStop>0){hitStop-=raw}else if(mode==='cpu'||mode==='host'){if(st!=='over'&&!paused){
       {const lh=LH();if(lh){const s=lh.team?-1:1;lh.inp.x=s*inp.x;lh.inp.z=s*inp.z;lh.aim.x=aimV.x;lh.aim.y=aimV.y;if(aimV.used)lh.aimUsed=true}}
       step(dt*TS)}}
