@@ -28,6 +28,10 @@ function render(dt){
     cam.fov=por?62:46;cam.updateProjectionMatrix();camP.lerp(tv.set(0,1.9,zc+sz*(por?7.5:5.2)/CS),Math.min(1,dt*2.5));camLook.lerp(tv2.set(0,.95,zc),Math.min(1,dt*3));
     wp.forEach((p,i)=>{const x=(i-(n-1)/2)*1.5/CS;p.g.position.x=x;p.g.position.z=zc;celebrate(p,p.look.cel||0,t+i*.37,Math.atan2(camP.x-x,camP.z-zc))});
     lp.forEach(p=>{p.g.position.set(p.pos.x,0,p.pos.z);sadPose(p,p.team?0:Math.PI)});camApply(1);renderer.render(scene,cam);return}
+  // celebración en grupo al ganar el set: el equipo se junta en ronda, salta y choca las manos
+  if(SCEL){const t=performance.now()/1000-SCEL.t0;if(t>2.1||S==='over')SCEL=null;else{const wp=T[SCEL.w].filter(p=>!p.out),n=wp.length,cz=(SCEL.w?-1:1)*4.4/CS,R=(n>2?.85:.55)/CS,k=Math.min(1,t*3);
+    wp.forEach((p,i)=>{const a=i/n*Math.PI*2+.4,x=Math.sin(a)*R,z=cz+Math.cos(a)*R,g=p.g;g.position.x+=(x-g.position.x)*k;g.position.z+=(z-g.position.z)*k;
+      celebrate(p,t>1.1?1:0,t*1.2+i*.18,Math.atan2(-Math.sin(a),-Math.cos(a)));if(t>.25&&t<1.1){p.hl.position.set(-.18,1.55,.42);p.hr.position.set(.18,1.55,.42);updArms(p)}})}}
   if(S==='replay'){const b=ball.position;camP.lerp(tv.set(9.5/CS,3.4,b.z*.7),Math.min(1,dt*3));camLook.lerp(tv2.set(b.x*.4,1.5,b.z),Math.min(1,dt*5))}
   else{const s=LT?-1:1,v=mode==='guest'?gS.v:(LH()?viewFor(LH()):null),cp=v&&ALL[v.ci]?ALL[v.ci].g.position:null;
     const fol=CAMF&&cp&&S!=='menu',big=CS>1.2&&fol,dz=fol?clamp((Math.abs(cp.z)-5.5)*(big?.45+(CS-1)*1.6:.45),big?-2.8:-1.8,big?3:2.2):0;

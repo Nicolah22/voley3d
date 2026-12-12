@@ -66,6 +66,11 @@ function updP(p,dt){
   let ps=poseOf(p);if(ps==='idle'){if(cheer)ps=won?'cheer':'sad';else if(ready)ps='ready'}const P=POSE[ps]||POSE.idle,k=Math.min(1,dt*18),sw=run&&ps==='idle'?Math.sin(gt*14)*.18:0;
   const lean=ps==='block'&&hum?(p.team?h.inp.x:-h.inp.x)*.38:0;
   p.hl.position.lerp(tv.set(P[0][0]+lean,P[0][1],P[0][2]+sw),k);p.hr.position.lerp(tv.set(P[1][0]+lean,P[1][1],P[1][2]-sw),k);
+  // rechinar de zapatillas en piso de madera: al frenar en seco o cambiar de dirección corriendo
+  {const sp=Math.hypot(mv.x,mv.z),ia=GAME!=='playa'&&/coliseo|gimnasio/.test(ARN[arenaKey(GAME)]||'');p.sqT=(p.sqT||0)-dt;
+   if(ia&&p.y===0&&p.sqT<=0){const pv=p._pv||(p._pv=V(0,0,0)),dot=pv.x*mv.x+pv.z*mv.z,pl=Math.hypot(pv.x,pv.z);
+     if((pl>3&&sp>3&&dot<pl*sp*.1)||(pl>4&&sp<.8)||p.dashT>.28){fx('s','squeak',isH(p)?.9:.45);p.sqT=.45}}
+   (p._pv||(p._pv=V(0,0,0))).set(mv.x,0,mv.z)}
   // piernas: correr, agacharse listo para recibir, encogerse en el aire y estirarse al lanzarse
   {const kl=Math.min(1,dt*16);
    if(dive)legsTo(p,.25,.1,.15,.35,true,kl);

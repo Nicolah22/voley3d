@@ -1,6 +1,6 @@
 // ================= SONIDO (todo generado por código, sin archivos) =================
 let MUS=true;try{MUS=localStorage.getItem('v3d_mus')!=='0'}catch(e){}
-let sRain=null,sRainG=null,sMaster=null,sNoise=null,sAmb=null,sAmbG=null,sMusG=null,sMusT=0,sMusStep=0,sMusOn=false;
+let sEnvS=null,sEnvG=null,sEnvK=null,sRain=null,sRainG=null,sMaster=null,sNoise=null,sAmb=null,sAmbG=null,sMusG=null,sMusT=0,sMusStep=0,sMusOn=false;
 function sInit(){if(!ac||sMaster)return!!sMaster;
   sMaster=ac.createGain();sMaster.gain.value=.9;sMaster.connect(ac.destination);
   const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;sNoise=n;
@@ -37,6 +37,9 @@ function snd(k,a){if(!SND||!ac||!sInit())return;const t=sNow()+.005;try{
   else if(k==='win'){sWhistle(t,.6);sCrowd(t+.3,.3,3.2,false);[523,659,784,1047,784,1047].forEach((f,i)=>sOsc('triangle',f,0,t+.5+i*.13,i===5?.6:.16,.16))}
   else if(k==='lose'){sWhistle(t,.6);[392,349,330,262].forEach((f,i)=>sOsc('triangle',f,0,t+.6+i*.22,.3,.12))}
   else if(k==='click'){sOsc('sine',880,660,t,.05,.12)}
+  else if(k==='squeak'){const v=a||.5;sOsc('sine',1900+Math.random()*500,2700+Math.random()*600,t,.06,.05*v);sOsc('sine',2300,3100,t+.05,.05,.035*v);sNz(t,.07,.04*v,'bandpass',3200,4200,4)}// zapatillas en la madera
+  else if(k==='roar'){const v=a||.7;sCrowd(t,.22*v,1.8,false);sCrowd(t+.05,.12*v,2.2,false)}// el público explota
+  else if(k==='horn'){[[392,.22],[330,.18]].forEach(([f,d],i)=>sOsc('square',f,0,t+i*.26,d,.025))}// pito lejano de carro
   else if(k==='beat'){const v=a===2?.75:.55;sOsc('sine',58,40,t,.13,v);sOsc('sine',54,38,t+.17,.12,v*.7)}// latido en los puntos de presión
   else if(k==='sel'){sOsc('sine',660,990,t,.08,.12)}
 }catch(e){}}
@@ -46,6 +49,12 @@ function sTick(){if(!ac||!sInit())return;const t=sNow(),inMatch=mode!=='menu'&&!
   if(SND&&inMatch&&!sAmb){sAmbG=ac.createGain();sAmbG.gain.value=0;sAmbG.gain.linearRampToValueAtTime(.035,t+1.5);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type='bandpass';f.frequency.value=650;f.Q.value=.6;s.connect(f).connect(sAmbG).connect(sMaster);s.start();sAmb=s}
   if(sAmbG&&sAmb)sAmbG.gain.setTargetAtTime(PRESS&&st==='serve'?.006:.035,t,.35);// el público se calla en los puntos de presión
   else if(sAmb&&(!SND||!inMatch)){const s=sAmb;sAmbG.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{try{s.stop()}catch(e){}},500);sAmb=null}
+  // ambiente de cada escenario: olas en la playa, tráfico en el barrio
+  {const amb=SND&&inMatch?(GAME==='playa'?'mar':ARN[arenaKey(GAME)]==='noche'?'calle':null):null;
+   if(amb!==sEnvK){if(sEnvS){const s0=sEnvS,g0=sEnvG;g0.gain.setTargetAtTime(0,t,.2);setTimeout(()=>{try{s0.stop()}catch(e){}},900);sEnvS=null}
+     sEnvK=amb;if(amb){sEnvG=ac.createGain();sEnvG.gain.value=0;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type='lowpass';f.frequency.value=amb==='mar'?520:170;f.Q.value=.5;s.connect(f).connect(sEnvG).connect(sMaster);s.start();sEnvS=s}}
+   if(sEnvS){if(sEnvK==='mar'){const w=.5+.5*Math.sin(t*2*Math.PI/6.5),w2=.5+.5*Math.sin(t*2*Math.PI/2.3+1);sEnvG.gain.setTargetAtTime(.025+.075*w*w+.015*w2,t,.15)}
+     else{sEnvG.gain.setTargetAtTime(.05+.02*Math.sin(t*.7),t,.3);if(Math.random()<.0015)snd('horn')}}}
   const rainOn=SND&&inMatch&&(WXK==='lluvia'||WXK==='viento');
   if(rainOn&&!sRain){sRainG=ac.createGain();sRainG.gain.value=0;sRainG.gain.linearRampToValueAtTime(WXK==='lluvia'?.06:.04,t+1.2);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type=WXK==='lluvia'?'highpass':'lowpass';f.frequency.value=WXK==='lluvia'?2500:500;s.connect(f).connect(sRainG).connect(sMaster);s.start();sRain=s}
   else if(sRain&&!rainOn){const s=sRain;sRainG.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{try{s.stop()}catch(e){}},500);sRain=null}

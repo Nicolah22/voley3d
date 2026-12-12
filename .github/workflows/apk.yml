@@ -28,6 +28,7 @@ jobs:
         run: |
           M=app/src/main/AndroidManifest.xml
           sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' $M
+          grep -q 'android.permission.VIBRATE' $M || sed -i 's#<application#<uses-permission android:name="android.permission.VIBRATE" />\n    <application#' $M
           cp ../android-extra/MainActivity.java app/src/main/java/com/nicolah22/voley3d/MainActivity.java
           rm -rf app/src/main/res/mipmap-anydpi-v26
           for d in app/src/main/res/mipmap-*; do cp ../../icon-512.png $d/ic_launcher.png; cp ../../icon-512.png $d/ic_launcher_round.png; cp ../../icon-512.png $d/ic_launcher_foreground.png; done

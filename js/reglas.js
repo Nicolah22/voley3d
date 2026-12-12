@@ -78,7 +78,7 @@ function doServe(h){
   if(tut&&!h){const me=LH().p,id=tut.L.id;kind=id==='flot'?'suave':id==='wind'?'globo':tut.count<2?'suave':'fuerte';q=.03;eff=id==='flot'?'flot':null;tx=clamp(me.pos.x+rnd(-.7,.7),id==='wind'?-2.4:-4,id==='wind'?2.4:4);tz=clamp(me.pos.z+rnd(-.6,.6),1.5,8.5);if(id==='wind')tx=clamp(tx-WIND*1.1,-3.2,3.2)}
   if(kind==='suave'&&!(tut&&!h))tz=-sg*clamp(Math.abs(tz),1.5,4.2);
   const from=V(s.pos.x+.3*sg,kind==='fuerte'?3.1:2.5,s.pos.z),G=h?gzOf(h,kind):GZ[kind];
-  touch(s,'serve');if(kind==='fuerte'&&s.y===0)s.vy=JV;
+  touch(s,'serve');if(kind==='fuerte'&&s.y===0){s.vy=JV;s.dashT=.22;s.dashV.set(0,0,sg*3.4*VK);s.dashCd=.5}// saque en salto: carrerita hacia adelante y salto
   if(q>=.25&&eff!=='flot'){if(Math.random()<.5)launch(from,V(tx,R,-sg*2),from.y+.02,1.0);else launch(from,V(clamp(tx*1.4+rnd(-1,1),-7,7),R,-sg*rnd(10.3,12)),kind==='globo'?9:4.5,kind==='globo'?2.4:1.3)}
   else if(q>=.25){launch(from,V(clamp(tx+rnd(-2.5,2.5),-6.5,6.5)*1.3,R,-sg*rnd(9.6,11)),3.8,1.4);B.wob=rnd(.5,.8)*(Math.random()<.5?-1:1);B.wf=3} // flotado que se va
   else{if(q>=G){tx+=rnd(-1.3,1.3);tz+=rnd(-1.2,1.2)}const to=V(tx,R,tz);
@@ -90,6 +90,7 @@ function doServe(h){
   if(eff)say({top:'¡Saque con efecto!',flot:'Saque flotado',sky:'¡Globo al cielo!'}[eff],-1);
   if(tut&&h)setTimeout(()=>tutEv('serve',eff),10);
   else if(h){const was=h.racha||0;h.racha=q<.25?was+1:0;
+    if(q<G)fx('v',[18,30,45],h.id);
     sayH(q<G?(h.racha>=2?'🔥 ¡PERFECTO! Racha x'+h.racha:'¡PERFECTO!'):q<.25?(h.racha===2?'🔥 ¡En racha! La zona perfecta se agranda':'Bien'):(was>=2?'¡Uy! Se cortó la racha':'¡Uy!'),h)}
   if(kind==='fuerte'){fx('r',from.x,from.y,from.z,eff==='top'?'o':'w',0,1);fx('k',eff==='top'?.18:.1)}
   fx('s','srv',kind==='fuerte'?.9:kind==='globo'?.3:.55);
@@ -148,7 +149,7 @@ function landed(){
   {ptN++;let sc=0,nm='';if(B.special&&w===lastTeam){sc=6;nm='Meteoro'}else if(hlType==='Bloqueo'){sc=4;nm='Bloqueo'}else if(hlType==='Ace'){sc=3.5;nm='Ace'}
    else if(lastKind==='spike'&&w===lastTeam&&inb&&lastPow>.68){sc=3;nm='Remate'}if(rallyN>=4){const r=rallyN*.4;if(r>sc){sc=r;nm='Rally de '+rallyN+' pasadas'}else sc+=.5}
    if(teamHas(w))sc+=.3;ptInfo={sc,name:nm,n:ptN}}
-  fx('s','pt',w);if(hlType)fx('s','hl');comPoint(w,inb,B.special);
+  fx('s','pt',w);if(hlType)fx('s','hl');if(PRESS)fx('s','roar',PRESS===2?1:.7);comPoint(w,inb,B.special);
   if(!tut&&Math.random()<.3){const cw=T[w].filter(p=>!isH(p)),cl=T[1-w].filter(p=>!isH(p));if(Math.random()<.6&&cw.length)emote(cw[Math.random()*cw.length|0],Math.random()<.75?0:2);else if(cl.length&&!teamHas(w))emote(cl[Math.random()*cl.length|0],3)}
   st='point';pause=hlType?.8:1.7;nextW=w;
 }
@@ -157,7 +158,8 @@ function afterPoint(){const w=nextW;
     if(sets[w]>=setsNeed()){gameOver(w);return}
     for(let t=0;t<2;t++)if(teamHas(t))say((w===t?'¡Ganaste el set ':'Set para el rival ')+sets[t]+'–'+sets[1-t]+'!',t);
     if(!teamHas(0)&&!teamHas(1))say('Set');
-    setNo++;score=[0,0];firstSrv=1-firstSrv;setupServe(firstSrv);pause=Math.max(pause,1.5);return}
+    fx('sc',w);fx('v',[60,40,60,40,140],100+w);fx('s','roar',1);
+    setNo++;score=[0,0];firstSrv=1-firstSrv;setupServe(firstSrv);pause=Math.max(pause,2.4);return}
   if(mode==='cpu'&&GAME!=='playa'&&!tut&&Math.random()<.4){const o=FL(GAME).filter(x=>x!==FORM[1]),nf=o[Math.random()*o.length|0];setForm(1,nf);say('CPU cambia a '+FORMS[nf].name,0)}
   setupServe(w);
 }
@@ -262,7 +264,7 @@ function spike(h,pw){
   touch(p,'swing');h.savedPow=0;h.attackPow=0;h.charging=false;
   if(pw<.2){const to=V(clamp(tg.x,-4,4),R,-sg*rnd(1.2,2.6));launch(B.p.clone(),to,Math.max(B.p.y,NET)+.7,.85);lastKind='tip';lastPow=0;say('Finta');fx('p',B.p.x,B.p.y,B.p.z,6,'c',2)}
   else if(h.specArm){h.specArm=false;h.spec=0;const to=V(clamp(tg.x,-4.2,4.2),R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*.55);B.special=true;lastKind='spike';lastPow=1;
-    STAT[p.idx].m++;say('☄️ ¡REMATE METEORO!');spikeFx(1);const b=B.p;fx('r',b.x,b.y,b.z,'o',0,2.6);fx('p',b.x,b.y,b.z,26,'o',6);fx('k',.6);fx('s','meteor');fx('met',r2(b.x),r2(b.y),r2(b.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z),p.idx);if(isH(p))fx('v',[60,30,90],h.id)}
+    STAT[p.idx].m++;say('☄️ ¡REMATE METEORO!');if(isH(p))fx('v',[50,30,110],p.hum.id);spikeFx(1);const b=B.p;fx('r',b.x,b.y,b.z,'o',0,2.6);fx('p',b.x,b.y,b.z,26,'o',6);fx('k',.6);fx('s','meteor');fx('met',r2(b.x),r2(b.y),r2(b.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z),p.idx);if(isH(p))fx('v',[60,30,90],h.id)}
   else{const to=V(tg.x,R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*(1.25-.5*pw));lastKind='spike';lastPow=pw;
     say(pw>.75?'⚡ ¡REMATE CARGADO!':pw<.35?'Remate suave':'¡REMATE!');spikeFx(pw);
     if(pw>.75){STAT[p.idx].c++;B.strong=true;p.powT=.42;hitStop=.07;fx('pw',r2(B.p.x),r2(B.p.y),r2(B.p.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z),p.idx)}}
