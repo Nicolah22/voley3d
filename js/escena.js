@@ -4,7 +4,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x141a33);scene.fog=new THREE.Fog(0x141a33,32,62);
-const cam=new THREE.PerspectiveCamera(52,1,.1,200);
+const cam=new THREE.PerspectiveCamera(52,1,.35,200);// near .35: más precisión de profundidad, menos parpadeo en el piso
 // Mundo del juego (cancha, red, jugadores, balón, marcas). En las canchas grandes se escala en x/z;
 // los jugadores y el balón se contra-escalan para no deformarse.
 const W=new THREE.Group();scene.add(W);let CS=1,VK=1,DK=1;
