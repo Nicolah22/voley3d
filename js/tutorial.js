@@ -131,3 +131,10 @@ function introEnd(go){$('intro').style.display='none';try{localStorage.setItem('
 $('inN').addEventListener('click',()=>{initAudio();if(inI<INTRO.length-1)introShow(inI+1);else introEnd('modes')});
 $('inS').addEventListener('click',()=>introEnd());$('inTut').addEventListener('click',()=>{initAudio();introEnd('tutorial')});
 setTimeout(()=>{let seen=false;try{seen=!!localStorage.getItem('v3d_intro')||Object.keys(tutDone).length>0}catch(e){}if(!seen&&mode==='menu'&&SCR==='home'&&!navigator.webdriver)introShow(0)},500);
+
+// panel plegable: abierto al empezar la lección, se pliega solo a los 6 s o al primer intento; toca el título para abrir/cerrar
+let tutMinT=null;function tutFold(m){const e=$('tut');if(e)e.classList.toggle('min',m)}
+$('tutH').addEventListener('click',e=>{e.stopPropagation();const e2=$('tut');tutFold(!e2.classList.contains('min'));clearTimeout(tutMinT)});
+{const _ts=tutStart;tutStart=function(...a){const r=_ts.apply(this,a);tutFold(false);clearTimeout(tutMinT);tutMinT=setTimeout(()=>tutFold(true),6000);return r}}
+{const _tr=tutRes;tutRes=function(...a){const r=_tr.apply(this,a);clearTimeout(tutMinT);tutFold(true);return r}}
+{let lastTx='';const _ut=updTut;updTut=function(...a){const r=_ut.apply(this,a);const x=$('tutX');if(tut&&!tut.free&&x&&x.textContent!==lastTx){const first=!lastTx;lastTx=x.textContent;if(!first){tutFold(false);clearTimeout(tutMinT);tutMinT=setTimeout(()=>tutFold(true),5000)}}if(!tut)lastTx='';return r}}// si la instrucción cambia (otra dirección, otro objetivo) se abre un momento

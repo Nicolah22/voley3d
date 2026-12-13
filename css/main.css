@@ -363,3 +363,9 @@ body.mz #emoB,body.cv #emoB{visibility:hidden}
 #srv.pres #meter{animation:presB .7s ease-in-out infinite}
 @keyframes presB{0%,100%{box-shadow:0 0 0 2px rgba(255,60,60,.9)}50%{box-shadow:0 0 0 5px rgba(255,60,60,.25),0 0 18px rgba(255,40,40,.7)}}
 
+
+/* panel del tutorial plegable: arriba solo el nombre y el progreso; toca para ver la explicación */
+#tutH{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}#tutH b{flex:1}
+#tutTg{color:var(--y);font-size:14px;transition:transform .2s;display:inline-block}
+#tut.min #tutB{display:none}#tut.min #tutTg{transform:rotate(-90deg)}#tut.min{width:auto;max-width:min(330px,44vw);padding:5px 10px}
+#tut.min #tutpr{margin-top:2px}
