@@ -204,6 +204,9 @@ function receive(p){
   if(bad&&hasT)say('Pase malo: el ataque será difícil',side);else if(!bad&&hasT&&roles.passQ>.55)say('Pase impreciso',side);
   assignResp(side,V(spot.x,0,spot.z),p,'¡Colócala tú!',1.15);
 }
+// balón directo a la mano del central que ya está en el aire (rápida de verdad)
+function tempoSet(s,tm,side){const yA=tm.y+tm.vy*.3+.5*GR*.09;const to=V(tm.pos.x,Math.max(2.6,yA+2.0),tm.pos.z+(side?.25:-.25));
+  launch(B.p.clone(),to,Math.max(B.p.y,to.y)+.25,.3);touches=2;lastKind='set';lastSet='rapida';roles.hitter=tm;roles.spot={x:to.x,z:to.z};s.tgt=s.base.clone()}
 function doSet(s){
   const side=s.team,sg=side?-1:1,h=s.hum;touch(s,'set');humansOf(side).forEach(x=>x.mine=false);roles.resp=roles.pt=null;
   let q=clamp((roles.passQ||0)+(s.dashT>0||s.recT>0?.35:0),0,1);roles.setQ=q;
@@ -220,6 +223,10 @@ function doSet(s){
     else if(Math.abs(ix)>.35){const w=Math.sign(ix);hit=c.find(p=>Math.sign(lx(side,p.base.x))===w)||nearest(c,V(lx(side,w*2.6),0,sg))}
     if(hit&&!tut)sayH(type==='rapida'?'¡Rápida al centro!':type==='pipe'?'Pipe de zaguero':ix<0?'Colocada a la izquierda':'Colocada a la derecha',h);
     if(tut)tutEv('set',hit?(type==='alta'?(ix<0?'izq':'der'):type):'none');
+    // colocas tú y tu central ya está en el aire: ↑ = rápida directo a su mano; a otro lado = amague
+    {const tm=roles.tempo;if(!tut&&tm&&tm.team===side&&!isH(tm)&&tm.y>.05&&q<=.86){
+      if(type==='rapida'){tempoSet(s,tm,side);sayH('⚡ ¡Rápida al central!',h);return}
+      if(hit&&hit!==tm&&T[1-side].some(p=>p.fooled>gt))sayH('🎭 ¡Amague! El bloqueo se fue con el central',h)}}
   }
   // RÁPIDA DE VERDAD: si un humano de adelante ya está en el aire cerca del colocador cuando este toca, el balón va directo a su mano
   const tq=tut&&tut.L.id==='rapida';
@@ -237,8 +244,7 @@ function doSet(s){
   // CENTRAL EN EL AIRE (rápida de la CPU): a veces se la ponen de verdad, a veces es AMAGUE y va a la punta
   let decoy=false;const tm=roles.tempo;
   if(!hit&&tm&&tm.team===side&&!isH(s)&&tm.y>.05){const ta=tut&&tut.L.id==='amague'?tut.real:Math.random()<.4;
-    if(ta){const yA=tm.y+tm.vy*.3+.5*GR*.09;const to=V(tm.pos.x,Math.max(2.6,yA+2.0),tm.pos.z+(side?.25:-.25));
-      launch(B.p.clone(),to,Math.max(B.p.y,to.y)+.25,.3);touches=2;lastKind='set';lastSet='rapida';roles.hitter=tm;roles.spot={x:to.x,z:to.z};s.tgt=s.base.clone();return}
+    if(ta){tempoSet(s,tm,side);return}
     decoy=true;c.splice(c.indexOf(tm),1)}
   if(decoy&&tut&&tut.L.id==='amague'){hit=c.reduce((a,p)=>Math.abs(p.pos.x)>Math.abs(a.pos.x)?p:a);type='alta'}
   if(!hit){const r=Math.random(),fd=Math.hypot(front.pos.x-s.pos.x,front.pos.z-s.pos.z);
