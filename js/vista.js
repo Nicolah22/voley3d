@@ -16,7 +16,7 @@ function viewFor(h){if(!h||!h.p)return null;const t=h.team;
   if(st==='play'&&h.mine&&touches===2&&poss===t&&roles.spot){v.sm=[r2(roles.spot.x),r2(roles.spot.z)];const a=aimTarget(h);v.rt=[r2(a.x),r2(a.z)]}
   if(st==='play'&&h.mine&&poss===t&&touches===1)v.sd=1;
   if(st==='play'&&h.mine&&poss===t&&touches===2)v.ad=1;
-  if(st==='serve'&&server===h.p){v.am=[r2(h.sAim.x),r2(h.sAim.z)];v.sv=r2(h.meterV);v.fp=r2(h.fxPos);v.gz=r2(gzOf(h,h.serveKind)*1000)/1000;v.spm=r2(spOf(h,h.serveKind)/SP[h.serveKind]);v.rch=h.racha||0;v.pr=pressLv()}
+  if(st==='serve'&&server===h.p&&!SQ){v.am=[r2(h.sAim.x),r2(h.sAim.z)];v.sv=r2(h.meterV);v.fp=r2(h.fxPos);v.gz=r2(gzOf(h,h.serveKind)*1000)/1000;v.spm=r2(spOf(h,h.serveKind)/SP[h.serveKind]);v.rch=h.racha||0;v.pr=pressLv()}
   if(st==='play'&&(h.charging||h.savedPow>0)&&!(poss===t&&touches===1&&h.mine)&&!(poss===t&&touches===2&&roles.hitter!==h.p))v.cg=[r2(h.charging?Math.max(chg(h),h.savedPow):h.savedPow),h.charging?1:0];
   return v;
 }

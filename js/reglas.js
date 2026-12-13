@@ -16,7 +16,7 @@ function spOf(h,kind){const pl=pressLv();return SP[kind]*(pl===2?1.22:pl?1.14:1)
 const SE={fuerte:.24,suave:.07,globo:.03},SFX={top:.22,flot:.3,sky:.1},GZ={fuerte:.07,suave:.11,globo:.13},SP={fuerte:1.5,suave:1.0,globo:.85};
 function blockerFor(t,X){const c=T[t].filter(p=>!isH(p));if(!c.length)return null;const fr=c.filter(p=>Math.abs(p.base.z)<3.2);return nearest(fr.length?fr:c,V(X,0,0))}
 function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6*VK,0,dz/l*6.6*VK);p.dashCd=.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
-let PRESS=0,beatT=0,badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
+let SQ=null,PRESS=0,beatT=0,badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
 // rotación real: todos sacan en orden (IA incluida); el que saca sigue mientras su equipo gane; al recuperar el saque rota al siguiente
 // ---- rotación real de posiciones: al recuperar el saque todo el equipo gira una posición en sentido horario
 // (adelante derecha → atrás derecha → atrás izquierda → adelante izquierda...). Saca el que queda atrás a la derecha.
@@ -28,7 +28,7 @@ function rotTeam(t){const n=T[t].length;if(n<2)return;const o=rotOrder(t),old=T[
 const SRVORD=n=>n===2?[1,0]:n===3?[1,0,2]:n===4?[1,0,3,2]:[1,4,2,3,0,5];
 function setupServe(team){
   if(SRVM==='real'&&!tut&&srvPrev>=0&&srvPrev!==team){rotTeam(team);srvPrev=-2-team}
-  serveTeam=team;st='serve';fx('s','whi');rallyN=0;rallyHum=-1;HU.forEach(h=>h.ask=0);if(WXK==='viento'&&Math.random()<.5){newWind();updWindUI()}B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=roles.spot=null;lastP=null;blockWatch=null;
+  SQ=null;serveTeam=team;st='serve';fx('s','whi');rallyN=0;rallyHum=-1;HU.forEach(h=>h.ask=0);if(WXK==='viento'&&Math.random()<.5){newWind();updWindUI()}B.on=false;B.dead=false;roles.resp=roles.hitter=roles.pt=roles.spot=null;lastP=null;blockWatch=null;
   T.forEach(t=>t.forEach(p=>{p.pos.copy(p.base);p.y=p.vy=0;p.tgt=p.base.clone();p.jumpAt=0;p.dashT=p.recT=0;p.b.rotation.x=0;p.hitT=0}));
   bindHumans();
   HU.forEach(h=>{if(!h.active||!h.p)return;const t=h.team;h.mine=false;h.charging=false;h.savedPow=0;h.attackPow=0;h.hitBuf=0;h.meterT=0;h.aimUsed=false;h.sAim.set(0,0,t?5.8:-5.8);h.fxPos=Math.random()<.5?rnd(.05,.12):rnd(.88,.95)});
@@ -68,7 +68,7 @@ function assignResp(t,pt,ex,msg,tArr){
   humansOf(t).forEach(h=>h.mine=o===h.p);
   if(!isH(o)){const D=dif(t);o.tgt=V(pt.x,0,pt.z);o.react=rnd(D.react[0],D.react[1])+(1-RF)*.32;o.diveOK=Math.random()<D.dive*RF}else if(msg)sayH(msg,o.hum);
 }
-function doServe(h){
+function doServe(h){if(SQ)return;
   const s=server,t=serveTeam,sg=t?-1:1;let kind,q,eff=null;
   if(h){kind=h.serveKind;q=Math.abs(h.meterV-.5);
     if(Math.abs(h.meterV-h.fxPos)<.032){eff={fuerte:'top',suave:'flot',globo:'sky'}[kind];q=0}
@@ -77,8 +77,12 @@ function doServe(h){
   let tx=h?h.sAim.x:rnd(-3.8,3.8),tz=h?h.sAim.z:-sg*rnd(2.5,8.3);
   if(tut&&!h){const me=LH().p,id=tut.L.id;kind=id==='flot'?'suave':id==='wind'?'globo':tut.count<2?'suave':'fuerte';q=.03;eff=id==='flot'?'flot':null;tx=clamp(me.pos.x+rnd(-.7,.7),id==='wind'?-2.4:-4,id==='wind'?2.4:4);tz=clamp(me.pos.z+rnd(-.6,.6),1.5,8.5);if(id==='wind')tx=clamp(tx-WIND*1.1,-3.2,3.2)}
   if(kind==='suave'&&!(tut&&!h))tz=-sg*clamp(Math.abs(tz),1.5,4.2);
-  const from=V(s.pos.x+.3*sg,kind==='fuerte'?3.1:2.5,s.pos.z),G=h?gzOf(h,kind):GZ[kind];
-  touch(s,'serve');if(kind==='fuerte'&&s.y===0){s.vy=JV;s.dashT=.22;s.dashV.set(0,0,sg*3.4*VK);s.dashCd=.5}// saque en salto: carrerita hacia adelante y salto
+  // saque fuerte = saque en salto de verdad: lanza el balón, carrerita, brazos atrás, salta y le pega arriba (la animación va en srvSeqTick)
+  if(kind==='fuerte'&&!tut&&!SQ){SQ={h,kind,q,eff,tx,tz,t:0,s,team:t,sg,zs:s.pos.z,z0:s.pos.z+sg*1.0,x0:s.pos.x,hit:false};return}
+  serveLaunch(h,s,t,sg,kind,q,eff,tx,tz)}
+function serveLaunch(h,s,t,sg,kind,q,eff,tx,tz){
+  const from=V(s.pos.x+(kind==='fuerte'&&!tut?0:.3*sg),kind==='fuerte'?3.1:2.5,s.pos.z),G=h?gzOf(h,kind):GZ[kind];
+  touch(s,'serve');if(kind==='fuerte'&&s.y===0&&tut){s.vy=JV}
   if(q>=.25&&eff!=='flot'){if(Math.random()<.5)launch(from,V(tx,R,-sg*2),from.y+.02,1.0);else launch(from,V(clamp(tx*1.4+rnd(-1,1),-7,7),R,-sg*rnd(10.3,12)),kind==='globo'?9:4.5,kind==='globo'?2.4:1.3)}
   else if(q>=.25){launch(from,V(clamp(tx+rnd(-2.5,2.5),-6.5,6.5)*1.3,R,-sg*rnd(9.6,11)),3.8,1.4);B.wob=rnd(.5,.8)*(Math.random()<.5?-1:1);B.wf=3} // flotado que se va
   else{if(q>=G){tx+=rnd(-1.3,1.3);tz+=rnd(-1.2,1.2)}const to=V(tx,R,tz);
@@ -275,3 +279,30 @@ function freeBall(p){
   const tx=isH(p)?clamp(p.pos.x+h.inp.x*4,-4,4):rnd(-4,4);
   launch(B.p.clone(),V(tx,R,-sg*rnd(4,8)),Math.max(B.p.y,2)+2.6,1.35);touches=3;lastKind='free';sendOver(p.team);
 }
+
+// ---- animación del saque en salto (como en el video de referencia) ----
+// 0.00 lanza el balón alto y adelante con una mano · 0.30 carrerita de 2 pasos · 0.62 brazos atrás y se agacha
+// 0.80 salta subiendo los brazos · 0.92 arma el brazo (arco) · 1.06 le pega arriba y el balón sale · cae solo con la física
+const SQT={toss:.3,run:.62,load:.8,cock:.92,hit:1.06};
+function srvSeqTick(dt){const q=SQ,s=q.s;if(!s||server!==s){SQ=null;return}q.t+=dt;const t=q.t,fz=-q.sg,face=fz<0?Math.PI:0;
+  const L=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k)),ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+  // posición: quieto, carrerita (1.2 m) y vuelo hacia adelante (.5 m)
+  const run=ease((t-SQT.toss)/(SQT.load-SQT.toss)),fly=ease((t-SQT.load)/(SQT.hit-SQT.load));s.pos.z=t<SQT.toss?L(q.zs,q.z0,ease(t/SQT.toss)):q.z0+fz*(run*1.2+fly*.5);s.pos.x=q.x0;
+  const tH=SQT.hit-SQT.load,peak=.95;let y=0;if(t>SQT.load&&!q.hit){const k=(t-SQT.load)/tH;y=peak*(1-(1-k)*(1-k))}s.y=q.hit?s.y:y;if(!q.hit)s.vy=0;
+  s.face=face;s.g.rotation.y=face;s.g.position.set(s.pos.x,s.y,s.pos.z);
+  // balón: sale de la mano hacia arriba y adelante, y baja justo al punto de golpe
+  const hx=s.pos.x,hz=q.z0+fz*1.7,hy=3.1;
+  if(!q.hit){const k=Math.min(1,t/SQT.hit),sx=q.x0+.25,sz=q.z0+fz*.35,sy=1.6,apex=Math.max(hy,sy)+1.6;
+    B.p.set(L(sx,hx,k),sy+(hy-sy)*k+4*(apex-(sy+hy)/2)*k*(1-k),L(sz,hz,k));ball.position.copy(B.p)}
+  // pose: manos (x lado, y alto, z adelante), cuerpo y piernas
+  let Lh,Rh,bx=0,lg;
+  if(t<SQT.toss){const k=t/SQT.toss;Lh=[-.38,.75,.12];Rh=[.22,L(1.2,2.05,k),L(.3,.38,k)];lg=[-.06,-.06,.12,.12]}
+  else if(t<SQT.run){const ph=(t-SQT.toss)/(SQT.run-SQT.toss),sw=Math.sin(ph*Math.PI*2);Lh=[-.38,.8,.25*sw];Rh=[.38,.8,-.25*sw];bx=.12;lg=[-.75*sw,.75*sw,.25+.9*Math.max(0,Math.cos(ph*Math.PI*2)),.25+.9*Math.max(0,-Math.cos(ph*Math.PI*2))]}
+  else if(t<SQT.load){const k=ease((t-SQT.run)/(SQT.load-SQT.run));Lh=[-.32,L(.8,.55,k),L(.1,-.45,k)];Rh=[.32,L(.8,.55,k),L(.1,-.45,k)];bx=L(.12,.42,k);lg=[L(-.2,-.75,k),L(-.2,-.75,k),L(.4,1.35,k),L(.4,1.35,k)]}
+  else if(t<SQT.cock){const k=ease((t-SQT.load)/(SQT.cock-SQT.load));Lh=[-.26,L(.55,2.05,k),L(-.45,.3,k)];Rh=[.26,L(.55,2.0,k),L(-.45,.28,k)];bx=L(.42,-.05,k);lg=[L(-.75,.15,k),L(-.75,.1,k),L(1.35,.25,k),L(1.35,.2,k)]}
+  else if(t<SQT.hit){const k=ease((t-SQT.cock)/(SQT.hit-SQT.cock));Lh=[-.2,2.1,.38];Rh=[L(.26,.32,k),L(2.0,1.78,k),L(.28,-.38,k)];bx=L(-.05,-.28,k);lg=[L(.15,.35,k),L(.1,.3,k),L(.25,1.25,k),L(.2,1.2,k)]}
+  else{const k=ease((t-SQT.hit)/.25);Lh=[L(-.2,-.32,k),L(2.1,.9,k),L(.38,.3,k)];Rh=[L(.15,-.12,k),L(2.25,.95,k),L(.5,.42,k)];bx=L(.3,.15,k);lg=[L(-.5,-.3,k),L(-.4,-.25,k),L(.6,.5,k),L(.6,.5,k)]}
+  s.hl.position.set(...Lh);s.hr.position.set(...Rh);updArms(s);s.b.rotation.x=bx;setLegs(s,lg[0],lg[1],lg[2],lg[3],s.y>0);
+  // golpe: el balón sale desde la mano y el jugador cae con la física normal
+  if(!q.hit&&t>=SQT.hit){q.hit=true;s.y=peak;s.vy=0;B.p.set(hx,hy,hz);serveLaunch(q.h,s,q.team,q.sg,q.kind,q.q,q.eff,q.tx,q.tz);s.hitT=0}
+  if(q.hit&&t>=SQT.hit+.3)SQ=null}

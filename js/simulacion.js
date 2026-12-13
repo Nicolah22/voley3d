@@ -15,6 +15,7 @@ function step(dt){
   else if(st==='point'&&!tut){pause-=dt;if(pause<=0){if(!nextAfter)bestCheck();if(nextAfter){nextAfter=false;afterPoint()}else if(hlType)startReplay();else afterPoint()}}
   if(st==='replay')return;
   ALL.forEach(p=>updP(p,dt));
+  if(SQ)srvSeqTick(dt);
   ball.position.copy(B.p);
   if((st==='play'||st==='point')&&(recSkip=!recSkip)){REC.push({t:gt,c:cap()});while(REC.length&&REC[0].t<gt-4)REC.shift()}
 }
