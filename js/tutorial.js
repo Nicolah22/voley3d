@@ -7,6 +7,7 @@ const LES=[
  {id:'power',slot:1,goal:3,name:'Remate cargado',sub:'Llena la barra y brilla',txt:'Mantén GOLPE hasta llenar la barra de fuerza: cuando pasa de 3/4 tu jugador se envuelve en un aura eléctrica y el remate sale CARGADO (rayo, más rápido y difícil de recibir). El salto sale solo.'},
  {id:'meteor',slot:1,goal:2,name:'Meteoro ⚡',sub:'El golpe especial',txt:''},
  {id:'tip',slot:1,goal:3,name:'Finta',sub:'Toque rápido sobre el bloqueo',txt:'Cuando te coloquen, da solo un TOQUE RÁPIDO a GOLPE (sin mantenerlo): saltas solo en el momento justo y la dejas caer corta detrás del bloqueo.'},
+ {id:'rapida',slot:1,goal:3,name:'Rápida ⚡',sub:'Salta antes de la colocación',txt:'Quédate adelante cerca del colocador. Cuando tu compañero reciba, SALTA (botón SALTO) ANTES de que el colocador toque el balón: te lo pone directo en la mano y le pegas solo. Si saltas justo cuando sale el aviso, es RÁPIDA PERFECTA.'},
  {id:'block',slot:2,goal:2,name:'Bloqueo dirigido',sub:'Tapa diagonal o línea',txt:''},
  {id:'serve',slot:1,goal:2,name:'Saque con efecto',sub:'La línea morada',txt:'Elige un saque y toca GOLPE justo cuando la aguja pase por la LÍNEA MORADA de la barra. Fuerte = con efecto, Pasito = flotado, Globo = al cielo.'},
  {id:'flot',slot:1,goal:3,name:'Recibir el flotado',sub:'Espera el quiebre',txt:'La CPU te saca FLOTADO: la pelota se mueve, el círculo de caída aparece tarde y al final puede quebrarse a un lado. No te quedes clavado: mírala, espera el quiebre y muévete hacia donde cae. Toca GOLPE al llegar.'},
@@ -30,7 +31,7 @@ function updTut(){if(!tut)return;
     $('tutpr').innerHTML=tut.streak>1?`<span class="tsc">🔥 Racha ${tut.streak} · x${m.toFixed(2)}</span>`:'';$('tutX').textContent=document.body.classList.contains('kb')?kbText(tutText()):tutText();return}
   $('tutT').textContent=tut.L.name+' · '+Math.min(tut.count,tut.L.goal)+'/'+tut.L.goal;
   $('tutpr').innerHTML=Array.from({length:tut.L.goal},(_,i)=>`<i class="${i<tut.count?'ok':''}"></i>`).join('');$('tutX').textContent=document.body.classList.contains('kb')?kbText(tutText()):tutText()}
-const NEWL=['power','meteor','flot','wind','pos'];
+const NEWL=['rapida','power','meteor','flot','wind','pos'];
 function buildLessons(){$('lesl').innerHTML=LES.map((l,i)=>`<button data-l="${i}" class="${tutDone[l.id]?'done':''}">${!tutDone[l.id]&&NEWL.includes(l.id)?'<i class="nw">NUEVO</i>':''}${l.name}<small>${l.sub}</small></button>`).join('');
   $('tutp').querySelector('h2').textContent=`Tutorial · ${LES.filter(l=>tutDone[l.id]).length}/${LES.length} lecciones completadas`}
 $('lesl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)tutStart(+b.dataset.l)});
@@ -56,6 +57,8 @@ function tutRound(){const L=tut.L,h=LH();tut.ok=false;tut.next=0;tut.pend=null;t
     launch(V(pas.pos.x,1,pas.pos.z),V(rnd(-.3,.3),2,2.1),4.4,1.5);touches=1;poss=0;lastTeam=0;lastP=pas;lastKind='pass';
     roles.resp=me;roles.pt=V(B.to.x,0,B.to.z);h.mine=true;tut.want=SETW[tut.count%4][0]}
   else if(L.id==='aim'||L.id==='power'||L.id==='tip'||L.id==='auto')tutAtk();
+  else if(L.id==='rapida'){st='play';const pas=T[0][0],s=T[0][2];freezeMates();pas.pos.set(-2.2,0,6);s.pos.set(0,0,1.2);s.tgt=s.pos.clone();s.react=0;me.pos.set(1.5,0,1.9);
+    launch(V(pas.pos.x,1,pas.pos.z),V(0,2,1.2),4.6,1.6);touches=1;poss=0;lastTeam=0;lastP=pas;lastKind='pass';roles.resp=s;roles.passQ=.1;roles.pt=V(0,0,1.2);s.jset=0;tut.qp=null}
   else if(L.id==='meteor'){h.spec=1;h.specArm=false;tut.armed=false}
   else if(L.id==='pos'){const c=[0,1,2].filter(i=>i!==h.slot&&(FORMS[FORM[0]]||FORMS.Y).pos[i]);tut.want=c[tut.round%c.length]}
   else if(L.id==='flot'||L.id==='wind'){pause=1.0;if(L.id==='wind'){WIND=rnd(.8,1)*(tut.round%2?1:-1);updWindUI()}}
@@ -82,6 +85,9 @@ function tutEv(k,d){if(!tut||tut.ok)return;const id=tut.L.id;
   else if(id==='meteor'&&k==='spike')tutRes(!!d.met,d.met?'☄️ ¡METEORO!':d.tip?'Eso fue finta: MANTÉN GOLPE':'Sin meteoro: arma ⚡ antes de rematar')
   else if(id==='pos'&&k==='pos'){const nm=(FORMS[FORM[0]]||FORMS.Y).pos[d]||'';tutRes(d===tut.want,d===tut.want?'¡Ahora juegas de '+nm+'!':'Ese no: busca «'+((FORMS[FORM[0]]||FORMS.Y).pos[tut.want]||'')+'»')}
   else if(id==='power'&&k==='spike')tutRes(d.pw>.75,d.pw>.75?'⚡ ¡Remate cargado!':d.tip?'Eso fue finta: mantén GOLPE más tiempo':'Te faltó carga: llena la barra antes de soltar')
+  else if(id==='rapida'&&k==='quick')tut.qp=d
+  else if(id==='rapida'&&k==='rq')tutRes(false,d==='early'?'Saltaste muy temprano: salta cuando el balón ya esté por llegarle al colocador':'No saltaste antes: salta ANTES de que el colocador toque el balón')
+  else if(id==='rapida'&&k==='spike')tutRes(tut.qp!=null,tut.qp===2?'⚡ ¡RÁPIDA PERFECTA!':tut.qp===1?'⚡ ¡Rápida! (salta un pelín más tarde para la perfecta)':'Eso no fue rápida: salta antes de la colocación',tut.qp===2?20:10)
   else if(id==='tip'&&k==='spike')tutRes(d.tip,d.tip?'¡Finta!':'Eso fue remate: solo un toque rápido')
   else if(id==='block'&&k==='block')tutRes(true,'¡Bloqueado!')
   else if(id==='serve'&&k==='serve')tutRes(!!d,d?'¡Saque con efecto!':'Sin efecto: para la aguja en la línea morada')
@@ -94,7 +100,7 @@ function tutLanded(inb,side){if(!tut)return;st='point';pause=99;
   if(!tut.ok){const id=tut.L.id;
     const m={auto:'No le pegaste: mantén GOLPE desde que te colocan y párate en el círculo azul',recv:'No llegaste: párate dentro del círculo azul',set:'No llegaste a la pelota',aim:'No le pegaste: suelta GOLPE para saltar a tiempo',power:'No le pegaste: suelta GOLPE para saltar a tiempo',
       tip:'No le pegaste: un toque rápido a GOLPE cuando venga',block:'No lo bloqueaste: salta cuando él salte, frente a él',dash:'Se cayó: toca DASH apenas la veas',serve:'Intenta otra vez',
-      meteor:'No le pegaste: mantén GOLPE apenas te coloquen',flot:'Se quebró y no llegaste: espera el quiebre y muévete hacia donde cae',wind:'El viento la movió: sigue el círculo azul, no la pelota',pos:'Intenta otra vez'}[id];
+      meteor:'No le pegaste: mantén GOLPE apenas te coloquen',rapida:'Salta ANTES de que el colocador toque el balón, cerca de él',flot:'Se quebró y no llegaste: espera el quiebre y muévete hacia donde cae',wind:'El viento la movió: sigue el círculo azul, no la pelota',pos:'Intenta otra vez'}[id];
     if(id==='serve'){tut.next=1.2}else tutRes(false,m)}
   if(!tut.next)tut.next=1.3}
 function tutTick(dt){

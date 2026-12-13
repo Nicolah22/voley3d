@@ -34,9 +34,9 @@ function sepPlayers(){const R=.64;
     const s0=t?-1:1;tm.forEach(p=>{if(p.pos.z*s0<.22)p.pos.z=.22*s0})}}
 
 // ---- colocación en salto y aviso de la rápida ----
-function quickTick(){if(touches!==1||tut)return;const s=roles.resp;if(!s||s.team!==poss)return;const left=B.T-B.t;
+function quickTick(){if(touches!==1||(tut&&tut.L.id!=='rapida'))return;const s=roles.resp;if(!s||s.team!==poss)return;const left=B.T-B.t;
   // el colocador de la CPU salta para colocar cuando el pase es bueno y está cerca de la red
   if(!isH(s)&&!s.jset&&(roles.passQ||0)<.5&&s.y===0&&Math.abs(s.pos.z)<3.3&&left<=.3&&left>.12){s.jset=1;s.vy=JV*.62}
   // aviso para aprender la rápida (las primeras veces de cada partido)
-  if(left<.52&&left>.4&&(roles.passQ||0)<=.6)humansOf(poss).forEach(h=>{const p=h.p;if(!p||p===s||p.y>0||(h.qHint||0)>=2||Math.abs(p.pos.z)>3.4||Math.hypot(p.pos.x-s.pos.x,p.pos.z-s.pos.z)>3)return;
+  if(left<.52&&left>.4&&(roles.passQ||0)<=.6)humansOf(poss).forEach(h=>{const p=h.p;if(!p||p===s||p.y>0||(!tut&&(h.qHint||0)>=2)||Math.abs(p.pos.z)>3.4||Math.hypot(p.pos.x-s.pos.x,p.pos.z-s.pos.z)>3)return;
     h.qHint=(h.qHint||0)+1;sayH('⚡ ¡Salta YA para la rápida!',h)})}

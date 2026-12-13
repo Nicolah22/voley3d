@@ -222,16 +222,18 @@ function doSet(s){
     if(tut)tutEv('set',hit?(type==='alta'?(ix<0?'izq':'der'):type):'none');
   }
   // RÁPIDA DE VERDAD: si un humano de adelante ya está en el aire cerca del colocador cuando este toca, el balón va directo a su mano
-  if(!hit&&!tut&&q<=.6){const qc=c.filter(p=>isH(p)&&p.y>.05&&Math.abs(p.pos.z)<3.4&&Math.hypot(p.pos.x-s.pos.x,p.pos.z-s.pos.z)<3.2)[0];
+  const tq=tut&&tut.L.id==='rapida';
+  if(!hit&&(!tut||tq)&&q<=.6){const qc=c.filter(p=>isH(p)&&p.y>.05&&Math.abs(p.pos.z)<3.4&&Math.hypot(p.pos.x-s.pos.x,p.pos.z-s.pos.z)<3.2)[0];
     if(qc){const hh=qc.hum,ta=.3,yA=qc.y+qc.vy*ta+.5*GR*ta*ta,tp=Math.max(0,qc.vy)/-GR;
       if(yA>.3){const perf=Math.abs(tp-ta)<.13,to=V(qc.pos.x,yA+2.0,qc.pos.z+(side?.25:-.25));
         launch(B.p.clone(),to,Math.max(B.p.y,to.y)+.25,ta);touches=2;lastKind='set';lastSet='rapida';roles.hitter=qc;roles.spot={x:to.x,z:to.z};s.tgt=s.base.clone();
         hh.mine=true;hh.aimUsed=false;hh.attackPow=0;hh.autoJ=false;hh.quick=perf?2:1;STAT[qc.idx]&&0;
-        sayH(perf?'⚡ ¡RÁPIDA PERFECTA!':'⚡ Rápida',hh);if(perf){fx('v',[20,20,40],hh.id);fx('s','sel')}
+        sayH(perf?'⚡ ¡RÁPIDA PERFECTA!':'⚡ Rápida',hh);if(tq)tutEv('quick',perf?2:1);if(perf){fx('v',[20,20,40],hh.id);fx('s','sel')}
         // el bloqueo casi no alcanza: con la perfecta nadie llega, con la normal a veces uno tarde
         if(!perf){const bl=blockerFor(1-side,to.x);if(bl&&Math.random()<.4){bl.tgt=V(to.x+rnd(-.5,.5),0,-sg*.6);bl.react=.3;blockWatch=bl}}
         return}
-      else{hit=qc;type='alta';sayH('Saltaste muy temprano: va alta',hh)}}}
+      else{hit=qc;type='alta';if(tq){tutEv('rq','early')}else sayH('Saltaste muy temprano: va alta',hh)}}
+    if(tq&&!qc)tutEv('rq','none')}
   if(!hit){const r=Math.random(),fd=Math.hypot(front.pos.x-s.pos.x,front.pos.z-s.pos.z);
     if(r<.18&&q<.35&&fd<3.2&&Math.abs(front.pos.z)<3){type='rapida';hit=front}
     else if(r<.3&&q<.5&&Math.abs(backP.base.z)>3.5){type='pipe';hit=backP}
