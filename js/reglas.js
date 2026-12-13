@@ -48,7 +48,7 @@ function touch(p,pose){lastTeam=p.team;lastP=p;cool=.22;p.hitT=.3;p.lastPose=pos
 function sendOver(from){
   T[from].forEach(p=>{if(!isH(p))p.tgt=p.base.clone()});
   roles.resp=roles.hitter=roles.pt=roles.spot=null;blockWatch=null;
-  HU.forEach(h=>{h.mine=false;h.aimUsed=false;h.attackPow=0;h.autoJ=false});
+  HU.forEach(h=>{h.mine=false;h.aimUsed=false;h.attackPow=0;h.autoJ=false;h.quick=0});T.forEach(t=>t.forEach(p=>p.jset=0));
   assignRecv(1-from);
 }
 function assignRecv(t){const L=B.land;
@@ -221,9 +221,17 @@ function doSet(s){
     if(hit&&!tut)sayH(type==='rapida'?'¡Rápida al centro!':type==='pipe'?'Pipe de zaguero':ix<0?'Colocada a la izquierda':'Colocada a la derecha',h);
     if(tut)tutEv('set',hit?(type==='alta'?(ix<0?'izq':'der'):type):'none');
   }
-  // pidieron la rápida con PIDE + joystick hacia la red: si el pase fue bueno y está adelante, se la ponen rápida
-  if(!hit){const rq=c.filter(p=>isH(p)&&p.hum.ask&&p.hum.askRap&&gt-p.hum.ask<4)[0];
-    if(rq){if(q<=.6&&Math.abs(rq.pos.z)<3.4){type='rapida';hit=rq;rq.hum.rapPend=1}else{hit=rq;type='alta';sayH(q>.6?'El pase no dio para la rápida, va alta':'Muy lejos de la red para la rápida, va alta',rq.hum)}rq.hum.askRap=false}}
+  // RÁPIDA DE VERDAD: si un humano de adelante ya está en el aire cerca del colocador cuando este toca, el balón va directo a su mano
+  if(!hit&&!tut&&q<=.6){const qc=c.filter(p=>isH(p)&&p.y>.05&&Math.abs(p.pos.z)<3.4&&Math.hypot(p.pos.x-s.pos.x,p.pos.z-s.pos.z)<3.2)[0];
+    if(qc){const hh=qc.hum,ta=.3,yA=qc.y+qc.vy*ta+.5*GR*ta*ta,tp=Math.max(0,qc.vy)/-GR;
+      if(yA>.3){const perf=Math.abs(tp-ta)<.13,to=V(qc.pos.x,yA+2.0,qc.pos.z+(side?.25:-.25));
+        launch(B.p.clone(),to,Math.max(B.p.y,to.y)+.25,ta);touches=2;lastKind='set';lastSet='rapida';roles.hitter=qc;roles.spot={x:to.x,z:to.z};s.tgt=s.base.clone();
+        hh.mine=true;hh.aimUsed=false;hh.attackPow=0;hh.autoJ=false;hh.quick=perf?2:1;STAT[qc.idx]&&0;
+        sayH(perf?'⚡ ¡RÁPIDA PERFECTA!':'⚡ Rápida',hh);if(perf){fx('v',[20,20,40],hh.id);fx('s','sel')}
+        // el bloqueo casi no alcanza: con la perfecta nadie llega, con la normal a veces uno tarde
+        if(!perf){const bl=blockerFor(1-side,to.x);if(bl&&Math.random()<.4){bl.tgt=V(to.x+rnd(-.5,.5),0,-sg*.6);bl.react=.3;blockWatch=bl}}
+        return}
+      else{hit=qc;type='alta';sayH('Saltaste muy temprano: va alta',hh)}}}
   if(!hit){const r=Math.random(),fd=Math.hypot(front.pos.x-s.pos.x,front.pos.z-s.pos.z);
     if(r<.18&&q<.35&&fd<3.2&&Math.abs(front.pos.z)<3){type='rapida';hit=front}
     else if(r<.3&&q<.5&&Math.abs(backP.base.z)>3.5){type='pipe';hit=backP}
@@ -234,7 +242,7 @@ function doSet(s){
   const bxl=lx(side,hit.base.x),sxl=lx(side,s.pos.x);
   let spl,tT,pk;
   if(type==='rapida'){spl=[clamp(sxl+(sxl>0?-.8:.8),-1.6,1.6),.85];tT=.62;pk=3.35;
-    if(isH(hit)&&!tut){const hx=lx(side,hit.pos.x);spl[0]=clamp(hx,sxl-1.8,sxl+1.8);tT=.74;pk=3.45;hit.hum.rapCue=gt+tT-.46}}// a ti te la pone donde estás, con un pelín más de tiempo
+    if(isH(hit)&&!tut){const hx=lx(side,hit.pos.x);spl[0]=clamp(hx,sxl-1.8,sxl+1.8);tT=.74;pk=3.45}}// a ti te la pone donde estás, con un pelín más de tiempo
   else if(type==='pipe'){spl=[rnd(-.5,.5),4.4];tT=1.25;pk=5.1}
   else{const fxl=bxl<-.5?-2.6:bxl>.5?2.6:(sxl>0?-1.6:1.6);spl=[fxl+rnd(-.35,.35),rnd(.9,1.2)];tT=1.2;pk=4.8}
   // si rematas tú, el colocador te la manda hacia donde vienes (por ejemplo, abierta a la antena si entras desde afuera)

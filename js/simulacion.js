@@ -4,7 +4,6 @@ function step(dt){
   gt+=dt;cool=Math.max(0,cool-dt);
   if(tut)tutTick(dt);
   HU.forEach(h=>h.active&&preHuman(h,dt));
-  HU.forEach(h=>{if(h.rapCue&&gt>=h.rapCue){h.rapCue=0;if(st==='play'){if(h.p&&h.p.y===0&&!h.charging&&!h.autoJ){sayH('⬆️ ¡SALTA!',h);fx('v',45,h.id);fx('s','sel')}}}});
   if(st==='serve'){
     const h=server.hum;
     if(PRESS){beatT-=dt;if(beatT<=0){beatT=PRESS===2?.62:.8;fx('s','beat',PRESS);fx('v',PRESS===2?26:16,-1)}}
@@ -17,6 +16,7 @@ function step(dt){
   if(st==='replay')return;
   ALL.forEach(p=>updP(p,dt));
   sepPlayers();
+  if(st==='play'&&B.on)quickTick();
   if(SQ)srvSeqTick(dt);
   ball.position.copy(B.p);
   if((st==='play'||st==='point')&&(recSkip=!recSkip)){REC.push({t:gt,c:cap()});while(REC.length&&REC[0].t<gt-4)REC.shift()}
@@ -32,3 +32,11 @@ function sepPlayers(){const R=.64;
     a.pos.x-=nx*k*wa;a.pos.z-=nz*k*wa;b.pos.x+=nx*k*wb;b.pos.z+=nz*k*wb}
     // cada uno se queda en su lado de la red
     const s0=t?-1:1;tm.forEach(p=>{if(p.pos.z*s0<.22)p.pos.z=.22*s0})}}
+
+// ---- colocación en salto y aviso de la rápida ----
+function quickTick(){if(touches!==1||tut)return;const s=roles.resp;if(!s||s.team!==poss)return;const left=B.T-B.t;
+  // el colocador de la CPU salta para colocar cuando el pase es bueno y está cerca de la red
+  if(!isH(s)&&!s.jset&&(roles.passQ||0)<.5&&s.y===0&&Math.abs(s.pos.z)<3.3&&left<=.3&&left>.12){s.jset=1;s.vy=JV*.62}
+  // aviso para aprender la rápida (las primeras veces de cada partido)
+  if(left<.52&&left>.4&&(roles.passQ||0)<=.6)humansOf(poss).forEach(h=>{const p=h.p;if(!p||p===s||p.y>0||(h.qHint||0)>=2||Math.abs(p.pos.z)>3.4||Math.hypot(p.pos.x-s.pos.x,p.pos.z-s.pos.z)>3)return;
+    h.qHint=(h.qHint||0)+1;sayH('⚡ ¡Salta YA para la rápida!',h)})}
