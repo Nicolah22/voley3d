@@ -95,7 +95,9 @@ document.querySelectorAll('#owx [data-wx]').forEach(b=>b.addEventListener('click
 function applyQ(){const low=QUAL==='baja'||(QUAL==='auto'&&lowQ>=2);renderer.setPixelRatio(low?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,QUAL==='auto'&&lowQ>=1?1.5:2));
   OLM.visible=!low;sun.castShadow=!low;CROWD.forEach(c=>[c.bodyM,c.headM,c.hairM,c.armM].forEach(m=>m.count=low?Math.ceil(c.seats.length/2):c.seats.length));
   RAIN.geometry.setDrawRange(0,low?RAIN.geometry.attributes.position.count/2:Infinity);trail.forEach((m,i)=>m.visible=m.visible&&(!low||i<3));
-  renderer.shadowMap.type=low?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(low?512:1024,low?512:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}resize()}
+  renderer.shadowMap.type=low?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(low?512:1024,low?512:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+  // al cambiar sombras hay que recompilar todos los materiales; algunos celulares dejaban el piso NEGRO si no
+  scene.traverse(o=>{const m=o.material;if(!m)return;(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)});resize()}
 // ---- pausa ----
 let paused=false;
 $('pauseB').addEventListener('click',()=>{paused=mode==='cpu';$('pmP').textContent=mode==='cpu'?(tut?'Tutorial en pausa':'Partido en pausa'):'En línea el partido sigue mientras miras este menú';

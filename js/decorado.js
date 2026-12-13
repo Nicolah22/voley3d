@@ -102,7 +102,7 @@ applyArena();
 // ---- playa de verdad: arena hacia todos lados y el mar solo al fondo (detrás del rival), con orilla y espuma ----
 const SHORE=-31;{const sm=new THREE.MeshLambertMaterial({color:0xcfa76a}),sand=new THREE.Mesh(new THREE.PlaneGeometry(420,330),sm);sand.rotation.x=-Math.PI/2;sand.position.set(0,-.07,SHORE+165);sand.receiveShadow=true;sand.userData.base=1;BEACH.push(sand);scene.add(sand);
  const wet=new THREE.Mesh(new THREE.PlaneGeometry(420,5),new THREE.MeshLambertMaterial({color:0xb8925a}));wet.rotation.x=-Math.PI/2;wet.position.set(0,-.05,SHORE+2.5);BEACH.push(wet);scene.add(wet);
- const shal=new THREE.Mesh(new THREE.PlaneGeometry(420,14),new THREE.MeshBasicMaterial({color:0x5fd6dc,fog:false}));shal.rotation.x=-Math.PI/2;shal.position.set(0,-.09,SHORE-7);BEACH.push(shal);scene.add(shal);
+ const shal=new THREE.Mesh(new THREE.PlaneGeometry(420,14),new THREE.MeshBasicMaterial({color:0x5fd6dc,fog:false}));shal.rotation.x=-Math.PI/2;shal.position.set(0,-.12,SHORE-7);BEACH.push(shal);scene.add(shal);
  const fm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false});DECO.foam=[0,1,2].map(i=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(420,.9),fm.clone());f.rotation.x=-Math.PI/2;f.position.set(0,-.03,SHORE-1);f.userData.ph=i*2.1;BEACH.push(f);scene.add(f);return f});
  DECO.sand=sm;DECO.shal=shal;
  // botecitos a lo lejos en el mar
