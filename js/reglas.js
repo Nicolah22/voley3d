@@ -243,12 +243,12 @@ function doSet(s){
     if(tq&&!qc)tutEv('rq','none')}
   // CENTRAL EN EL AIRE (rápida de la CPU): a veces se la ponen de verdad, a veces es AMAGUE y va a la punta
   let decoy=false;const tm=roles.tempo;
-  if(!hit&&tm&&tm.team===side&&!isH(s)&&tm.y>.05){const ta=tut&&tut.L.id==='amague'?tut.real:Math.random()<.4;
+  if(!hit&&tm&&tm.team===side&&!isH(s)&&tm.y>.05){const ta=tut&&tut.L.id==='amague'?tut.real:Math.random()<.35;
     if(ta){tempoSet(s,tm,side);return}
     decoy=true;c.splice(c.indexOf(tm),1)}
   if(decoy&&tut&&tut.L.id==='amague'){hit=c.reduce((a,p)=>Math.abs(p.pos.x)>Math.abs(a.pos.x)?p:a);type='alta'}
   if(!hit){const r=Math.random(),fd=Math.hypot(front.pos.x-s.pos.x,front.pos.z-s.pos.z);
-    if(r<.18&&q<.35&&fd<3.2&&Math.abs(front.pos.z)<3){type='rapida';hit=front}
+    if(r<.06&&q<.35&&fd<3.2&&Math.abs(front.pos.z)<3){type='rapida';hit=front}
     else if(r<.3&&q<.5&&Math.abs(backP.base.z)>3.5){type='pipe';hit=backP}
     else{const hc=c.filter(isH),ak=hc.filter(p=>p.hum.ask&&gt-p.hum.ask<4);
       if(ak.length){hit=ak[0];type='alta';sayH('¡Ahí va! Te la colocan',hit.hum)}
