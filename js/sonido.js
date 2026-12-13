@@ -46,15 +46,16 @@ function snd(k,a){if(!SND||!ac||!sInit())return;const t=sNow()+.005;try{
 // ---- público de fondo durante el partido y música del menú ----
 const MCH=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],MBASS=[131,110,87,98];
 function sTick(){if(!ac||!sInit())return;const t=sNow(),inMatch=mode!=='menu'&&!tut;
-  if(SND&&inMatch&&!sAmb){sAmbG=ac.createGain();sAmbG.gain.value=0;sAmbG.gain.linearRampToValueAtTime(.035,t+1.5);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type='bandpass';f.frequency.value=650;f.Q.value=.6;s.connect(f).connect(sAmbG).connect(sMaster);s.start();sAmb=s}
-  if(sAmbG&&sAmb)sAmbG.gain.setTargetAtTime(PRESS&&st==='serve'?.006:.035,t,.35);// el público se calla en los puntos de presión
+  if(SND&&inMatch&&!sAmb){sAmbG=ac.createGain();sAmbG.gain.value=0;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),f2=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type='lowpass';f.frequency.value=480;f.Q.value=.3;f2.type='highpass';f2.frequency.value=110;s.connect(f).connect(f2).connect(sAmbG).connect(sMaster);s.start();sAmb=s}
+  // murmullo del público: solo donde hay gradas, suave y ondulado (antes era un siseo fijo que sonaba a estática)
+  if(sAmbG&&sAmb)sAmbG.gain.setTargetAtTime(!crowdOn?0:PRESS&&st==='serve'?.003:.016*(.7+.2*Math.sin(t*.8)+.1*Math.sin(t*2.3+1)),t,.35);
   else if(sAmb&&(!SND||!inMatch)){const s=sAmb;sAmbG.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{try{s.stop()}catch(e){}},500);sAmb=null}
   // ambiente de cada escenario: olas en la playa, tráfico en el barrio
   {const amb=SND&&inMatch?(GAME==='playa'?'mar':ARN[arenaKey(GAME)]==='noche'?'calle':null):null;
    if(amb!==sEnvK){if(sEnvS){const s0=sEnvS,g0=sEnvG;g0.gain.setTargetAtTime(0,t,.2);setTimeout(()=>{try{s0.stop()}catch(e){}},900);sEnvS=null}
-     sEnvK=amb;if(amb){sEnvG=ac.createGain();sEnvG.gain.value=0;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type='lowpass';f.frequency.value=amb==='mar'?520:170;f.Q.value=.5;s.connect(f).connect(sEnvG).connect(sMaster);s.start();sEnvS=s}}
-   if(sEnvS){if(sEnvK==='mar'){const w=.5+.5*Math.sin(t*2*Math.PI/6.5),w2=.5+.5*Math.sin(t*2*Math.PI/2.3+1);sEnvG.gain.setTargetAtTime(.025+.075*w*w+.015*w2,t,.15)}
-     else{sEnvG.gain.setTargetAtTime(.05+.02*Math.sin(t*.7),t,.3);if(Math.random()<.0015)snd('horn')}}}
+     sEnvK=amb;if(amb){sEnvG=ac.createGain();sEnvG.gain.value=0;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type='lowpass';f.frequency.value=amb==='mar'?420:140;f.Q.value=.5;s.connect(f).connect(sEnvG).connect(sMaster);s.start();sEnvS=s}}
+   if(sEnvS){if(sEnvK==='mar'){const w=.5+.5*Math.sin(t*2*Math.PI/6.5),w2=.5+.5*Math.sin(t*2*Math.PI/2.3+1);sEnvG.gain.setTargetAtTime(.015+.06*w*w+.01*w2,t,.15)}
+     else{const w=Math.max(0,Math.sin(t*.45))**6+Math.max(0,Math.sin(t*.29+2))**6;sEnvG.gain.setTargetAtTime(.008+.045*w,t,.4);if(Math.random()<.0012)snd('horn')}}}
   const rainOn=SND&&inMatch&&(WXK==='lluvia'||WXK==='viento');
   if(rainOn&&!sRain){sRainG=ac.createGain();sRainG.gain.value=0;sRainG.gain.linearRampToValueAtTime(WXK==='lluvia'?.06:.04,t+1.2);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=sNoise;s.loop=true;f.type=WXK==='lluvia'?'highpass':'lowpass';f.frequency.value=WXK==='lluvia'?2500:500;s.connect(f).connect(sRainG).connect(sMaster);s.start();sRain=s}
   else if(sRain&&!rainOn){const s=sRain;sRainG.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{try{s.stop()}catch(e){}},500);sRain=null}
