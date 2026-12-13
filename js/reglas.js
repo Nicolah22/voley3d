@@ -230,7 +230,9 @@ function doSet(s){
   }
   // RÁPIDA DE VERDAD: si un humano de adelante ya está en el aire cerca del colocador cuando este toca, el balón va directo a su mano
   const tq=tut&&tut.L.id==='rapida';
-  if(!hit&&(!tut||tq)&&q<=.86){const qc=c.filter(p=>isH(p)&&p.y>.05&&Math.abs(p.pos.z)<3.4&&Math.hypot(p.pos.x-s.pos.x,p.pos.z-s.pos.z)<3.2)[0];
+  if(!hit&&(!tut||tq)&&q<=.86){let qc=c.filter(p=>isH(p)&&p.y>.05&&Math.abs(p.pos.z)<3.4&&Math.hypot(p.pos.x-s.pos.x,p.pos.z-s.pos.z)<3.2)[0];
+    // el colocador no siempre te la da: a veces prefiere otra jugada (más seguido si ya te dio la anterior)
+    if(qc&&!tq&&c.length>1){const hh=qc.hum,pr=Math.max(.25,.55-(hh.qStreak||0)*.15);if(Math.random()>pr){hh.qStreak=0;sayH('El colocador eligió otra jugada',hh);c.splice(c.indexOf(qc),1);qc=null}else hh.qStreak=(hh.qStreak||0)+1}
     if(qc){const hh=qc.hum,ta=.3,yA=qc.y+qc.vy*ta+.5*GR*ta*ta,tp=Math.max(0,qc.vy)/-GR;
       if(yA>.3){const perf=Math.abs(tp-ta)<.13,to=V(qc.pos.x,yA+2.0,qc.pos.z+(side?.25:-.25));
         launch(B.p.clone(),to,Math.max(B.p.y,to.y)+.25,ta);touches=2;lastKind='set';lastSet='rapida';roles.hitter=qc;roles.spot={x:to.x,z:to.z};s.tgt=s.base.clone();

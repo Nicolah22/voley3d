@@ -67,7 +67,7 @@ function prOverHTML(){const L=PROG.last;if(!L)return '';PROG.last=null;
 // ---- Interfaz ----
 function prToast(t){const e=$('ptoast');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function prHud(){$('pLv').textContent=(PROG.creator?'👑 ':'')+'Nv '+PROG.lvl;$('pXp').style.width=Math.round(PROG.xp/xpNeed(PROG.lvl)*100)+'%';$('pCo').textContent='🪙 '+PROG.coins;
-  $('czCo').textContent='🪙 '+PROG.coins+' · Nv '+PROG.lvl;const n=claimable();$('misb').classList.toggle('dot',n>0)}
+  $('czCo').textContent='🪙 '+PROG.coins+' · Nv '+PROG.lvl;const n=claimable();$('misb').classList.toggle('ndot',n>0)}
 function misUI(){dayCheck();const D=PROG.day,bar=(p,n)=>`<div class="mbar"><i style="width:${Math.round(p/n*100)}%"></i><em>${p}/${n}</em></div>`;
   const btn=(ok,c,id,r)=>c?'<button class="sm mcl done" disabled>✓</button>':`<button class="sm mcl${ok?' go':''}" data-cl="${id}" ${ok?'':'disabled'}>+${r} 🪙</button>`;
   const all=D.ms.every(m=>m.c);
