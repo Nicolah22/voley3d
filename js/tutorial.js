@@ -65,7 +65,7 @@ function tutRound(){const L=tut.L,h=LH();tut.ok=false;tut.next=0;tut.pend=null;t
     launch(V(pas.pos.x,1,pas.pos.z),V(0,2,1.2),4.6,1.6);touches=1;poss=0;lastTeam=0;lastP=pas;lastKind='pass';roles.resp=s;roles.passQ=.1;roles.pt=V(0,0,1.2);s.jset=0;tut.qp=null}
   else if(L.id==='meteor'){h.spec=1;h.specArm=false;tut.armed=false}
   else if(L.id==='pos'){const c=[0,1,2].filter(i=>i!==h.slot&&(FORMS[FORM[0]]||FORMS.Y).pos[i]);tut.want=c[tut.round%c.length]}
-  else if(L.id==='flot'||L.id==='wind'){pause=1.0;if(L.id==='wind'){WIND=rnd(.8,1)*(tut.round%2?1:-1);updWindUI()}}
+  else if(L.id==='flot'||L.id==='wind'){pause=1.0;server.pos.x=0;server.tgt=server.pos.clone();tut.srvW=0;if(L.id==='wind'){WIND=rnd(.8,1)*(tut.round%2?1:-1);updWindUI()}}
   else if(L.id==='block'){st='play';me.pos.set(0,0,1.2);const s=T[1][2],hit=T[1][tut.round%2],X=hit.base.x>0?2.6:-2.6,diag=tut.round%3!==1;
     s.pos.set(0,0,-1.5);hit.pos.set(X,0,-3.2);launch(V(0,2,-1.5),V(X,2.95,-1),4.8,1.7);touches=2;poss=1;lastTeam=1;lastP=s;lastKind='set';
     roles.hitter=hit;hit.tgt=V(X,0,-1.35);hit.react=0;hit.jumpAt=gt+1.7-.37;
@@ -138,3 +138,6 @@ $('tutH').addEventListener('click',e=>{e.stopPropagation();const e2=$('tut');tut
 {const _ts=tutStart;tutStart=function(...a){const r=_ts.apply(this,a);tutFold(false);clearTimeout(tutMinT);tutMinT=setTimeout(()=>tutFold(true),6000);return r}}
 {const _tr=tutRes;tutRes=function(...a){const r=_tr.apply(this,a);clearTimeout(tutMinT);tutFold(true);return r}}
 {let lastTx='';const _ut=updTut;updTut=function(...a){const r=_ut.apply(this,a);const x=$('tutX');if(tut&&!tut.free&&x&&x.textContent!==lastTx){const first=!lastTx;lastTx=x.textContent;if(!first){tutFold(false);clearTimeout(tutMinT);tutMinT=setTimeout(()=>tutFold(true),5000)}}if(!tut)lastTx='';return r}}// si la instrucción cambia (otra dirección, otro objetivo) se abre un momento
+
+// por si algo deja trabado al que saca en el tutorial: a los 4 s saca igual
+{const _tt=tutTick;tutTick=function(dt){const r=_tt.apply(this,arguments);if(tut&&st==='serve'&&server&&!server.hum){tut.srvW=(tut.srvW||0)+dt;if(tut.srvW>4){tut.srvW=0;SQ=null;pause=0;doServe(null)}}else if(tut)tut.srvW=0;return r}}
