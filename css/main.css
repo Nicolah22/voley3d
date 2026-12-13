@@ -369,3 +369,10 @@ body.mz #emoB,body.cv #emoB{visibility:hidden}
 #tutTg{color:var(--y);font-size:14px;transition:transform .2s;display:inline-block}
 #tut.min #tutB{display:none}#tut.min #tutTg{transform:rotate(-90deg)}#tut.min{width:auto;max-width:min(330px,44vw);padding:5px 10px}
 #tut.min #tutpr{margin-top:2px}
+
+/* tutorial y entrenamiento: las lecciones usan todo el ancho (el título grande se oculta) */
+body.mwide #ov .card{width:min(1240px,100%);grid-template-columns:minmax(0,1fr)!important}
+body.mwide #ov h1,body.mwide #pbadge{display:none}body.mwide #ov .card{gap:2px}
+body.mwide .les{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+@media (min-width:760px){body.mwide .les{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-height:430px){body.mwide .les button{min-height:36px;padding:3px 9px}body.mwide .panel h2{font-size:18px;margin-bottom:4px}}
