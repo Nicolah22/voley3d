@@ -59,7 +59,7 @@ function tutRound(){const L=tut.L,h=LH();tut.ok=false;tut.next=0;tut.pend=null;t
     roles.resp=me;roles.pt=V(B.to.x,0,B.to.z);h.mine=true;tut.want=SETW[tut.count%4][0]}
   else if(L.id==='aim'||L.id==='power'||L.id==='tip'||L.id==='auto')tutAtk();
   else if(L.id==='amague'){st='play';freezeMates();const s1=T[1][2],cen=T[1][0],out=T[1][1];[s1,cen,out].forEach(p=>{p.react=0});s1.pos.set(0,0,-1.2);s1.tgt=s1.pos.clone();cen.pos.set(1.2,0,-3);cen.tgt=cen.pos.clone();out.pos.set(-3.3,0,-3.2);out.tgt=out.pos.clone();me.pos.set(0,0,.9);
-    tut.real=[false,true,false,false,true,false][tut.round%6];roles.tempo=null;
+    {const hs=tut.rh||(tut.rh=[]);let r=Math.random()<.45;if(hs.length>=2&&hs[hs.length-1]===hs[hs.length-2])r=!hs[hs.length-1];hs.push(r);tut.real=r}// al azar, sin repetir lo mismo 3 veces seguidasroles.tempo=null;
     launch(V(1.5,1,-6),V(0,2,-1.2),4.6,1.7);touches=1;poss=1;lastTeam=1;lastP=T[1][1];lastKind='pass';roles.resp=s1;roles.passQ=.1;roles.pt=V(0,0,-1.2);s1.jset=0}
   else if(L.id==='rapida'){st='play';const pas=T[0][0],s=T[0][2];freezeMates();pas.pos.set(-2.2,0,6);s.pos.set(0,0,1.2);s.tgt=s.pos.clone();s.react=0;me.pos.set(1.5,0,1.9);
     launch(V(pas.pos.x,1,pas.pos.z),V(0,2,1.2),4.6,1.6);touches=1;poss=0;lastTeam=0;lastP=pas;lastKind='pass';roles.resp=s;roles.passQ=.1;roles.pt=V(0,0,1.2);s.jset=0;tut.qp=null}
