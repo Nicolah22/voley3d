@@ -9,13 +9,18 @@ function applyCap(c,k,skip,noBall){c.P.forEach((a,i)=>{const p=ALL[i],g=p.g;
 let REC=[],rep=null,recSkip=false;
 // ---- mejor punto del set: se guarda el punto más vistoso y se repite al terminar el set ----
 let bestRep=null,ptInfo=null,ptN=0,lastRepN=-1,setRepDone=false;
+// el clip se arma alrededor del momento clave (2.2 s antes y 1.4 s después), no de los últimos segundos
+function clipAt(key){const tEnd=REC.length?REC[REC.length-1].t:0;key=key||tEnd-1;return REC.filter(f=>f.t>=key-2.2&&f.t<=Math.min(tEnd,key+1.4))}
 function bestCheck(){const P=ptInfo;ptInfo=null;if(!P||tut||P.sc<2.5)return;if(bestRep&&bestRep.sc>=P.sc)return;
-  const tEnd=REC.length?REC[REC.length-1].t:0,fr=REC.filter(f=>f.t>=tEnd-3.4);if(fr.length<20)return;bestRep={fr,sc:P.sc,name:P.name,n:P.n}}
+  const fr=clipAt(P.key);if(fr.length<20)return;bestRep={fr,sc:P.sc,name:P.name,n:P.n,key:P.key}}
 function startBest(){const B0=bestRep;bestRep=null;if(!B0||B0.n===lastRepN)return false;
-  rep={fr:B0.fr,t:B0.fr[0].t,t1:B0.fr[B0.fr.length-1].t,i:0,name:B0.name};st='replay';$('repl').textContent='⭐ MEJOR PUNTO DEL SET · '+B0.name.toUpperCase()+' · toca para saltar';fx('s','hl');return true}
-function startReplay(){lastRepN=ptN;$('repl').textContent='REPETICIÓN · toca para saltar';const tEnd=REC.length?REC[REC.length-1].t:0,fr=REC.filter(f=>f.t>=tEnd-3.2);if(fr.length<20){afterPoint();return}
-  rep={fr,t:fr[0].t,t1:tEnd,i:0,name:hlType};st='replay';hlType=null}
-function updReplay(dt){rep.t+=dt*.5;while(rep.i<rep.fr.length-1&&rep.fr[rep.i+1].t<=rep.t)rep.i++;applyCap(rep.fr[rep.i].c,1);if(rep.t>=rep.t1)endReplay()}
+  lastBestNm=B0.name;rep={fr:B0.fr,t:B0.fr[0].t,t1:B0.fr[B0.fr.length-1].t,i:0,name:B0.name,key:B0.key,best:1};st='replay';$('repl').textContent='⭐ MEJOR PUNTO DEL SET · '+B0.name.toUpperCase()+' · toca para saltar';fx('s','hl');return true}
+function startReplay(){lastRepN=ptN;$('repl').textContent='REPETICIÓN · toca para saltar';const key=lastTouchT,fr=clipAt(key);if(fr.length<20){afterPoint();return}
+  rep={fr,t:fr[0].t,t1:fr[fr.length-1].t,i:0,name:hlType,key};st='replay';hlType=null}
+// cámara lenta: normal hasta acercarse al momento clave, muy lenta justo en el golpe, y vuelve
+function repSpeed(){if(!rep||rep.key==null)return .5;const d=Math.abs(rep.t-rep.key);if(!rep.best)return d<.3?.3:.7;// repetición normal: corta, con un toque lento en el golpe
+  return d<.45?.2:d<1?.2+(d-.45)/.55*.5:.8}
+function updReplay(dt){rep.t+=dt*repSpeed();while(rep.i<rep.fr.length-1&&rep.fr[rep.i+1].t<=rep.t)rep.i++;applyCap(rep.fr[rep.i].c,1);if(rep.t>=rep.t1)endReplay()}
 function endReplay(){if(!rep)return;rep=null;st='point';pause=.01;nextAfter=true}
 let nextAfter=false;
 function skipReplay(){if(st==='replay')endReplay()}

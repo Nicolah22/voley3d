@@ -16,7 +16,7 @@ function spOf(h,kind){const pl=pressLv();return SP[kind]*(pl===2?1.22:pl?1.14:1)
 const SE={fuerte:.24,suave:.07,globo:.03},SFX={top:.22,flot:.3,sky:.1},GZ={fuerte:.07,suave:.11,globo:.13},SP={fuerte:1.5,suave:1.0,globo:.85};
 function blockerFor(t,X){if(tut&&tut.L.id==='amague')return null;const c=T[t].filter(p=>!isH(p)&&!(p.fooled>gt));if(!c.length)return null;const fr=c.filter(p=>Math.abs(p.base.z)<3.2);return nearest(fr.length?fr:c,V(X,0,0))}
 function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6*VK,0,dz/l*6.6*VK);p.dashCd=.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
-let SQ=null,PRESS=0,beatT=0,badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
+let lastTouchT=0,lastBestNm='',SQ=null,PRESS=0,beatT=0,badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
 // rotación real: todos sacan en orden (IA incluida); el que saca sigue mientras su equipo gane; al recuperar el saque rota al siguiente
 // ---- rotación real de posiciones: al recuperar el saque todo el equipo gira una posición en sentido horario
 // (adelante derecha → atrás derecha → atrás izquierda → adelante izquierda...). Saca el que queda atrás a la derecha.
@@ -43,7 +43,7 @@ function setupServe(team){
   pause=sh?0:2.4;setBall(server.hum&&server.hum.cus?server.hum.cus.ball||0:tut?(CUS.ball||0):0);
 }
 function specAdd(p,v){if(!isH(p)||tut)return;const h=p.hum,was=(h.spec||0)>=1;h.spec=Math.min(1,(h.spec||0)+v);if(!was&&h.spec>=1){sayH('⚡ ¡ESPECIAL LISTO! Toca ⚡',h);fx('s','sel')}}
-function touch(p,pose){lastTeam=p.team;lastP=p;cool=.22;p.hitT=.3;p.lastPose=pose||'recv';if(isH(p)){rallyHum=rallyN;p.hum.ask=0}if(isH(p))fx('v',pose==='swing'?45:18,p.hum.id);
+function touch(p,pose){lastTouchT=gt;lastTeam=p.team;lastP=p;cool=.22;p.hitT=.3;p.lastPose=pose||'recv';if(isH(p)){rallyHum=rallyN;p.hum.ask=0}if(isH(p))fx('v',pose==='swing'?45:18,p.hum.id);
   fx('p',B.p.x,B.p.y,B.p.z,5,'w',2.2);fx('s',pose==='set'?'set':pose==='swing'?'tap':'rec')}
 function sendOver(from){
   T[from].forEach(p=>{if(!isH(p))p.tgt=p.base.clone()});
@@ -150,15 +150,20 @@ function landed(){
   else if(lastKind==='spike'&&w===lastTeam&&inb&&lastPow>.68&&Math.random()<.6)hlType='Remate';
   const msg=B.dead?'Red':inb?(hlType==='Ace'?'¡ACE!':''):'Afuera';
   for(let t=0;t<2;t++)if(teamHas(t))say((w===t?'¡PUNTO!':'Punto rival')+(msg?' · '+msg:''),t);
-  {ptN++;let sc=0,nm='';if(B.special&&w===lastTeam){sc=6;nm='Meteoro'}else if(hlType==='Bloqueo'){sc=4;nm='Bloqueo'}else if(hlType==='Ace'){sc=3.5;nm='Ace'}
-   else if(lastKind==='spike'&&w===lastTeam&&inb&&lastPow>.68){sc=3;nm='Remate'}if(rallyN>=4){const r=rallyN*.4;if(r>sc){sc=r;nm='Rally de '+rallyN+' pasadas'}else sc+=.5}
-   if(teamHas(w))sc+=.3;ptInfo={sc,name:nm,n:ptN}}
+  // puntaje de "mejor punto": variado (no siempre el meteoro ni el último) y con el momento clave para la cámara lenta
+  {ptN++;let sc=0,nm='';const atk=lastKind==='spike'&&w===lastTeam&&inb;
+   if(atk&&lastSet==='rapida'){sc=4.2;nm='Rápida'}else if(atk&&roles.tempo&&roles.hitter!==roles.tempo&&T[1-w].some(p=>p.fooled>gt-1)){sc=4.4;nm='Amague'}
+   else if(B.special&&w===lastTeam){sc=3.6;nm='Meteoro'}else if(hlType==='Bloqueo'){sc=4;nm='Bloqueo'}else if(hlType==='Ace'){sc=3.4;nm='Ace'}
+   else if(atk&&lastPow>.68){sc=2.6;nm='Remate'}
+   if(rallyN>=4){const r=rallyN*.45;if(r>sc){sc=r;nm='Rally de '+rallyN+' pasadas'}else sc+=.4}
+   if(nm&&nm===lastBestNm)sc-=1.2;if(teamHas(w))sc+=.3;sc+=Math.random()*.6;
+   ptInfo={sc,name:nm,n:ptN,key:hlType==='Ace'?gt-.3:lastTouchT}}
   fx('s','pt',w);if(hlType)fx('s','hl');if(PRESS)fx('s','roar',PRESS===2?1:.7);comPoint(w,inb,B.special);
   if(!tut&&Math.random()<.3){const cw=T[w].filter(p=>!isH(p)),cl=T[1-w].filter(p=>!isH(p));if(Math.random()<.6&&cw.length)emote(cw[Math.random()*cw.length|0],Math.random()<.75?0:2);else if(cl.length&&!teamHas(w))emote(cl[Math.random()*cl.length|0],3)}
   st='point';pause=hlType?.8:1.7;nextW=w;
 }
 function afterPoint(){const w=nextW;
-  if(score[w]>=setTarget()&&score[w]-score[1-w]>=2){if(!setRepDone&&!tut){setRepDone=true;if(startBest())return}setRepDone=false;bestRep=null;sets[w]++;
+  if(score[w]>=setTarget()&&score[w]-score[1-w]>=2){if(!setRepDone&&!tut){setRepDone=true;bestCheck();if(startBest())return}setRepDone=false;bestRep=null;sets[w]++;
     if(sets[w]>=setsNeed()){gameOver(w);return}
     for(let t=0;t<2;t++)if(teamHas(t))say((w===t?'¡Ganaste el set ':'Set para el rival ')+sets[t]+'–'+sets[1-t]+'!',t);
     if(!teamHas(0)&&!teamHas(1))say('Set');
