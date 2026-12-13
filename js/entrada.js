@@ -58,3 +58,6 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kbMode(false)},{pa
 keysUI();
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
+
+// el botón PIDE cambia a ⚡ RÁPIDA mientras el joystick apunta hacia la red
+{let was=null;setInterval(()=>{const b=$('bAsk');if(!b)return;const r=inp.z<-.45;if(r===was)return;was=r;b.innerHTML=r?'⚡<small>RÁPIDA</small>':'🙋<small>PIDE</small>';b.classList.toggle('rap',r)},90)}

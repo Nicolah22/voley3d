@@ -26,7 +26,7 @@ function act(h,k,v){if(!h)return;
   if(k==='ask'){if(st==='play'||st==='serve'){h.ask=gt;h.p&&(h.p.askT=1.6);
       // PIDE con el joystick hacia la red = pedir la RÁPIDA
       {const iz=h.team?-h.inp.z:h.inp.z;h.askRap=iz<-.45}
-      sayH(h.askRap?'⚡ ¡RÁPIDA! Corre a la red y salta temprano':'🙋 ¡MÍA! Te la van a pasar',h);fx('s','sel');
+      sayH(h.askRap?'⚡ ¡RÁPIDA! Ve a la red y mantén GOLPE cuando te la pongan':'🙋 ¡MÍA! Te la van a pasar',h);fx('s','sel');
       if(st==='play'&&B.on&&poss===h.team&&touches===0&&roles.resp&&roles.resp!==h.p&&roles.pt&&!isH(roles.resp)){const hp=h.p;if(Math.hypot(hp.pos.x-roles.pt.x,hp.pos.z-roles.pt.z)<4.5){roles.resp.tgt=roles.resp.base.clone();roles.resp=hp;humansOf(h.team).forEach(x=>x.mine=x===h);sayH('¡Tuya!',h)}}}return}
   if(k==='j')h.jumpBuf=.12;else if(k==='d')h.dashBuf=.15;else if(k==='hd')hitDown(h,v);else if(k==='hu')hitUp(h);
   else if(k==='k'){if(GZ[v]!=null)h.serveKind=v}

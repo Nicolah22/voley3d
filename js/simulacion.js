@@ -4,6 +4,7 @@ function step(dt){
   gt+=dt;cool=Math.max(0,cool-dt);
   if(tut)tutTick(dt);
   HU.forEach(h=>h.active&&preHuman(h,dt));
+  HU.forEach(h=>{if(h.rapCue&&gt>=h.rapCue){h.rapCue=0;if(st==='play'){if(h.p&&h.p.y===0&&!h.charging&&!h.autoJ){sayH('⬆️ ¡SALTA!',h);fx('v',45,h.id);fx('s','sel')}}}});
   if(st==='serve'){
     const h=server.hum;
     if(PRESS){beatT-=dt;if(beatT<=0){beatT=PRESS===2?.62:.8;fx('s','beat',PRESS);fx('v',PRESS===2?26:16,-1)}}

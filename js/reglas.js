@@ -223,7 +223,7 @@ function doSet(s){
   }
   // pidieron la rápida con PIDE + joystick hacia la red: si el pase fue bueno y está adelante, se la ponen rápida
   if(!hit){const rq=c.filter(p=>isH(p)&&p.hum.ask&&p.hum.askRap&&gt-p.hum.ask<4)[0];
-    if(rq){if(q<=.6&&Math.abs(rq.pos.z)<3.4){type='rapida';hit=rq;sayH('⚡ ¡Rápida para ti! ¡SALTA YA!',rq.hum)}else{hit=rq;type='alta';sayH(q>.6?'El pase no dio para la rápida, va alta':'Muy lejos de la red para la rápida, va alta',rq.hum)}rq.hum.askRap=false}}
+    if(rq){if(q<=.6&&Math.abs(rq.pos.z)<3.4){type='rapida';hit=rq;rq.hum.rapPend=1}else{hit=rq;type='alta';sayH(q>.6?'El pase no dio para la rápida, va alta':'Muy lejos de la red para la rápida, va alta',rq.hum)}rq.hum.askRap=false}}
   if(!hit){const r=Math.random(),fd=Math.hypot(front.pos.x-s.pos.x,front.pos.z-s.pos.z);
     if(r<.18&&q<.35&&fd<3.2&&Math.abs(front.pos.z)<3){type='rapida';hit=front}
     else if(r<.3&&q<.5&&Math.abs(backP.base.z)>3.5){type='pipe';hit=backP}
@@ -234,7 +234,7 @@ function doSet(s){
   const bxl=lx(side,hit.base.x),sxl=lx(side,s.pos.x);
   let spl,tT,pk;
   if(type==='rapida'){spl=[clamp(sxl+(sxl>0?-.8:.8),-1.6,1.6),.85];tT=.62;pk=3.35;
-    if(isH(hit)&&!tut){const hx=lx(side,hit.pos.x);spl[0]=clamp(hx,sxl-1.8,sxl+1.8);tT=.74;pk=3.45}}// a ti te la pone donde estás, con un pelín más de tiempo
+    if(isH(hit)&&!tut){const hx=lx(side,hit.pos.x);spl[0]=clamp(hx,sxl-1.8,sxl+1.8);tT=.74;pk=3.45;hit.hum.rapCue=gt+tT-.46}}// a ti te la pone donde estás, con un pelín más de tiempo
   else if(type==='pipe'){spl=[rnd(-.5,.5),4.4];tT=1.25;pk=5.1}
   else{const fxl=bxl<-.5?-2.6:bxl>.5?2.6:(sxl>0?-1.6:1.6);spl=[fxl+rnd(-.35,.35),rnd(.9,1.2)];tT=1.2;pk=4.8}
   // si rematas tú, el colocador te la manda hacia donde vienes (por ejemplo, abierta a la antena si entras desde afuera)
@@ -246,7 +246,7 @@ function doSet(s){
   const X=lx(side,spl[0]),Z=sg*spl[1];
   launch(B.p.clone(),V(X,2.95,Z),pk,tT);touches=2;lastKind='set';lastSet=type;roles.hitter=hit;roles.spot={x:X,z:Z};s.tgt=s.base.clone();
   const blP=(type==='rapida'?.25:type==='pipe'?.35:.72)+q*.2;
-  if(isH(hit)){const hh=hit.hum;hh.mine=true;hh.aimUsed=false;hh.attackPow=0;hh.autoJ=false;if(type!=='alta')sayH(type==='rapida'?'¡Rápida! Salta ya':'¡Pipe! Remata de zaguero',hh);
+  if(isH(hit)){const hh=hit.hum;hh.mine=true;hh.aimUsed=false;hh.attackPow=0;hh.autoJ=false;if(type!=='alta')sayH(type==='rapida'?'⚡ ¡Rápida! Mantén GOLPE: saltas y rematas solo':'¡Pipe! Remata de zaguero',hh);
     const bl=blockerFor(1-side,X);if(bl&&Math.random()<(type==='alta'?1:.5)){bl.tgt=V(X+rnd(-.6,.6),0,-sg*.6);bl.react=type==='alta'?.2:.35;blockWatch=bl}}
   else{hit.tgt=V(X,0,Z+sg*.35);hit.react=0;hit.jumpAt=gt+tT-.37;
     const bl=blockerFor(1-side,X);if(bl&&Math.random()<blP*dif(1-side).blkTry/.72){bl.tgt=V(X+rnd(-.25,.25),0,-sg*.6);bl.react=0;bl.jumpAt=gt+tT-.3;
