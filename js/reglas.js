@@ -221,6 +221,9 @@ function doSet(s){
     if(hit&&!tut)sayH(type==='rapida'?'¡Rápida al centro!':type==='pipe'?'Pipe de zaguero':ix<0?'Colocada a la izquierda':'Colocada a la derecha',h);
     if(tut)tutEv('set',hit?(type==='alta'?(ix<0?'izq':'der'):type):'none');
   }
+  // pidieron la rápida con PIDE + joystick hacia la red: si el pase fue bueno y está adelante, se la ponen rápida
+  if(!hit){const rq=c.filter(p=>isH(p)&&p.hum.ask&&p.hum.askRap&&gt-p.hum.ask<4)[0];
+    if(rq){if(q<=.6&&Math.abs(rq.pos.z)<3.4){type='rapida';hit=rq;sayH('⚡ ¡Rápida para ti! ¡SALTA YA!',rq.hum)}else{hit=rq;type='alta';sayH(q>.6?'El pase no dio para la rápida, va alta':'Muy lejos de la red para la rápida, va alta',rq.hum)}rq.hum.askRap=false}}
   if(!hit){const r=Math.random(),fd=Math.hypot(front.pos.x-s.pos.x,front.pos.z-s.pos.z);
     if(r<.18&&q<.35&&fd<3.2&&Math.abs(front.pos.z)<3){type='rapida';hit=front}
     else if(r<.3&&q<.5&&Math.abs(backP.base.z)>3.5){type='pipe';hit=backP}
@@ -230,7 +233,8 @@ function doSet(s){
   if(q>.6&&type!=='alta'){type='alta';sayH('Con ese pase solo se puede colocar alta',h)}
   const bxl=lx(side,hit.base.x),sxl=lx(side,s.pos.x);
   let spl,tT,pk;
-  if(type==='rapida'){spl=[clamp(sxl+(sxl>0?-.8:.8),-1.6,1.6),.85];tT=.62;pk=3.35}
+  if(type==='rapida'){spl=[clamp(sxl+(sxl>0?-.8:.8),-1.6,1.6),.85];tT=.62;pk=3.35;
+    if(isH(hit)&&!tut){const hx=lx(side,hit.pos.x);spl[0]=clamp(hx,sxl-1.8,sxl+1.8);tT=.74;pk=3.45}}// a ti te la pone donde estás, con un pelín más de tiempo
   else if(type==='pipe'){spl=[rnd(-.5,.5),4.4];tT=1.25;pk=5.1}
   else{const fxl=bxl<-.5?-2.6:bxl>.5?2.6:(sxl>0?-1.6:1.6);spl=[fxl+rnd(-.35,.35),rnd(.9,1.2)];tT=1.2;pk=4.8}
   // si rematas tú, el colocador te la manda hacia donde vienes (por ejemplo, abierta a la antena si entras desde afuera)
