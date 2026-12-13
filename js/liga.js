@@ -1,7 +1,7 @@
 // ================= LIGA: temporada de 5 fechas contra 5 equipos de la CPU =================
 const LTEAMS=[{rival:'Tu equipo',e:'⭐',col:'#8fd3f5',f:0},{rival:'Tiburones',e:'🦈',col:'#3fbf7f',f:.35},{rival:'Rayos',e:'⚡',col:'#ffd23f',f:.5},
   {rival:'Halcones',e:'🦅',col:'#9b6bff',f:.58},{rival:'Volcanes',e:'🌋',col:'#ff7a3c',f:.68},{rival:'Dragones',e:'🐉',col:'#e0413a',f:.82}];
-const LARN=['gimnasio','noche','azotea','coliseo','coliseo'];
+const LARN=['gimnasio','noche','azotea','coliseo','estadio'];
 const lgDif=f=>f<.45?'facil':f<.7?'normal':'dificil';
 let LIGA={season:1,fecha:0,tab:null,sched:null,last:null,done:false,titles:0,active:false,prev:null,cur:null};
 try{Object.assign(LIGA,JSON.parse(localStorage.getItem('v3d_liga')||'{}'));LIGA.active=false;LIGA.prev=null}catch(e){}

@@ -2,7 +2,7 @@
 const TROUNDS=[
  {n:'Cuartos de final',rival:'Tiburones',e:'🦈',col:'#3fbf7f',dif:'facil',arena:'gimnasio',fmt:{n:1,pts:15}},
  {n:'Semifinal',rival:'Rayos',e:'⚡',col:'#ffd23f',dif:'normal',arena:'noche',fmt:{n:1,pts:15}},
- {n:'Gran final',rival:'Dragones',e:'🐉',col:'#e0413a',dif:'dificil',arena:'coliseo',fmt:{n:3,pts:11}}];
+ {n:'Gran final',rival:'Dragones',e:'🐉',col:'#e0413a',dif:'dificil',arena:'estadio',fmt:{n:3,pts:11}}];
 const TOR={round:0,active:false,last:null,champ:false,prev:null,trophies:0};
 try{Object.assign(TOR,JSON.parse(localStorage.getItem('v3d_tor')||'{}'));TOR.active=false;TOR.prev=null;TOR.last=null}catch(e){}
 function torSave(){const s=TOR.solo||TOR;try{localStorage.setItem('v3d_tor',JSON.stringify({round:s.round,champ:s.champ,trophies:TOR.trophies}))}catch(e){}}
