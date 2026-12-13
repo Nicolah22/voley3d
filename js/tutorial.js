@@ -8,6 +8,7 @@ const LES=[
  {id:'meteor',slot:1,goal:2,name:'Meteoro ⚡',sub:'El golpe especial',txt:''},
  {id:'tip',slot:1,goal:3,name:'Finta',sub:'Toque rápido sobre el bloqueo',txt:'Cuando te coloquen, da solo un TOQUE RÁPIDO a GOLPE (sin mantenerlo): saltas solo en el momento justo y la dejas caer corta detrás del bloqueo.'},
  {id:'rapida',slot:1,goal:3,name:'Rápida ⚡',sub:'Salta antes de la colocación',txt:'Quédate adelante cerca del colocador. Cuando tu compañero reciba, SALTA (botón SALTO) ANTES de que el colocador toque el balón: te lo pone directo en la mano y le pegas solo. Si saltas justo cuando sale el aviso, es RÁPIDA PERFECTA.'},
+ {id:'setq',slot:2,goal:4,name:'Colocar la rápida ⚡',sub:'Tú decides: rápida o amague',txt:''},
  {id:'amague',slot:2,goal:3,name:'Leer el amague 🎭',sub:'¿Rápida o señuelo?',txt:'El central rival corre y salta junto al colocador. MIRA LA COLOCACIÓN: si sale bajita y rápida al central, es RÁPIDA: salta con él. Si sale ALTA hacia la punta, es AMAGUE: no saltes con el central, corre a la punta (joystick) y salta con el que remata.'},
  {id:'block',slot:2,goal:2,name:'Bloqueo dirigido',sub:'Tapa diagonal o línea',txt:''},
  {id:'serve',slot:1,goal:2,name:'Saque con efecto',sub:'La línea morada',txt:'Elige un saque y toca GOLPE justo cuando la aguja pase por la LÍNEA MORADA de la barra. Fuerte = con efecto, Pasito = flotado, Globo = al cielo.'},
@@ -21,6 +22,7 @@ let tut=null,tutDone={};try{tutDone=JSON.parse(localStorage.getItem('v3d_tut')||
 const tgtM=ring(0xffe14d,.95,1.3),tgtO=ring(0x3a2a00,.85,1.42);tgtO.material.opacity=.6;tgtO.position.y=.026;
 function tutText(){const L=tut.L;
   if(L.id==='set')return SETW[tut.count%4][1];
+  if(L.id==='setq')return tut.want==='rapida'?'Eres el COLOCADOR. Tu central va a saltar antes de que toques el balón. Ponte en el círculo y coloca con el joystick HACIA LA RED (↑): RÁPIDA directo a su mano.':'Eres el COLOCADOR. Tu central va a saltar como si fuera rápida… pero esta vez haz AMAGUE: coloca a un LADO (← o →) para el atacante de la punta.';
   if(L.id==='block')return `El rival va a rematar ${tut.blName}. Párate en la red frente a él, SALTA cuando él salte y mantén el joystick ${tut.blArrow} para tapar ese lado.`;
   if(L.id==='aim'&&tut.tgt)return L.txt+' Objetivo: '+tut.tgt[2]+'.';
   if(L.id==='meteor')return tut.armed?'¡ARMADO! Ahora mantén GOLPE y remata: sale un METEORO de fuego casi imposible de recibir.':'Tu barra ⚡ ya está llena (en partido se llena con recepciones perfectas y buenas jugadas). Toca el botón ⚡ (encima de GOLPE) para armar el METEORO.';
@@ -32,7 +34,7 @@ function updTut(){if(!tut)return;
     $('tutpr').innerHTML=tut.streak>1?`<span class="tsc">🔥 Racha ${tut.streak} · x${m.toFixed(2)}</span>`:'';$('tutX').textContent=document.body.classList.contains('kb')?kbText(tutText()):tutText();return}
   $('tutT').textContent=tut.L.name+' · '+Math.min(tut.count,tut.L.goal)+'/'+tut.L.goal;
   $('tutpr').innerHTML=Array.from({length:tut.L.goal},(_,i)=>`<i class="${i<tut.count?'ok':''}"></i>`).join('');$('tutX').textContent=document.body.classList.contains('kb')?kbText(tutText()):tutText()}
-const NEWL=['rapida','amague','power','meteor','flot','wind','pos'];
+const NEWL=['rapida','amague','setq','power','meteor','flot','wind','pos'];
 function buildLessons(){$('lesl').innerHTML=LES.map((l,i)=>`<button data-l="${i}" class="${tutDone[l.id]?'done':''}">${!tutDone[l.id]&&NEWL.includes(l.id)?'<i class="nw">NUEVO</i>':''}${l.name}<small>${l.sub}</small></button>`).join('');
   $('tutp').querySelector('h2').textContent=`Tutorial · ${LES.filter(l=>tutDone[l.id]).length}/${LES.length} lecciones completadas`}
 $('lesl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)tutStart(+b.dataset.l)});
@@ -61,6 +63,10 @@ function tutRound(){const L=tut.L,h=LH();tut.ok=false;tut.next=0;tut.pend=null;t
   else if(L.id==='amague'){st='play';freezeMates();const s1=T[1][2],cen=T[1][0],out=T[1][1];[s1,cen,out].forEach(p=>{p.react=0});s1.pos.set(0,0,-1.2);s1.tgt=s1.pos.clone();cen.pos.set(1.2,0,-3);cen.tgt=cen.pos.clone();out.pos.set(-3.3,0,-3.2);out.tgt=out.pos.clone();me.pos.set(0,0,.9);
     {const hs=tut.rh||(tut.rh=[]);let r=Math.random()<.45;if(hs.length>=2&&hs[hs.length-1]===hs[hs.length-2])r=!hs[hs.length-1];hs.push(r);tut.real=r}// al azar, sin repetir lo mismo 3 veces seguidasroles.tempo=null;
     launch(V(1.5,1,-6),V(0,2,-1.2),4.6,1.7);touches=1;poss=1;lastTeam=1;lastP=T[1][1];lastKind='pass';roles.resp=s1;roles.passQ=.1;roles.pt=V(0,0,-1.2);s1.jset=0}
+  else if(L.id==='setq'){st='play';const pas=T[0][0];pas.pos.set(-2.2,0,5.5);me.pos.set(0,0,1.9);roles.tempo=null;
+    {const hs=tut.qh||(tut.qh=[]);let w=Math.random()<.5?'rapida':'amague';if(hs.length>=2&&hs[hs.length-1]===hs[hs.length-2])w=hs[hs.length-1]==='rapida'?'amague':'rapida';hs.push(w);tut.want=w}
+    launch(V(pas.pos.x,1,pas.pos.z),V(rnd(-.3,.3),2,2.1),4.4,1.6);touches=1;poss=0;lastTeam=0;lastP=pas;lastKind='pass';roles.passQ=.1;
+    roles.resp=me;roles.pt=V(B.to.x,0,B.to.z);h.mine=true}
   else if(L.id==='rapida'){st='play';const pas=T[0][0],s=T[0][2];freezeMates();pas.pos.set(-2.2,0,6);s.pos.set(0,0,1.2);s.tgt=s.pos.clone();s.react=0;me.pos.set(1.5,0,1.9);
     launch(V(pas.pos.x,1,pas.pos.z),V(0,2,1.2),4.6,1.6);touches=1;poss=0;lastTeam=0;lastP=pas;lastKind='pass';roles.resp=s;roles.passQ=.1;roles.pt=V(0,0,1.2);s.jset=0;tut.qp=null}
   else if(L.id==='meteor'){h.spec=1;h.specArm=false;tut.armed=false}
@@ -90,6 +96,7 @@ function tutEv(k,d){if(!tut||tut.ok)return;const id=tut.L.id;
   else if(id==='pos'&&k==='pos'){const nm=(FORMS[FORM[0]]||FORMS.Y).pos[d]||'';tutRes(d===tut.want,d===tut.want?'¡Ahora juegas de '+nm+'!':'Ese no: busca «'+((FORMS[FORM[0]]||FORMS.Y).pos[tut.want]||'')+'»')}
   else if(id==='power'&&k==='spike')tutRes(d.pw>.75,d.pw>.75?'⚡ ¡Remate cargado!':d.tip?'Eso fue finta: mantén GOLPE más tiempo':'Te faltó carga: llena la barra antes de soltar')
   else if(id==='amague'&&k==='amague')tutRes(d.ok,d.ok?(d.real?'¡Bien! Era rápida y saltaste con el central':'🎭 ¡Leíste el amague! Saltaste con el de la punta'):d.real?'Era RÁPIDA de verdad: la colocación fue bajita al central, ahí sí había que saltar con él':d.jumped?'🎭 Te comiste el amague: la colocación fue alta a la punta':'Era amague: corre a la punta y salta con el que remata',d.real?10:20)
+  else if(id==='setq'&&k==='set'){const ok=tut.want==='rapida'?d==='rapida':(d==='izq'||d==='der');tutRes(ok,ok?(tut.want==='rapida'?'⚡ ¡Rápida al central!':'🎭 ¡Amague! El central engañó al bloqueo'):tut.want==='rapida'?'Era rápida: coloca con el joystick HACIA LA RED (↑)':'Era amague: coloca a un LADO (← o →), no hacia la red')}
   else if(id==='rapida'&&k==='quick')tut.qp=d
   else if(id==='rapida'&&k==='rq')tutRes(false,d==='early'?'Saltaste muy temprano: salta cuando el balón ya esté por llegarle al colocador':'No saltaste antes: salta ANTES de que el colocador toque el balón')
   else if(id==='rapida'&&k==='spike')tutRes(tut.qp!=null,tut.qp===2?'⚡ ¡RÁPIDA PERFECTA!':tut.qp===1?'⚡ ¡Rápida! (salta un pelín más tarde para la perfecta)':'Eso no fue rápida: salta antes de la colocación',tut.qp===2?20:10)
@@ -105,7 +112,7 @@ function tutLanded(inb,side){if(!tut)return;st='point';pause=99;
   if(!tut.ok){const id=tut.L.id;
     const m={auto:'No le pegaste: mantén GOLPE desde que te colocan y párate en el círculo azul',recv:'No llegaste: párate dentro del círculo azul',set:'No llegaste a la pelota',aim:'No le pegaste: suelta GOLPE para saltar a tiempo',power:'No le pegaste: suelta GOLPE para saltar a tiempo',
       tip:'No le pegaste: un toque rápido a GOLPE cuando venga',block:'No lo bloqueaste: salta cuando él salte, frente a él',dash:'Se cayó: toca DASH apenas la veas',serve:'Intenta otra vez',
-      meteor:'No le pegaste: mantén GOLPE apenas te coloquen',rapida:'Salta ANTES de que el colocador toque el balón, cerca de él',amague:'Mira la colocación: bajita al central = rápida; alta a la punta = amague',flot:'Se quebró y no llegaste: espera el quiebre y muévete hacia donde cae',wind:'El viento la movió: sigue el círculo azul, no la pelota',pos:'Intenta otra vez'}[id];
+      meteor:'No le pegaste: mantén GOLPE apenas te coloquen',rapida:'Salta ANTES de que el colocador toque el balón, cerca de él',setq:'No llegaste a colocar: ponte en el círculo azul',amague:'Mira la colocación: bajita al central = rápida; alta a la punta = amague',flot:'Se quebró y no llegaste: espera el quiebre y muévete hacia donde cae',wind:'El viento la movió: sigue el círculo azul, no la pelota',pos:'Intenta otra vez'}[id];
     if(id==='serve'){tut.next=1.2}else tutRes(false,m)}
   if(!tut.next)tut.next=1.3}
 function tutTick(dt){

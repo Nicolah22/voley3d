@@ -34,17 +34,17 @@ function sepPlayers(){const R=.64;
     const s0=t?-1:1;tm.forEach(p=>{if(p.pos.z*s0<.22)p.pos.z=.22*s0})}}
 
 // ---- colocación en salto y aviso de la rápida ----
-function quickTick(){if(touches!==1||(tut&&tut.L.id!=='rapida'&&tut.L.id!=='amague'))return;const s=roles.resp;if(!s||s.team!==poss)return;const left=B.T-B.t;
+function quickTick(){if(touches!==1||(tut&&tut.L.id!=='rapida'&&tut.L.id!=='amague'&&tut.L.id!=='setq'))return;const s=roles.resp;if(!s||s.team!==poss)return;const left=B.T-B.t;
   // el colocador de la CPU salta para colocar cuando el pase es bueno y está cerca de la red
   if(!isH(s)&&!s.jset&&(roles.passQ||0)<.5&&s.y===0&&Math.abs(s.pos.z)<3.3&&left<=.3&&left>.12){s.jset=1;s.vy=JV*.62}
   // la CPU arma la rápida con su central: corre junto al colocador y salta ANTES de la colocación (rápida real o amague)
   const ta=tut&&tut.L.id==='amague';
-  const hs=isH(s)&&!tut;
-  if((!tut||ta)&&(!isH(s)||hs)&&!roles.tempo&&(roles.passQ||0)<.86&&left<.78&&left>.5){const sg=poss?-1:1,D=difficulty;
+  const tsq=tut&&tut.L.id==='setq',hs=isH(s)&&(!tut||tsq);
+  if((!tut||ta||tsq)&&(!isH(s)||hs)&&!roles.tempo&&(roles.passQ||0)<.86&&left<.78&&left>.5){const sg=poss?-1:1,D=difficulty;
     const fr=T[poss].filter(p=>p!==s&&!isH(p)&&!(p.y>0)&&Math.hypot(p.pos.x-s.pos.x,p.pos.z-s.pos.z)<4.6);
-    if((fr.length||ta)&&(ta||(hs?Math.random()<.85:Math.random()<({facil:.1,normal:.28,dificil:.42}[D]||.28)))){const cen=ta?T[poss][0]:nearest(fr,s.pos);roles.tempo=cen;
+    if((fr.length||ta)&&(ta||tsq||(hs?Math.random()<.85:Math.random()<({facil:.1,normal:.28,dificil:.42}[D]||.28)))){const cen=ta?T[poss][0]:tsq?T[poss].find(p=>!isH(p)&&p!==lastP&&p!==s):nearest(fr,s.pos);roles.tempo=cen;
       cen.tgt=V(clamp(s.pos.x+(s.pos.x>0?-.9:.9),-4,4),0,sg*.95);cen.react=0;cen.jumpAt=gt+left-.32;
-      if(hs){const h=s.hum;if((h.tHint||0)<3){h.tHint=(h.tHint||0)+1;sayH('⚡ Tu central va a la rápida: coloca ↑ para dársela, o a un lado y es amague',h)}}
+      if(hs&&!tsq){const h=s.hum;if((h.tHint||0)<3){h.tHint=(h.tHint||0)+1;sayH('⚡ Tu central va a la rápida: coloca ↑ para dársela, o a un lado y es amague',h)}}
       // el bloqueo rival puede irse con él (en fácil casi siempre, en difícil lo piensan más)
       if(!ta){const bl=blockerFor(1-poss,cen.tgt.x);if(bl&&Math.random()<({facil:.7,normal:.5,dificil:.35}[D]||.5)){bl.tgt=V(cen.tgt.x,0,-sg*.6);bl.react=0;bl.jumpAt=gt+left-.26;bl.fooled=gt+2.2}}}}
   // aviso para aprender la rápida (las primeras veces de cada partido)

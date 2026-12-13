@@ -224,8 +224,8 @@ function doSet(s){
     if(hit&&!tut)sayH(type==='rapida'?'¡Rápida al centro!':type==='pipe'?'Pipe de zaguero':ix<0?'Colocada a la izquierda':'Colocada a la derecha',h);
     if(tut)tutEv('set',hit?(type==='alta'?(ix<0?'izq':'der'):type):'none');
     // colocas tú y tu central ya está en el aire: ↑ = rápida directo a su mano; a otro lado = amague
-    {const tm=roles.tempo;if(!tut&&tm&&tm.team===side&&!isH(tm)&&tm.y>.05&&q<=.86){
-      if(type==='rapida'){tempoSet(s,tm,side);sayH('⚡ ¡Rápida al central!',h);return}
+    {const tm=roles.tempo;if((!tut||tut.L.id==='setq')&&tm&&tm.team===side&&!isH(tm)&&tm.y>.05&&q<=.86){
+      if(type==='rapida'){tempoSet(s,tm,side);if(!tut)sayH('⚡ ¡Rápida al central!',h);return}
       if(hit&&hit!==tm&&T[1-side].some(p=>p.fooled>gt))sayH('🎭 ¡Amague! El bloqueo se fue con el central',h)}}
   }
   // RÁPIDA DE VERDAD: si un humano de adelante ya está en el aire cerca del colocador cuando este toca, el balón va directo a su mano
