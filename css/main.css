@@ -385,3 +385,6 @@ body.mwide .les{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 #tutM p{margin:0 0 12px;font-size:clamp(15px,2.6vw,19px);line-height:1.35}
 #tutM .big{min-width:200px}
 @media (max-height:430px){#tutM .tmc{padding:10px 14px}#tutM h2{margin-bottom:4px}#tutM p{margin-bottom:8px}}
+
+#tutD{display:none;margin-top:3px;font-weight:900;font-size:14px;color:#0b0e1c;background:var(--y);border-radius:8px;padding:2px 8px}
+#tutD.go{animation:tdg .9s ease-out}@keyframes tdg{0%{transform:scale(1.25);box-shadow:0 0 0 0 rgba(255,210,63,.9)}100%{transform:scale(1);box-shadow:0 0 0 12px rgba(255,210,63,0)}}

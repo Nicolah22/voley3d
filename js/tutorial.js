@@ -147,7 +147,17 @@ $('tutMG').addEventListener('click',e=>{e.stopPropagation();$('tutM').style.disp
 $('tutH').addEventListener('click',e=>{e.stopPropagation();const e2=$('tut');tutFold(!e2.classList.contains('min'))});
 {const _ts=tutStart;tutStart=function(...a){const r=_ts.apply(this,a);tutFold(true);tutShow();return r}}
 {const _te=tutExit;tutExit=function(...a){$('tutM').style.display='none';return _te.apply(this,a)}}
-{let lastTx='';const _ut=updTut;updTut=function(...a){const r=_ut.apply(this,a);const x=$('tutX');if(tut&&!tut.free&&x&&x.textContent!==lastTx){const first=!lastTx;lastTx=x.textContent;if(!first&&!tut.done)tutShow()}if(!tut)lastTx='';return r}}// si la instrucción cambia (otra dirección, otro objetivo) se vuelve a mostrar en grande
+// lo que hay que hacer en ESTE intento, corto, siempre visible en la etiqueta (aunque esté minimizada)
+function tutShort(){const L=tut.L;
+  if(L.id==='set')return {izq:'⬅ Coloca a la IZQUIERDA',der:'➡ Coloca a la DERECHA',rapida:'⬆ RÁPIDA al centro',pipe:'⬇ PIPE de zaguero'}[SETW[tut.count%4][0]];
+  if(L.id==='setq')return tut.want==='rapida'?'⚡ RÁPIDA: coloca ↑':'🎭 AMAGUE: coloca a un lado';
+  if(L.id==='block')return '🧱 Tapa '+tut.blName+' ('+tut.blArrow+')';
+  if(L.id==='aim'&&tut.tgt)return '🎯 Objetivo: '+tut.tgt[2];
+  if(L.id==='pos')return '🔁 Cámbiate a «'+((FORMS[FORM[0]]||FORMS.Y).pos[tut.want]||'')+'»';
+  if(L.id==='wind')return '🌬 Viento '+(WIND>0?'→':'←')+': sigue el círculo';
+  return ''}
+{let lastD='';const _ut=updTut;updTut=function(...a){const r=_ut.apply(this,a);const d=tut&&!tut.free?tutShort():'',e=$('tutD');
+  if(e){e.textContent=d;e.style.display=d?'block':'none';if(d&&d!==lastD&&lastD&&!tut.done){say(d,0);e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}lastD=tut?d:'';return r}}// si cambia lo que hay que hacer: aviso corto, sin volver a pausar
 
 // por si algo deja trabado al que saca en el tutorial: a los 4 s saca igual
 {const _tt=tutTick;tutTick=function(dt){const r=_tt.apply(this,arguments);if(tut&&st==='serve'&&server&&!server.hum){tut.srvW=(tut.srvW||0)+dt;if(tut.srvW>4){tut.srvW=0;SQ=null;pause=0;doServe(null)}}else if(tut)tut.srvW=0;return r}}
