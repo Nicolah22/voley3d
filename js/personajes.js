@@ -43,7 +43,7 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   const hood=new THREE.Group();g.add(hood);add(new THREE.SphereGeometry(.27,16,10,0,Math.PI*2,0,Math.PI*.55),jm,0,.86,-.17,.27,hood,[1.15,.8,.9],[-1.25,0,0]);add(new THREE.BoxGeometry(.24,.11,.04),jm,0,.47,.2,.06,hood);
   // peinados
   const hg=HSTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
-  const lockG=S(.12,10,8);hg.forEach((q,i)=>buildHair(q,i,hm,am,OLM));
+  const lockG=S(.12,10,8);// los peinados se arman solo cuando se usan (ver setLook)
   // accesorios (color propio)
   const ag=ASTY.map(()=>{const q=new THREE.Group();g.add(q);return q});
   {const q=new THREE.Group();q.position.set(.33,1.6,.16);q.rotation.z=-.45;ag[1].add(q);[-1,1].forEach(k=>add(S(.1,10,8),am,k*.11,0,0,.1,q,[1.25,.85,.5]));add(S(.05,8,6),am,0,0,.02,.05,q)}
@@ -137,9 +137,11 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   const b=new THREE.Group();[...g.children].forEach(c=>b.add(c));g.add(b);p.b=b;
   p.jBase='#'+jersey.toString(16).padStart(6,'0');setLook(p,def);return p;
 }
+// lo que no se usa se saca del personaje (no solo se esconde): así el celular no tiene que recorrer miles de piezas cada cuadro
+function shw(q,v){if(v){if(!q.parent&&q.userData.par)q.userData.par.add(q)}else if(q.parent){q.userData.par=q.parent;q.parent.remove(q)}q.visible=v}
 function setLook(p,L){L=normAcc(Object.assign({},LDEF,L));p.look=L;p.hm.color.set(L.hair);p.sm.color.set(SKIN[L.skin]||SKIN[1]);p.am.color.set(L.accC);p.dk.color.set(L.shC);p.wh.color.set(L.shoeC);p.fg.forEach((q,i)=>q.visible=i===(L.shoe||0));if(p.jBase)drawJersey(p,p.jBase);
-  p.hg.forEach((q,i)=>q.visible=i===(L.style||0));p.ag.forEach((q,i)=>q.visible=i&&(i===L.acc||i===L.accF||i===L.accB));p.wb.forEach(m=>m.visible=L.accB===20);p.amF.color.set(L.accFC);p.amB.color.set(L.accBC);if(p.capeM)p.capeM.color.set(L.accBC);
-  p.bd.forEach((q,i)=>q.visible=i===(L.beard||0));
+  p.hg.forEach((q,i)=>{const on=i===(L.style||0);if(on&&!q.userData.b){buildHair(q,i,p.hm,p.am,OLM);q.userData.b=1}shw(q,on)});p.ag.forEach((q,i)=>shw(q,!!(i&&(i===L.acc||i===L.accF||i===L.accB))));p.wb.forEach(m=>m.visible=L.accB===20);p.amF.color.set(L.accFC);p.amB.color.set(L.accBC);if(p.capeM)p.capeM.color.set(L.accBC);
+  p.bd.forEach((q,i)=>shw(q,i===(L.beard||0)));
   const tp=L.top||0,bt=L.bot||0;p.arms.forEach(a=>{a.userData.sl.visible=tp!==1;a.material=tp>=2?p.jm:p.sm;a.userData.rs.visible=tp===4});p.hood.visible=tp===3;p.jack.visible=tp===4;p.body.material=tp===4?p.ink:p.jm;
   p.shorts.visible=bt<=1;p.skirt.visible=bt===2;p.berm.visible=bt===3;p.licra.visible=bt===4;p.stripe.visible=bt===5;p.legs.forEach((l,i)=>l.material=bt===1||(bt===4&&i%3===0)?p.dk:p.sm);
   p.knees.forEach((a,i)=>a.forEach(m=>m.visible=i===(L.knee||0)));p.socks.forEach((a,i)=>a.forEach(m=>m.visible=i&&i===(L.sock||0)&&bt!==1));p.kneeM.color.set(L.kneeC||'#1b1b1b');p.sockM.color.set(L.sockC||'#f4f4f4');setLegs(p,-.04,-.04,.08,.08);p.fk=''}

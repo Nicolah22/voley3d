@@ -93,7 +93,7 @@ document.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>
 document.querySelectorAll('#owx [data-wx]').forEach(b=>b.addEventListener('click',()=>{WXSEL=b.dataset.wx;try{localStorage.setItem('v3d_wx',WXSEL)}catch(e){}wxUI();WXK=WXSEL==='azar'?'sol':WXSEL;newWind();if(mode==='menu')applyArena()}));wxUI();
 // calidad baja: menos píxeles, sombras simples, sin contornos, la mitad del público y de la lluvia
 function applyQ(){const low=QUAL==='baja'||(QUAL==='auto'&&lowQ>=2);renderer.setPixelRatio(low?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,QUAL==='auto'&&lowQ>=1?1.5:2));
-  OLM.visible=!low;CROWD.forEach(c=>[c.bodyM,c.headM,c.hairM,c.armM].forEach(m=>m.count=low?Math.ceil(c.seats.length/2):c.seats.length));
+  OLM.visible=!low;sun.castShadow=!low;CROWD.forEach(c=>[c.bodyM,c.headM,c.hairM,c.armM].forEach(m=>m.count=low?Math.ceil(c.seats.length/2):c.seats.length));
   RAIN.geometry.setDrawRange(0,low?RAIN.geometry.attributes.position.count/2:Infinity);trail.forEach((m,i)=>m.visible=m.visible&&(!low||i<3));
   renderer.shadowMap.type=low?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(low?512:1024,low?512:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}resize()}
 // ---- pausa ----

@@ -115,11 +115,23 @@ function build(i){const P=[];
   }
   return P}
 const CACHE=[];
-return {parts:i=>CACHE[i]||(CACHE[i]=build(i)),SG};
+// todo el peinado se une en una sola geometría por material (pelo / liga) y otra para el borde: 2-4 dibujos en vez de ~40
+function mergeG(list){let nv=0,ni=0;list.forEach(([g])=>{nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count});
+  const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),idx=new Uint32Array(ni),v=new THREE.Vector3(),nm=new THREE.Matrix3();let ov=0,oi=0;
+  list.forEach(([g,m])=>{if(!g.attributes.normal)g.computeVertexNormals();const P=g.attributes.position,N=g.attributes.normal;nm.getNormalMatrix(m);
+    for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k).applyMatrix4(m);pos.set([v.x,v.y,v.z],(ov+k)*3);v.fromBufferAttribute(N,k).applyMatrix3(nm).normalize();nor.set([v.x,v.y,v.z],(ov+k)*3)}
+    if(g.index)for(let k=0;k<g.index.count;k++)idx[oi+k]=g.index.getX(k)+ov;else for(let k=0;k<P.count;k++)idx[oi+k]=k+ov;ov+=P.count;oi+=g.index?g.index.count:P.count});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setIndex(new THREE.BufferAttribute(idx,1));return g}
+function merged(i){const P=build(i),L={h:[[],[]],a:[[],[]]},I=new THREE.Matrix4(),SGl=new THREE.SphereGeometry(1,12,9);
+  P.forEach(h=>{const k=h.m==='a'?'a':'h';
+    if(h.ball){const m=new THREE.Matrix4().compose(h.p,new THREE.Quaternion(),new THREE.Vector3(h.r*h.sc[0],h.r*h.sc[1],h.r*h.sc[2]));const f=1+.028/h.r*.5;
+      L[k][0].push([SGl,m]);L[k][1].push([SGl,m.clone().multiply(new THREE.Matrix4().makeScale(f,f,f))])}
+    else if(h.tor){const tg=new THREE.TorusGeometry(h.r,h.t,8,20),m=new THREE.Matrix4().compose(h.p,new THREE.Quaternion().setFromEuler(new THREE.Euler(...h.rot)),new THREE.Vector3(1,1,1));
+      L[k][0].push([tg,m]);L[k][1].push([tg,m.clone().multiply(new THREE.Matrix4().makeScale(1.06,1.06,1.06))])}
+    else{L[k][0].push([h.g,I]);if(h.o)L[k][1].push([h.o,I])}});
+  const out={};['h','a'].forEach(k=>{if(L[k][0].length)out[k]={g:mergeG(L[k][0]),o:L[k][1].length?mergeG(L[k][1]):null}});return out}
+return {parts:i=>CACHE[i]||(CACHE[i]=merged(i)),SG};
 })();
 // pone las piezas del peinado i en el grupo q (pelo = hm, ligas/moños = am)
-function buildHair(q,i,hm,am,OLM){PEL.parts(i).forEach(h=>{const mt=h.m==='a'?am:hm;let me;
-  if(h.ball){me=new THREE.Mesh(PEL.SG,mt);me.position.copy(h.p);me.scale.set(h.r*h.sc[0],h.r*h.sc[1],h.r*h.sc[2]);const o=new THREE.Mesh(PEL.SG,OLM);o.scale.setScalar(1+.028/h.r*.5);me.add(o)}
-  else if(h.tor){const tg=h._g||(h._g=new THREE.TorusGeometry(h.r,h.t,8,20));me=new THREE.Mesh(tg,mt);me.position.copy(h.p);me.rotation.set(...h.rot);const o=new THREE.Mesh(tg,OLM);o.scale.setScalar(1.06);me.add(o)}
-  else{me=new THREE.Mesh(h.g,mt);if(h.o)me.add(new THREE.Mesh(h.o,OLM))}
-  me.castShadow=true;q.add(me)})}
+function buildHair(q,i,hm,am,OLM){const M=PEL.parts(i);[['h',hm],['a',am]].forEach(([k,mt])=>{const d=M[k];if(!d)return;
+  const me=new THREE.Mesh(d.g,mt);me.castShadow=true;q.add(me);if(d.o){const o=new THREE.Mesh(d.o,OLM);q.add(o)}})}
