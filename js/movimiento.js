@@ -23,7 +23,7 @@ function poseOf(p){
   if(p.dashT>0||p.recT>0)return 'dive';
   if(p.hitT>0)return p.lastPose;
   const h=p.hum,hum=isH(p);
-  if(p.y>.15){if(p===roles.hitter||(hum&&(h.charging||h.attackPow>0||h.savedPow>0)))return 'wind';return Math.abs(p.pos.z)<1.8?'block':'jump'}
+  if(p.y>.15){if(p===roles.hitter||p===roles.tempo||(hum&&(h.charging||h.attackPow>0||h.savedPow>0)))return 'wind';return Math.abs(p.pos.z)<1.8?'block':'jump'}
   if(p.emoU>gt&&!(st==='play'&&(p===roles.resp||p===roles.hitter))){const e=p.emo,a=Math.sin(gt*16)>0;return e===1?(a?'clap':'clap2'):e===2?(a?'taunt':'taunt2'):e===3?(a?'angry':'angry2'):'cheer'}
   if(st==='play'&&p===roles.resp){if(touches===1&&poss===p.team)return hd(p)<3?'set':'idle';return 'recv'}
   if(st==='serve'&&p===server)return 'toss';
