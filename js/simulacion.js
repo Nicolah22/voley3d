@@ -15,7 +15,19 @@ function step(dt){
   else if(st==='point'&&!tut){pause-=dt;if(pause<=0){if(!nextAfter)bestCheck();if(nextAfter){nextAfter=false;afterPoint()}else if(hlType)startReplay();else afterPoint()}}
   if(st==='replay')return;
   ALL.forEach(p=>updP(p,dt));
+  sepPlayers();
   if(SQ)srvSeqTick(dt);
   ball.position.copy(B.p);
   if((st==='play'||st==='point')&&(recSkip=!recSkip)){REC.push({t:gt,c:cap()});while(REC.length&&REC[0].t<gt-4)REC.shift()}
 }
+
+// ---- choque entre compañeros: nadie se atraviesa; si dos saltan a bloquear quedan uno al lado del otro ----
+function sepPlayers(){const R=.64;
+  for(let t=0;t<2;t++){const tm=T[t];for(let i=0;i<tm.length;i++)for(let j=i+1;j<tm.length;j++){const a=tm[i],b=tm[j];if(a.out||b.out)continue;
+    if(Math.abs(a.y-b.y)>1.3)continue;let dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz);if(d>=R)continue;
+    if(d<1e-4){dx=(a.idx<b.idx?1:-1);dz=0;d=1}const nx=dx/d,nz=dz/d,ov=R-Math.min(d,R);
+    // el que saca en plena animación no se mueve; el que está en el aire se mueve menos (ya despegó)
+    let wa=(SQ&&SQ.s===a)?0:a.y>0?.5:1,wb=(SQ&&SQ.s===b)?0:b.y>0?.5:1;if(!wa&&!wb)continue;const k=ov/(wa+wb);
+    a.pos.x-=nx*k*wa;a.pos.z-=nz*k*wa;b.pos.x+=nx*k*wb;b.pos.z+=nz*k*wb}
+    // cada uno se queda en su lado de la red
+    const s0=t?-1:1;tm.forEach(p=>{if(p.pos.z*s0<.22)p.pos.z=.22*s0})}}

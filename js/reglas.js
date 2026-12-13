@@ -245,7 +245,12 @@ function doSet(s){
   if(isH(hit)){const hh=hit.hum;hh.mine=true;hh.aimUsed=false;hh.attackPow=0;hh.autoJ=false;if(type!=='alta')sayH(type==='rapida'?'¡Rápida! Salta ya':'¡Pipe! Remata de zaguero',hh);
     const bl=blockerFor(1-side,X);if(bl&&Math.random()<(type==='alta'?1:.5)){bl.tgt=V(X+rnd(-.6,.6),0,-sg*.6);bl.react=type==='alta'?.2:.35;blockWatch=bl}}
   else{hit.tgt=V(X,0,Z+sg*.35);hit.react=0;hit.jumpAt=gt+tT-.37;
-    const bl=blockerFor(1-side,X);if(bl&&Math.random()<blP*dif(1-side).blkTry/.72){bl.tgt=V(X+rnd(-.25,.25),0,-sg*.6);bl.react=0;bl.jumpAt=gt+tT-.3}}
+    const bl=blockerFor(1-side,X);if(bl&&Math.random()<blP*dif(1-side).blkTry/.72){bl.tgt=V(X+rnd(-.25,.25),0,-sg*.6);bl.react=0;bl.jumpAt=gt+tT-.3;
+      // bloqueo de 2 o 3: los de adelante que estén cerca se ponen al lado y saltan a la vez (3 solo con 6 jugadores)
+      {const D=difficulty,mx=T[1-side].length>=6?3:T[1-side].length>=3?2:1,p2={facil:.15,normal:.45,dificil:.65}[D]||.45,p3={facil:.1,normal:.5,dificil:.75}[D]||.5;
+       const o=T[1-side].filter(p=>p!==bl&&!isH(p)&&Math.abs(p.base.z)<3.2&&Math.abs(p.pos.x-X)<3.6).sort((u,w)=>Math.abs(u.pos.x-X)-Math.abs(w.pos.x-X));
+       const slots=X>0?[-.68,.68]:[.68,-.68];let n=1;
+       for(const q of o){if(n>=mx||Math.random()>(n===1?p2:p3))break;q.tgt=V(clamp(bl.tgt.x+slots[n-1],-4.3,4.3),0,-sg*.6);q.react=0;q.jumpAt=gt+tT-.3+.02*n;n++}}}}
 }
 function spikeFx(pw){const b=B.p;fx('r',b.x,b.y,b.z,'y',0,.8+pw);fx('p',b.x,b.y,b.z,8+Math.round(pw*14),pw>.7?'o':'y',3+pw*4);if(pw>.75)fx('w',.3);fx('k',.1+.28*pw);fx('s','spk',r2(pw))}
 function attack(hp){ // remate de la IA
