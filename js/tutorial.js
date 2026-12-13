@@ -139,12 +139,15 @@ $('inN').addEventListener('click',()=>{initAudio();if(inI<INTRO.length-1)introSh
 $('inS').addEventListener('click',()=>introEnd());$('inTut').addEventListener('click',()=>{initAudio();introEnd('tutorial')});
 setTimeout(()=>{let seen=false;try{seen=!!localStorage.getItem('v3d_intro')||Object.keys(tutDone).length>0}catch(e){}if(!seen&&mode==='menu'&&SCR==='home'&&!navigator.webdriver)introShow(0)},500);
 
-// panel plegable: abierto al empezar la lección, se pliega solo a los 6 s o al primer intento; toca el título para abrir/cerrar
-let tutMinT=null;function tutFold(m){const e=$('tut');if(e)e.classList.toggle('min',m)}
-$('tutH').addEventListener('click',e=>{e.stopPropagation();const e2=$('tut');tutFold(!e2.classList.contains('min'));clearTimeout(tutMinT)});
-{const _ts=tutStart;tutStart=function(...a){const r=_ts.apply(this,a);tutFold(false);clearTimeout(tutMinT);tutMinT=setTimeout(()=>tutFold(true),6000);return r}}
-{const _tr=tutRes;tutRes=function(...a){const r=_tr.apply(this,a);clearTimeout(tutMinT);tutFold(true);return r}}
-{let lastTx='';const _ut=updTut;updTut=function(...a){const r=_ut.apply(this,a);const x=$('tutX');if(tut&&!tut.free&&x&&x.textContent!==lastTx){const first=!lastTx;lastTx=x.textContent;if(!first){tutFold(false);clearTimeout(tutMinT);tutMinT=setTimeout(()=>tutFold(true),5000)}}if(!tut)lastTx='';return r}}// si la instrucción cambia (otra dirección, otro objetivo) se abre un momento
+// primero la instrucción en GRANDE (el juego espera); al tocar ¡Listo! el panel queda pequeño arriba (tócalo para volver a leer)
+function tutFold(m){const e=$('tut');if(e)e.classList.toggle('min',m)}
+function tutShow(){if(!tut)return;const t=tutText(),kb=document.body.classList.contains('kb');$('tutMT').textContent=tut.name||tut.L.name;$('tutMX').textContent=kb?kbText(t):t;
+  $('tutMS').textContent=tut.free?'Entrenamiento: 60 segundos, haz todos los puntos que puedas':tut.round>1?'Cambia la instrucción':'Lección '+(LES.indexOf(tut.L)+1)+' de '+LES.length;$('tutM').style.display='flex';tut.hold=true}
+$('tutMG').addEventListener('click',e=>{e.stopPropagation();$('tutM').style.display='none';if(tut){tut.hold=false;tutFold(true)}});
+$('tutH').addEventListener('click',e=>{e.stopPropagation();const e2=$('tut');tutFold(!e2.classList.contains('min'))});
+{const _ts=tutStart;tutStart=function(...a){const r=_ts.apply(this,a);tutFold(true);tutShow();return r}}
+{const _te=tutExit;tutExit=function(...a){$('tutM').style.display='none';return _te.apply(this,a)}}
+{let lastTx='';const _ut=updTut;updTut=function(...a){const r=_ut.apply(this,a);const x=$('tutX');if(tut&&!tut.free&&x&&x.textContent!==lastTx){const first=!lastTx;lastTx=x.textContent;if(!first&&!tut.done)tutShow()}if(!tut)lastTx='';return r}}// si la instrucción cambia (otra dirección, otro objetivo) se vuelve a mostrar en grande
 
 // por si algo deja trabado al que saca en el tutorial: a los 4 s saca igual
 {const _tt=tutTick;tutTick=function(dt){const r=_tt.apply(this,arguments);if(tut&&st==='serve'&&server&&!server.hum){tut.srvW=(tut.srvW||0)+dt;if(tut.srvW>4){tut.srvW=0;SQ=null;pause=0;doServe(null)}}else if(tut)tut.srvW=0;return r}}

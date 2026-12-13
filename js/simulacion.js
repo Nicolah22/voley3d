@@ -1,5 +1,6 @@
 // ================= PASO DE SIMULACIÓN =================
 function step(dt){
+  if(tut&&tut.hold)return;// esperando que lea la instrucción
   if(st==='replay'){updReplay(dt);return}
   gt+=dt;cool=Math.max(0,cool-dt);
   if(tut)tutTick(dt);
