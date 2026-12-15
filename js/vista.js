@@ -27,7 +27,7 @@ let VW=null,lastHint='',uiKey='';
 let gMeterT=0;
 function applyView(v,dt){
   if(!v){[landM,landO,setM,setO,pillar,retM,retO,retD,aimM,selM,arrow].forEach(m=>m.visible=false);setHint('');setUI('srv','display','none');setUI('chg','display','none');setUI('fbar','display','none');return}
-  setHint(v.h);{const p=Math.round((v.sp||0)*100);if(UIc.spP!==p||UIc.spA!==v.sa){UIc.spP=p;UIc.spA=v.sa;const b=$('bSp');b.style.setProperty('--p',p+'%');b.classList.toggle('full',p>=100);b.classList.toggle('arm',!!v.sa)}}
+  setHint(v.h);{const p=Math.round((v.sp||0)*100);if(UIc.spP!==p||UIc.spA!==v.sa){UIc.spP=p;UIc.spA=v.sa;const b=$('bSp');b.style.setProperty('--p',p+'%');b.classList.toggle('full',p>=100);b.classList.toggle('arm',!!v.sa);const k=$('kbSp');if(k){$('kbSpF').style.width=p+'%';k.classList.toggle('full',p>=100&&!v.sa);k.classList.toggle('arm',!!v.sa);$('kbSpT').textContent=v.sa?'¡ARMADO! Remata con ['+kName(KEYS.hit)+']':p>=100?'¡LISTO! Pulsa ['+kName(KEYS.sp)+']':'METEORO '+p+'%'}}}
   if(v.lm){landM.visible=true;landM.position.set(v.lm[0],.03,v.lm[1]);landM.material.color.set(v.lm[2]===2?CY:v.lm[2]===1?0xffffff:0xffb3a8);const s=1+Math.sin(gt*10)*.08;landM.scale.set(s,s,1);
     landO.visible=v.lm[2]===2;landO.position.set(v.lm[0],.026,v.lm[1]);landO.scale.copy(landM.scale)}else landM.visible=landO.visible=false;
   if(v.sm){setM.visible=setO.visible=pillar.visible=true;setM.position.set(v.sm[0],.03,v.sm[1]);setO.position.set(v.sm[0],.026,v.sm[1]);pillar.position.set(v.sm[0],1.6,v.sm[1]);
