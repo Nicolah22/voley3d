@@ -2,9 +2,9 @@
 const SKIN=['#ffe6d2','#f8cba6','#e2a77a','#b97a4e','#7a4a2c'];
 const HSTY=['Corto','Pinchos','Cola','Esponjado','Largo','Coletas','Moño','Lobo','Rastas','Lados rapados','Mohicano','Raya al lado','Calvo','Cresta alta','Trenzas','Bob','Chongos','Melena','Rapado','Súper puntas','Coleta alta','Flequillo recto','Ondas','Media cola','Trenza larga','Tupé','Mullet','Pompones','Coleta baja','Ondas hacia atrás','Cresta rapada'],ESTY=['Redondos','Brillantes','Serios','Puntitos','Felices','Estrellas','Gato','Corazones','Rasgados','Dormilones'],ASTY=['Nada','Lazo','Gorra','Audífonos','Orejitas','Corbatín','Gafas de sol','Lentes','Diadema','Sombrero','Corona','Gorro de lana','Cinta deportiva','Cuernitos','Halo','Flor','Antenitas','Gorro de fiesta','Visera','Bufanda','Muñequeras','Capa','Gorro de osito','Venda en los ojos','Banda ninja','Parche','Máscara de zorro','Gafas en la frente','Bandana','Gorro de pescador','Boina','Pinza de pelo','Gafas redondas','Tapabocas','Collar','Mochila','Alitas','Implante de espalda','Monóculo','Máscara dorada'];
 const BSTY=['Sin barba','Barba completa','Bigote','Chivo','Barba de 3 días','Patillas largas'];
-const ACC_FACE=[6,7,23,25,32,33,38,39],ACC_BODY=[5,19,20,21,34,35,36,37],ACC_HEAD=ASTY.map((_,i)=>i).filter(i=>i&&!ACC_FACE.includes(i)&&!ACC_BODY.includes(i));
+const ACC_FACE=[6,7,23,25,32,33,38,39],ACC_BODY=[5,19,20,21,34,35,36],ACC_GONE=[37],ACC_HEAD=ASTY.map((_,i)=>i).filter(i=>i&&!ACC_FACE.includes(i)&&!ACC_BODY.includes(i));
 // un accesorio guardado en el espacio equivocado (versiones viejas) se pasa a su espacio
-function normAcc(L){const a=L.acc||0;if(ACC_FACE.includes(a)){if(!L.accF){L.accF=a;L.accFC=L.accFC||L.accC}L.acc=0}else if(ACC_BODY.includes(a)){if(!L.accB){L.accB=a;L.accBC=L.accBC||L.accC}L.acc=0}return L}
+function normAcc(L){if(ACC_GONE.includes(L.acc))L.acc=0;if(ACC_GONE.includes(L.accB))L.accB=0;if(ACC_GONE.includes(L.accF))L.accF=0;const a=L.acc||0;if(ACC_FACE.includes(a)){if(!L.accF){L.accF=a;L.accFC=L.accFC||L.accC}L.acc=0}else if(ACC_BODY.includes(a)){if(!L.accB){L.accB=a;L.accBC=L.accBC||L.accC}L.acc=0}return L}
 const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro'];
 const TOPS=['Camiseta','Sin mangas','Manga larga','Buzo con capucha','Chaqueta reflectiva'],BOTS=['Short','Pantalón','Falda','Bermuda','Licra','Short con franja'],KNEE=['Sin rodilleras','Rodilleras','Rodilleras largas'],SOCK=['Medias cortas','Medias largas','Medias con franja'];
 const LDEF={accF:0,accB:0,accFC:'#1b1b1b',accBC:'#e0413a',beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0,knee:0,kneeC:'#1b1b1b',sock:0,sockC:'#f4f4f4'};
@@ -106,7 +106,7 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   const tagC=document.createElement('canvas');tagC.width=256;tagC.height=64;const tagT=new THREE.CanvasTexture(tagC);
   const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagT,transparent:true,depthTest:false}));tag.scale.set(1.5,.375,1);tag.position.set(0,2.55,0);tag.visible=false;g.add(tag);
   // cabeza más pequeña y ovalada: todo lo de la cabeza (pelo, cara, barba, accesorios de cabeza y cara) va en un pivote en el cuello
-  {const hp=new THREE.Group();hp.position.y=.8;const mv=o=>{o.position.y-=.8;hp.add(o)};mv(head);hg.forEach(mv);bd.forEach(mv);ag.forEach((q,i)=>{if(!ACC_BODY.includes(i))mv(q)});
+  {const hp=new THREE.Group();hp.position.y=.8;const mv=o=>{o.position.y-=.8;hp.add(o)};mv(head);hg.forEach(mv);bd.forEach(mv);ag.forEach((q,i)=>{if(!ACC_BODY.includes(i)&&!ACC_GONE.includes(i))mv(q)});
    hp.scale.set(.86,.8,.86);g.add(hp)}
   // ---- piernas articuladas (cadera y rodilla) y torso más alto: menos cabezón, con piernas que corren, se agachan y se encogen al saltar ----
   const up=new THREE.Group();up.position.y=LEGX;[...g.children].forEach(c=>{if(!legs.includes(c)&&!fg.includes(c))up.add(c)});g.add(up);legs.forEach(l=>g.remove(l));
