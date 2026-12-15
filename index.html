@@ -13,9 +13,26 @@
 <title>Voley 3D prototipo</title>
 <meta name="claude:search" content="Juego de voleibol 3D 3 contra 3 para el navegador del celular, con personajes chibi. Se juega contra la CPU o 1 contra 1 en línea con código de sala: mover con joystick, recibir con timing, colocar eligiendo rematador, rematar cargando y apuntando, finta, bloqueo, dash y saque con minijuego. Estilo arcade parecido a juegos de voley casuales, con repeticiones y efectos.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=2612142252">
+<link rel="stylesheet" href="css/main.css?v=2612142259">
+<style>
+#ld{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 35%,#3d7be0 0%,#2648a8 45%,#141a33 100%);color:#fff;font-family:"Baloo 2",system-ui,sans-serif;transition:opacity .45s;overflow:hidden}
+#ld.out{opacity:0;pointer-events:none}
+#ld::before,#ld::after{content:"";position:absolute;width:140vmax;height:40vmax;left:-20vmax;background:rgba(255,255,255,.05);transform:rotate(-8deg)}#ld::before{top:-18vmax}#ld::after{bottom:-22vmax;background:rgba(255,210,63,.08)}
+#ld .lb{width:min(22vmin,120px);height:min(22vmin,120px);border-radius:50%;background:repeating-linear-gradient(0deg,#ffd23f 0 18%,#fff 18% 36%,#2f6fd6 36% 54%,#fff 54% 72%);box-shadow:inset -14px -12px 0 rgba(0,0,0,.18),0 12px 0 -4px rgba(0,0,0,.25);animation:ldb .9s cubic-bezier(.5,0,.5,1) infinite alternate}
+@keyframes ldb{from{transform:translateY(-18px) rotate(0)}to{transform:translateY(10px) rotate(160deg)}}
+#ld h1{margin:0;font-size:min(13vmin,64px);font-weight:800;line-height:1;color:#ffe14d;text-shadow:0 4px 0 #b3401a,0 8px 18px rgba(0,0,0,.35);letter-spacing:1px}
+#ld .lbar{width:min(60vw,340px);height:14px;border-radius:10px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);overflow:hidden}
+#ld .lbar i{display:block;height:100%;width:3%;border-radius:8px;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .25s}
+#ld p{margin:0;font-size:14px;font-weight:700;opacity:.9;min-height:20px;text-align:center;padding:0 16px}
+</style>
 </head>
 <body>
+<div id="ld"><div class="lb"></div><h1>Voley 3D</h1><div class="lbar"><i id="ldI"></i></div><p id="ldP">Inflando el balón…</p></div>
+<script>/* pantalla de carga: avanza con cada archivo y se quita cuando el juego ya dibujó */(function(){var N=36,n=0,done=0,T=['Inflando el balón…','Pintando la cancha…','Llamando a los jugadores…','Llenando las tribunas…','Calentando para el saque…'],k=0,P=document.getElementById('ldP'),I=document.getElementById('ldI');
+function set(f){I.style.width=Math.max(3,Math.round(f*100))+'%'}
+document.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'){n++;set(Math.min(.95,n/N));if(n%4===0&&k<T.length-1)P.textContent=T[++k]}},true);
+function fin(){if(done)return;done=1;set(1);P.textContent='¡A jugar!';requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){var d=document.getElementById('ld');d.classList.add('out');setTimeout(function(){d.remove()},500)},250)})})}
+window.addEventListener('load',fin);setTimeout(fin,25000);window.__ldFin=fin})();</script>
 <div id="wf"></div>
 <div id="hud"><span class="t" id="la">TÚ</span><span class="a" id="sa">0</span><span>–</span><span class="b" id="sb">0</span><span class="t" id="lb">CPU</span><span class="t" id="setl" style="display:none;border-left:1px solid rgba(255,255,255,.3);padding-left:10px"></span></div>
 <div id="flash"></div>
@@ -101,19 +118,19 @@
 </div>
 <div id="ov"><div class="card">
  <div class="colA">
-  <div id="pbadge"><b id="pLv">Nv 1</b><div class="xp"><i id="pXp"></i></div><span id="pCo">🪙 0</span></div>
+  <div id="pbadge"><em id="pNm"></em><b id="pLv">Nv 1</b><div class="xp"><i id="pXp"></i></div><span id="pCo">🪙 0</span></div>
   <h1 id="ovT">Voley 3D</h1>
   <p id="ovP">Arcade de voley para el celular</p>
   <div class="scr" data-s="home">
     <div class="mm">
-      <button class="mmb y" data-go="modes"><b>🏐 Jugar</b><small>Elige el modo: 2, 3, 4 o 6 por equipo</small></button>
-      <button class="mmb a" id="onl" data-go="online"><b>🌐 En línea</b><small>Amigos o partida rápida</small></button>
-      <button class="mmb o" data-go="tour"><b>🏆 Torneo</b><small>3 rondas a la final</small></button>
-      <button class="mmb r" data-go="league"><b>🏅 Liga</b><small>5 fechas y tabla</small></button>
-      <button class="mmb p" data-go="train"><b>🎯 Entrenar</b><small>Práctica con puntaje</small></button>
-      <button class="mmb g" id="tutb" data-go="tutorial"><b>📘 Tutorial</b><small>Aprende cada jugada</small></button>
-      <button class="mmb c" id="cusb" data-go="custom"><b>👕 Personalizar</b><small>Tu jugador y equipo</small></button>
-      <div class="mm2"><button class="sm" id="misb" data-go="missions">🎯 Misiones</button><button class="sm" data-go="career">📊 Carrera</button><button class="sm" data-go="options">⚙️ Opciones</button><button class="sm" data-go="help">❓ Cómo jugar</button></div>
+      <button class="mmb y" data-go="modes"><b><i>🏐</i><span>Jugar</span></b><small>Elige el modo: 2, 3, 4 o 6 por equipo</small></button>
+      <button class="mmb a" data-go="online" id="onl"><b><i>🌐</i><span>En línea</span></b><small>Amigos o partida rápida</small></button>
+      <button class="mmb o" data-go="tour"><b><i>🏆</i><span>Torneo</span></b><small>3 rondas a la final</small></button>
+      <button class="mmb r" data-go="league"><b><i>🏅</i><span>Liga</span></b><small>5 fechas y tabla</small></button>
+      <button class="mmb p" data-go="train"><b><i>🎯</i><span>Entrenar</span></b><small>Práctica con puntaje</small></button>
+      <button class="mmb g" data-go="tutorial" id="tutb"><b><i>📘</i><span>Tutorial</span></b><small>Aprende cada jugada</small></button>
+      <button class="mmb c" data-go="custom" id="cusb"><b><i>👕</i><span>Personalizar</span></b><small>Tu jugador y equipo</small></button>
+      <div class="mm2"><button class="sm" id="misb" data-go="missions"><i>🎖️</i><span>Misiones</span></button><button class="sm" data-go="career"><i>📊</i><span>Carrera</span></button><button class="sm" data-go="options"><i>⚙️</i><span>Opciones</span></button><button class="sm" data-go="help"><i>❓</i><span>Cómo jugar</span></button></div>
     </div>
   </div>
   <div class="scr" data-s="create">
@@ -219,39 +236,39 @@
 window.addEventListener('error',e=>{if(e.target&&e.target.src&&e.target.tagName==='SCRIPT'){show('no cargó '+e.target.src.split('/').pop());return}if(e.message)show(e.message+' · '+String(e.filename||'').split('/').pop()+':'+e.lineno)},true)})()</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/core.js?v=2612142252"></script>
-<script src="js/escena.js?v=2612142252"></script>
-<script src="js/pelo.js?v=2612142252"></script>
-<script src="js/personajes.js?v=2612142252"></script>
-<script src="js/publico.js?v=2612142252"></script>
-<script src="js/potencia.js?v=2612142252"></script>
-<script src="js/ambiente.js?v=2612142252"></script>
-<script src="js/escenarios.js?v=2612142252"></script>
-<script src="js/decorado.js?v=2612142252"></script>
-<script src="js/modelos.js?v=2612142252"></script>
-<script src="js/estadio.js?v=2612142252"></script>
-<script src="js/balon-efectos.js?v=2612142252"></script>
-<script src="js/balones.js?v=2612142252"></script>
-<script src="js/estado.js?v=2612142252"></script>
-<script src="js/fx.js?v=2612142252"></script>
-<script src="js/sonido.js?v=2612142252"></script>
-<script src="js/reglas.js?v=2612142252"></script>
-<script src="js/controles.js?v=2612142252"></script>
-<script src="js/tutorial.js?v=2612142252"></script>
-<script src="js/movimiento.js?v=2612142252"></script>
-<script src="js/repeticion.js?v=2612142252"></script>
-<script src="js/simulacion.js?v=2612142252"></script>
-<script src="js/vista.js?v=2612142252"></script>
-<script src="js/render.js?v=2612142252"></script>
-<script src="js/menu.js?v=2612142252"></script>
-<script src="js/personalizar.js?v=2612142252"></script>
-<script src="js/progreso.js?v=2612142252"></script>
-<script src="js/modos.js?v=2612142252"></script>
-<script src="js/torneo.js?v=2612142252"></script>
-<script src="js/liga.js?v=2612142252"></script>
-<script src="js/online.js?v=2612142252"></script>
-<script src="js/entrada.js?v=2612142252"></script>
-<script src="js/ajustes.js?v=2612142252"></script>
-<script src="js/main.js?v=2612142252"></script>
+<script src="js/core.js?v=2612142259"></script>
+<script src="js/escena.js?v=2612142259"></script>
+<script src="js/pelo.js?v=2612142259"></script>
+<script src="js/personajes.js?v=2612142259"></script>
+<script src="js/publico.js?v=2612142259"></script>
+<script src="js/potencia.js?v=2612142259"></script>
+<script src="js/ambiente.js?v=2612142259"></script>
+<script src="js/escenarios.js?v=2612142259"></script>
+<script src="js/decorado.js?v=2612142259"></script>
+<script src="js/modelos.js?v=2612142259"></script>
+<script src="js/estadio.js?v=2612142259"></script>
+<script src="js/balon-efectos.js?v=2612142259"></script>
+<script src="js/balones.js?v=2612142259"></script>
+<script src="js/estado.js?v=2612142259"></script>
+<script src="js/fx.js?v=2612142259"></script>
+<script src="js/sonido.js?v=2612142259"></script>
+<script src="js/reglas.js?v=2612142259"></script>
+<script src="js/controles.js?v=2612142259"></script>
+<script src="js/tutorial.js?v=2612142259"></script>
+<script src="js/movimiento.js?v=2612142259"></script>
+<script src="js/repeticion.js?v=2612142259"></script>
+<script src="js/simulacion.js?v=2612142259"></script>
+<script src="js/vista.js?v=2612142259"></script>
+<script src="js/render.js?v=2612142259"></script>
+<script src="js/menu.js?v=2612142259"></script>
+<script src="js/personalizar.js?v=2612142259"></script>
+<script src="js/progreso.js?v=2612142259"></script>
+<script src="js/modos.js?v=2612142259"></script>
+<script src="js/torneo.js?v=2612142259"></script>
+<script src="js/liga.js?v=2612142259"></script>
+<script src="js/online.js?v=2612142259"></script>
+<script src="js/entrada.js?v=2612142259"></script>
+<script src="js/ajustes.js?v=2612142259"></script>
+<script src="js/main.js?v=2612142259"></script>
 </body>
 </html>

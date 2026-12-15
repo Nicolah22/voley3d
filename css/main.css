@@ -419,3 +419,45 @@ body.mwide .les{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 @media (max-height:520px){#ov .card{grid-template-columns:minmax(0,1fr)!important}}
 .mm .mmb b{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media (min-width:760px) and (min-height:521px){#ov .card{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.mm{max-width:620px}}
+/* iconos y nombre del perfil */
+.mmb b i,.mm2 .sm i{font-style:normal;margin-right:5px}#pNm{display:none}
+/* ===== INICIO estilo juego móvil (horizontal): jugador al centro y botones repartidos ===== */
+body.hm{--t:clamp(50px,16vh,86px);--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--st:max(10px,env(safe-area-inset-top));--sb:max(10px,env(safe-area-inset-bottom));--t0:calc(var(--st) + 50px)}
+body.hm #ov{background:radial-gradient(ellipse at 50% 55%,rgba(8,10,24,0) 30%,rgba(8,10,24,.6) 100%);overflow:hidden}
+body.hm #ovT,body.hm #ovP,body.hm #homeart{display:none!important}
+body.hm .btn,body.hm #jz,body.hm #joy,body.hm #pauseB,body.hm #emoB,body.hm #hud,body.hm #lat,body.hm #hint{visibility:hidden!important}
+body.hm #pbadge{position:fixed;top:var(--st);left:var(--sl);z-index:12;margin:0;background:linear-gradient(135deg,rgba(20,40,110,.92),rgba(14,20,50,.92));border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:5px 12px;gap:8px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+body.hm #pNm{display:block;font-style:normal;font-weight:800;font-size:15px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.hm #pbadge .xp{width:80px;flex:0 0 80px}
+body.hm .mm,body.hm .mm2{display:contents!important}
+body.hm .mm .mmb,body.hm .mm .mm2 .sm{position:fixed;z-index:12;width:var(--t);height:var(--t);min-height:0;margin:0;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:16px;gap:0}
+body.hm .mm .mmb small{display:none!important}
+body.hm .mm .mmb b,body.hm .mm .mm2 .sm{font-size:clamp(10.5px,calc(2vh + 4px),14px);line-height:1.05;white-space:nowrap}
+body.hm .mm .mmb b{display:flex;flex-direction:column;align-items:center;max-width:100%}
+body.hm .mm .mmb b i,body.hm .mm .mm2 .sm i{display:block;margin:0 0 2px;font-size:calc(var(--t)*.4);line-height:1.1}
+body.hm .mm .mm2 .sm{background:linear-gradient(160deg,#3058c9,#1d2f78);border:2px solid rgba(255,255,255,.4);color:#fff;font-weight:800;box-shadow:0 4px 0 #0d1640}
+/* columna izquierda */
+body.hm .mm [data-go=custom]{left:var(--sl);top:var(--t0)}
+body.hm .mm [data-go=missions]{left:var(--sl);top:calc(var(--t0) + var(--t) + 9px)}
+body.hm .mm [data-go=career]{left:var(--sl);top:calc(var(--t0) + 2*(var(--t) + 9px))}
+/* fila de abajo a la izquierda */
+body.hm .mm [data-go=tour],body.hm .mm [data-go=league],body.hm .mm [data-go=train]{bottom:var(--sb);width:calc(var(--t)*1.2)}
+body.hm .mm [data-go=tour]{left:var(--sl)}
+body.hm .mm [data-go=league]{left:calc(var(--sl) + var(--t)*1.2 + 9px)}
+body.hm .mm [data-go=train]{left:calc(var(--sl) + 2*(var(--t)*1.2 + 9px))}
+/* derecha */
+body.hm .mm [data-go=online],body.hm .mm [data-go=tutorial]{right:var(--sr);width:calc(var(--t)*1.35)}
+body.hm .mm [data-go=online]{top:var(--t0)}
+body.hm .mm [data-go=tutorial]{top:calc(var(--t0) + var(--t) + 9px)}
+body.hm .mm [data-go=options],body.hm .mm [data-go=help]{top:var(--st);width:40px;height:40px;border-radius:50%;padding:0;font-size:0!important}
+body.hm .mm [data-go=options] i,body.hm .mm [data-go=help] i{font-size:20px!important;margin:0!important}
+body.hm .mm [data-go=options]{right:var(--sr)}
+body.hm .mm [data-go=help]{right:calc(var(--sr) + 48px)}
+/* JUGAR grande abajo a la derecha */
+body.hm .mm .mmb.y{right:var(--sr);bottom:var(--sb);width:clamp(150px,27vw,280px);height:calc(var(--t)*1.1);flex-direction:row;border-radius:18px;box-shadow:0 6px 0 #b3401a,0 10px 24px rgba(0,0,0,.35);animation:jgp 1.6s ease-in-out infinite}
+body.hm .mm .mmb.y b{flex-direction:row;gap:8px;font-size:calc(var(--t)*.48)}
+body.hm .mm .mmb.y b i{font-size:calc(var(--t)*.5);margin:0}
+@keyframes jgp{50%{transform:scale(1.04)}}
+body.hm .mm .mmb:active,body.hm .mm .mm2 .sm:active{transform:translateY(3px) scale(.97)}
+body.hm #misb{position:fixed}
+body.hm .mm [data-go=custom],body.hm .mm [data-go=missions],body.hm .mm [data-go=career]{width:calc(var(--t)*1.4)}

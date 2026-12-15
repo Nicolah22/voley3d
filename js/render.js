@@ -44,6 +44,9 @@ function render(dt){
   camApply(0);decorTick(dt,performance.now()/1000); // decorado animado; lo del lado de la cámara se oculta
   if(camPunch>0){camPunch=Math.max(0,camPunch-dt*4);cam.fov-=8*camPunch;cam.updateProjectionMatrix()}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
+  {const hm=mode==='menu'&&SCR==='home'&&innerWidth>innerHeight&&$('ov').style.display!=='none'&&!(document.getElementById('intro')&&$('intro').style.display==='grid');if(document.body.classList.contains('hm')!==hm)document.body.classList.toggle('hm',hm);
+   if(hm){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;gsc(p.g,1);p.b.rotation.set(0,0,0);setLegs(p,-.04,-.04,.08,.08);p.g.position.y=Math.abs(Math.sin(t*1.6))*.04;p.g.rotation.set(0,Math.sin(t*.5)*.45,0);czStage(p,true);
+     const gp=p.g.getWorldPosition(tv2);cam.fov=34;cam.updateProjectionMatrix();cam.position.set(gp.x,1.35,gp.z+5.4);cam.lookAt(gp.x,.95,gp.z);renderer.render(scene,cam);return}}
   if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;
     if(czTab==='win'){p.g.position.set(p.pos.x,0,p.pos.z);celebrate(p,CUS.cel||0,t,custRot)}else{gsc(p.g,1);p.b.rotation.set(0,0,0);setLegs(p,-.04,-.04,.08,.08);p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0)}czStage(p,true);
     if(czTab==='ball'){setBall(CUS.ball||0);ball.visible=true;ball.position.set(p.pos.x+.75,1.25+Math.abs(Math.sin(t*3.2))*.7,p.pos.z+.35)}
