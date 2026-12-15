@@ -252,7 +252,7 @@ function doSet(s){
   let decoy=false;const tm=roles.tempo;
   if(!hit&&tm&&tm.team===side&&!isH(s)&&tm.y>.05){const ta=tut&&tut.L.id==='amague'?tut.real:Math.random()<.35;
     if(ta){tempoSet(s,tm,side);return}
-    decoy=true;c.splice(c.indexOf(tm),1)}
+    if(c.length>1&&c.includes(tm)){decoy=true;c.splice(c.indexOf(tm),1)}else{tempoSet(s,tm,side);return}}
   if(decoy&&tut&&tut.L.id==='amague'){hit=c.reduce((a,p)=>Math.abs(p.pos.x)>Math.abs(a.pos.x)?p:a);type='alta'}
   if(!hit){const r=Math.random(),fd=Math.hypot(front.pos.x-s.pos.x,front.pos.z-s.pos.z);
     if(r<.06&&q<.35&&fd<3.2&&Math.abs(front.pos.z)<3){type='rapida';hit=front}
@@ -260,6 +260,7 @@ function doSet(s){
     else{const hc=c.filter(isH),ak=hc.filter(p=>p.hum.ask&&gt-p.hum.ask<4);
       if(ak.length){hit=ak[0];type='alta';sayH('¡Ahí va! Te la colocan',hit.hum)}
       else hit=(hc.length&&Math.random()<.65)?hc[Math.random()*hc.length|0]:c[Math.random()*c.length|0]}}
+  if(!hit||!hit.base){hit=c[0]||T[side].find(p=>p!==s)||s;type='alta'}// seguro: nunca quedarse sin rematador
   if(q>.6&&type!=='alta'){type='alta';sayH('Con ese pase solo se puede colocar alta',h)}
   const bxl=lx(side,hit.base.x),sxl=lx(side,s.pos.x);
   let spl,tT,pk;

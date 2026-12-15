@@ -14,8 +14,8 @@ function clipAt(key){const tEnd=REC.length?REC[REC.length-1].t:0;key=key||tEnd-1
 function bestCheck(){const P=ptInfo;ptInfo=null;if(!P||tut||P.sc<2.5)return;if(bestRep&&bestRep.sc>=P.sc)return;
   const fr=clipAt(P.key);if(fr.length<20)return;bestRep={fr,sc:P.sc,name:P.name,n:P.n,key:P.key}}
 function startBest(){const B0=bestRep;bestRep=null;if(!B0||B0.n===lastRepN)return false;
-  lastBestNm=B0.name;rep={fr:B0.fr,t:B0.fr[0].t,t1:B0.fr[B0.fr.length-1].t,i:0,name:B0.name,key:B0.key,best:1};st='replay';$('repl').textContent='⭐ MEJOR PUNTO DEL SET · '+B0.name.toUpperCase()+' · toca para saltar';fx('s','hl');return true}
-function startReplay(){lastRepN=ptN;$('repl').textContent='REPETICIÓN · toca para saltar';const key=lastTouchT,fr=clipAt(key);if(fr.length<20){afterPoint();return}
+  lastBestNm=B0.name;rep={fr:B0.fr,t:B0.fr[0].t,t1:B0.fr[B0.fr.length-1].t,i:0,name:B0.name,key:B0.key,best:1};st='replay';$('repl').textContent='⭐ MEJOR PUNTO · '+B0.name.toUpperCase();fx('s','hl');return true}
+function startReplay(){lastRepN=ptN;$('repl').textContent='REPETICIÓN';const key=lastTouchT,fr=clipAt(key);if(fr.length<20){afterPoint();return}
   rep={fr,t:fr[0].t,t1:fr[fr.length-1].t,i:0,name:hlType,key};st='replay';hlType=null}
 // cámara lenta: normal hasta acercarse al momento clave, muy lenta justo en el golpe, y vuelve
 function repSpeed(){if(!rep||rep.key==null)return .5;const d=Math.abs(rep.t-rep.key);if(!rep.best)return d<.3?.3:.7;// repetición normal: corta, con un toque lento en el golpe
