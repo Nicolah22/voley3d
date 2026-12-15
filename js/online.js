@@ -99,7 +99,7 @@ function hostJoin(c,d){
   const old=HU.find(h=>h.cid===d.cid&&!h.local);
   if(old&&(mode==='host'||st!=='menu')){const gu0=GUESTS.find(x=>x.h===old);if(gu0&&gu0.c&&gu0.c!==c)try{gu0.c.close()}catch(e){}
     const gu={c,u:null,h:old,cid:d.cid,seen:performance.now()};GUESTS.splice(GUESTS.indexOf(gu0)>=0?GUESTS.indexOf(gu0):GUESTS.length,1,gu);old.active=true;if(d.cus)old.cus=d.cus;bindHumans();looksKey='';
-    c.send({t:'hi',hid:old.id,team:old.team});c.send({t:'go',g:GAME,a:ARN[arenaKey(GAME)]});say((old.cus&&old.cus.name||'Jugador')+' volvió');return}
+    c.send({t:'hi',hid:old.id,team:old.team});c.send({t:'go',g:GAME,a:ARN[arenaKey(GAME)]});fx('nt','✅ '+(old.cus&&old.cus.name||'Un jugador')+' volvió a la partida',1);return}
   if(mode==='host'){c.send({t:'busy',why:'El partido ya empezó.'});setTimeout(()=>c.close(),300);return}
   const n=HU.filter(h=>h.active).length,cap=lobby&&lobby.qm?2:TORM?maxPer():maxPer()*2;
   if(n>=cap){c.send({t:'busy',why:'La sala está llena.'});setTimeout(()=>c.close(),300);return}
@@ -111,7 +111,7 @@ function hostJoin(c,d){
 }
 function hostLeft(c){const gu=GUESTS.find(x=>x.c===c);if(!gu)return;const h=gu.h;
   if(mode==='host'&&st!=='menu'){h.active=false;bindHumans();T[h.team].forEach(p=>{if(!isH(p))p.tgt=p.base.clone()});looksKey='';
-    say((h.cus&&h.cus.name||'Jugador')+' se desconectó · juega la IA');gu.c=null;gu.u=null}
+    fx('nt','📴 '+(h.cus&&h.cus.name||'Un jugador')+' se desconectó · lo maneja la IA',0);gu.c=null;gu.u=null}
   else{GUESTS.splice(GUESTS.indexOf(gu),1);HU.splice(HU.indexOf(h),1);lobbyChanged()}}
 function hostData(gu,d){if(!d||!d.t)return;const h=gu.h;gu.seen=performance.now();
   if(d.t==='ping'){try{gu.c.send({t:'pong',ts:d.ts})}catch(e){}return}

@@ -390,3 +390,7 @@ body.mwide .les{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 #tutD.go{animation:tdg .9s ease-out}@keyframes tdg{0%{transform:scale(1.25);box-shadow:0 0 0 0 rgba(255,210,63,.9)}100%{transform:scale(1);box-shadow:0 0 0 12px rgba(255,210,63,0)}}
 
 #repl.slow::after{content:' · ⏱ LENTA';color:#ffd23f}
+
+#netN{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 84px);transform:translateX(-50%);z-index:72;background:#c9302c;color:#fff;font-weight:800;font-size:16px;padding:9px 18px;border-radius:14px;border:2px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;opacity:0;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#netN.ok{background:#1f9d55}
+#netN.go{animation:netn 5s ease-out forwards}@keyframes netn{0%{opacity:0;transform:translate(-50%,-10px)}6%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}

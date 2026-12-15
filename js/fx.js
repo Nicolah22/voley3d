@@ -3,6 +3,7 @@ let ac=null,VIB=true,SND=true,SCEL=null;try{VIB=localStorage.getItem('v3d_vib')!
 function beep(f,d,type='triangle',v=.18){if(!ac||!SND)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function runFx(a){const k=a[0];
   if(k==='f'){if(forMe(a[2])){const f=$('flash');f.textContent=a[1];f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}}
+  else if(k==='nt')netNote(a[1],a[2]);
   else if(k==='b')beep(a[1],a[2],a[3],a[4]);
   else if(k==='s'){crowdEv(a[1]);snd(a[1],a[2])}
   else if(k==='c')comShow(a[1]);
@@ -31,3 +32,6 @@ function emoFx(idx,i){const p=ALL[idx];if(!p||!emoTex[i])return;if(mode==='guest
   if(p.emoS){p.g.remove(p.emoS);clearTimeout(p.emoTO)}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoTex[i],depthTest:false,transparent:true}));
   s.scale.set(1.25,1.25,1.25);s.position.set(0,2.75,0);s.renderOrder=9;p.g.add(s);p.emoS=s;let t0=performance.now();
   const up=()=>{if(p.emoS!==s)return;const k=(performance.now()-t0)/1800;if(k>=1){p.g.remove(s);p.emoS=null;return}s.position.y=2.75+Math.min(k*4,1)*.25;s.material.opacity=k>.8?(1-k)*5:1;requestAnimationFrame(up)};up()}
+
+// aviso grande cuando alguien se va o vuelve a una partida en línea (lo ven todos)
+function netNote(t,ok){let e=$('netN');if(!e){e=document.createElement('div');e.id='netN';document.body.appendChild(e)}e.textContent=t;e.className=ok?'ok':'';void e.offsetWidth;e.classList.add('go');try{beep(ok?660:220,.25,'sine',.15)}catch(x){}}
