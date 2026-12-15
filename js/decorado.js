@@ -80,6 +80,35 @@ function drawBoards(){const sc=mode==='guest'?gS.sc:score;if(!sc)return;const ss
    const a=-Math.PI/2+rnd(-1.1,1.1);g.position.set(Math.cos(a)*rnd(55,75),rnd(22,32),Math.sin(a)*rnd(55,75));g.userData.sp=rnd(.3,.7);dAdd('dia',g);DECO.clouds.push(g)}
  const sc=cvTex(128,128,(x,w,h)=>{const gr=x.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'rgba(255,240,180,1)');gr.addColorStop(.5,'rgba(255,190,110,1)');gr.addColorStop(.62,'rgba(255,150,90,.35)');gr.addColorStop(1,'rgba(255,120,80,0)');x.fillStyle=gr;x.fillRect(0,0,w,h)});
  const sunS=new THREE.Sprite(new THREE.SpriteMaterial({map:sc,fog:false,depthWrite:false}));sunS.scale.set(26,26,1);sunS.position.set(10,9,-90);dAdd('tarde',sunS)}
+// ---- playa, lado de tierra (detrás del jugador que juega del otro lado, p. ej. el invitado en línea):
+// dunas con pasto, paseo de madera con barandas, casetas de colores, kiosko de jugos, torre de salvavidas,
+// palmeras, edificios y hoteles de colores y cerros al fondo. Va en CAMSIDE: el que mira hacia el mar no lo ve ----
+{const L=c=>new THREE.MeshLambertMaterial({color:c}),G=new THREE.Group();G.position.z=1;
+ const bx=(w,h,d,m,x,y,z,ry)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;G.add(o);return o};
+ // dunas con matas de pasto
+ const sand=L(0xeed49a),grass=L(0x6dbb4a);
+ [[-26,30,9],[-9,33,7],[8,31,8],[25,34,10],[40,30,7],[-42,32,8]].forEach(([x,z,r],i)=>{const d=new THREE.Mesh(new THREE.SphereGeometry(r,14,8,0,Math.PI*2,0,Math.PI/2),sand);d.scale.y=.28;d.position.set(x,-.1,z);G.add(d);
+   for(let k=0;k<5;k++){const t=new THREE.Mesh(new THREE.ConeGeometry(.35,1.3,5),grass);const a=k*1.3+i;t.position.set(x+Math.cos(a)*r*.5,r*.28*.75,z+Math.sin(a)*r*.4);G.add(t)}});
+ // paseo de madera con barandas
+ const wood=L(0xa8743f),wood2=L(0x7d5530);bx(140,.35,5,wood,0,.6,40);for(let x=-68;x<=68;x+=4){bx(.18,1.2,.18,wood2,x,1.3,37.6);bx(.18,1.2,.18,wood2,x,1.3,42.4)}bx(140,.14,.14,wood2,0,1.9,37.6);bx(140,.14,.14,wood2,0,1.9,42.4);
+ // casetas de playa de colores
+ const hutC=[0xff6b6b,0x4dabf7,0xffd43b,0x69db7c,0xb197fc,0xff922b];hutC.forEach((c,i)=>{const x=-32+i*12.5;bx(3.2,3,3,L(c),x,2.3,45.5);bx(3.4,.25,3.4,L(0xffffff),x,3.9,45.5);
+   const rf=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.6,4),L(0xf1f3f5));rf.rotation.y=Math.PI/4;rf.position.set(x,4.8,45.5);G.add(rf);bx(1.1,1.9,.08,L(0xffffff),x,1.75,43.96)});
+ // kiosko de jugos con toldo a rayas
+ {const aw=cvTex(64,32,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#ffffff':'#ff4d6d';x.fillRect(i*w/8,0,w/8,h)}}),sg=cvTex(128,32,(x,w,h)=>{x.fillStyle='#1fb5a5';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText('JUGOS',w/2,h/2+7)});
+  bx(6,2.6,3,L(0xfff3bf),20,2.1,46);const t=new THREE.Mesh(new THREE.BoxGeometry(6.8,.2,2.2),new THREE.MeshLambertMaterial({map:aw}));t.position.set(20,3.6,44.2);t.rotation.x=-.35;G.add(t);
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshBasicMaterial({map:sg}));s.position.set(20,4.6,44.5);s.rotation.y=Math.PI;G.add(s)}
+ // torre de salvavidas
+ {const tw=L(0xffffff),rd=L(0xe03131);[[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]].forEach(([a,b])=>bx(.18,3.2,.18,tw,-20+a,1.6,24+b));bx(2.6,1.6,2.6,rd,-20,3.9,24);const r=new THREE.Mesh(new THREE.ConeGeometry(2.2,1.2,4),tw);r.rotation.y=Math.PI/4;r.position.set(-20,5.3,24);G.add(r)}
+ // palmeras (copias de las del mar)
+ if(PALMS[0])[[-38,36,1.1],[-15,37,1.3],[3,36,1],[30,37,1.2],[48,36,1.1],[-50,44,1.2],[58,44,1]].forEach(([x,z,k])=>{const p=PALMS[0].clone();p.position.set(x,0,z);p.scale.setScalar(k);G.add(p)});
+ // edificios y hoteles de colores con ventanas
+ const win=cvTex(64,128,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='rgba(60,110,160,.55)';for(let r=0;r<10;r++)for(let c=0;c<4;c++)x.fillRect(4+c*15,5+r*12.5,10,7)});win.wrapS=win.wrapT=THREE.RepeatWrapping;
+ [[-60,70,14,22,0xffc9c9],[-42,76,12,30,0xd0ebff],[-25,68,16,16,0xfff3bf],[-6,80,14,36,0xe5dbff],[13,70,12,20,0xd3f9d8],[30,78,16,28,0xffe8cc],[50,70,12,18,0xc5f6fa],[68,76,14,26,0xffdeeb]].forEach(([x,z,w,h,c])=>{
+   const m=new THREE.MeshLambertMaterial({color:c,map:win.clone()});m.map.repeat.set(Math.round(w/4),Math.round(h/6));m.map.needsUpdate=true;bx(w,h,10,m,x,h/2,z);bx(w+.6,.6,10.6,L(0xffffff),x,h+.3,z)});
+ // cerros verdes al fondo
+ [[-70,140,40,30],[-20,150,50,38],[35,145,45,32],[85,140,40,26]].forEach(([x,z,r,h])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,10),L(0x5b9b4c));c.position.set(x,h/2-2,z);G.add(c)});
+ dAdd('beach',G);CAMSIDE.push(G)}
 // ---- visibilidad por escenario + escala correcta en canchas grandes ----
 {const _aa=applyArena;applyArena=function(){_aa();const pl=GAME==='playa',a=ARN[arenaKey(GAME)]||(pl?'playa':'coliseo');
   const vis={all:true,sala:!pl,coliseo:!pl&&a==='coliseo',beach:pl,dia:pl&&a==='playa',tarde:pl&&a==='atardecer'};
