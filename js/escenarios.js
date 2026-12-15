@@ -2,6 +2,7 @@
 // Cancha: coliseo, gimnasio, noche, azotea · Playa: día, atardecer
 const ARENAS={sala:[['coliseo','Coliseo'],['gimnasio','Gimnasio'],['estadio','Estadio'],['noche','Cancha de noche'],['azotea','Azotea']],playa:[['playa','Playa de día'],['atardecer','Atardecer']]};
 const ARN={sala:'coliseo',playa:'playa'};try{Object.assign(ARN,JSON.parse(localStorage.getItem('v3d_arn')||'{}'))}catch(e){}
+Object.keys(ARENAS).forEach(k=>{if(!ARENAS[k].some(x=>x[0]===ARN[k]))ARN[k]=ARENAS[k][0][0]});
 const AR_W=ARENA.slice(0,4),AR_ADS=ARENA.slice(4,8),AR_DOTS=ARENA.filter(o=>o.isPoints),AR_STANDS=ARENA.slice(9).filter(o=>!(o.geometry&&o.geometry.type==='PlaneGeometry')),AR_BAN=ARENA.filter(o=>o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===14);
 const HEMI=scene.children.find(o=>o.isHemisphereLight),BGC=new THREE.Color(0x141a33),SEA=BEACH[0];
 const cvTex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);return t};
@@ -40,7 +41,7 @@ const pAdd=(k,m)=>{m.visible=false;scene.add(m);PROPS[k].push(m);return m};
 let crowdOn=true;
 function fitProps(){const zmin=11.4*CS+1;[...PROPS.noche,...PROPS.azotea].forEach(o=>{if(o.userData.z0==null)o.userData.z0=o.position.z;const z0=o.userData.z0;if(Math.abs(z0)>=14&&Math.abs(o.position.x)<1)o.position.z=Math.sign(z0)*Math.max(Math.abs(z0),zmin)});
   [...PROPS.noche,...PROPS.azotea].forEach(o=>{if(o.userData.sx==null)o.userData.sx=o.scale.x;if(Math.abs(o.position.x)>=12&&Math.abs(o.position.z)<1)o.scale.x=o.userData.sx*Math.max(1,(2*zmin)/30)})}
-function applyArena(){fitProps();const pl=GAME==='playa',a=ARN[arenaKey(GAME)]||(pl?'playa':'coliseo');
+function applyArena(){fitProps();const pl=GAME==='playa',ak=arenaKey(GAME);let a=ARN[ak];if(!(ARENAS[ak]||ARENAS.sala).some(x=>x[0]===a)){a=pl?'playa':'coliseo';ARN[ak]=a}// escenario guardado que ya no existe o de otro tipo de cancha
   Object.entries(PROPS).forEach(([k,l])=>l.forEach(m=>m.visible=!pl&&k===a));
   const show=(l,v)=>l.forEach(o=>o.visible=v);
   show(AR_W,!pl&&(a==='coliseo'||a==='gimnasio'));show(AR_ADS,!pl&&a!=='azotea');show(AR_DOTS,!pl&&a==='coliseo');show(AR_STANDS,!pl&&(a==='coliseo'||a==='gimnasio'));show(AR_BAN,!pl&&a==='coliseo');
