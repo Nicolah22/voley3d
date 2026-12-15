@@ -161,6 +161,9 @@ setInterval(()=>{const now=performance.now();
 $('mk').addEventListener('click',()=>{if(!netOK())return;scr('create')});
 $('mkGo').addEventListener('click',()=>{if(!netOK())return;initAudio();hostSetup(newCode(),false)});
 $('mkBack').addEventListener('click',()=>scr('online'));
+// sala normal: se crea al instante con los ajustes de siempre
+$('mkN').addEventListener('click',()=>{if(!netOK())return;initAudio();const c=s=>{const b=document.querySelector(s);if(b)b.click()};c('#modes [data-g=sala]');c('#opts2 [data-m="3-15"]');c('#opts3 [data-sv=turnos]');c('#owx [data-wx=sol]');c('#otype [data-ty="0"]');hostSetup(newCode(),false)});
+$('mkRst').addEventListener('click',()=>{const c=s=>{const b=document.querySelector(s);if(b)b.click()};c('#modes [data-g=sala]');c('#opts2 [data-m="3-15"]');c('#opts3 [data-sv=turnos]');c('#owx [data-wx=sol]');c('#otype [data-ty="0"]');nstat('Valores restablecidos')});
 $('jn').addEventListener('click',()=>{if(!netOK())return;const code=$('code').value.trim().toUpperCase();if(code.length<4){nstat('Escribe el código de la sala.');return}
   initAudio();showLobby('guest',code,false);lastCode=code;nstat('Conectando…');guestJoin('vly3d-'+code,'la sala '+code)});
 // partida rápida: salas públicas conocidas vly3d-qm-0..7; te unes a una que espere o abres la tuya

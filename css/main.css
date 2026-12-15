@@ -485,3 +485,39 @@ body.hm .mm .mm2 .sm[data-go=options] i,body.hm .mm .mm2 .sm[data-go=help] i{fon
 body.hm .mm [data-go=online]{top:calc(var(--st) + 54px)}
 body.hm .mm [data-go=tutorial]{top:calc(var(--st) + 54px + var(--t) + 9px)}
 body.hm #ov{cursor:grab}
+/* ===== EN LÍNEA: dos tarjetas sobre la cancha ===== */
+body.onl #ov,body.crt #ov{background:linear-gradient(180deg,rgba(10,20,60,.55),rgba(8,10,24,.35) 40%,rgba(8,10,24,.7))}
+body.onl #ovT,body.onl #ovP,body.onl #pbadge,body.crt #ovP{display:none!important}
+body.onl .btn,body.onl #jz,body.onl #joy,body.onl #pauseB,body.onl #emoB,body.onl #hud,body.crt .btn,body.crt #jz,body.crt #joy,body.crt #pauseB,body.crt #emoB,body.crt #hud{visibility:hidden!important}
+body.onl #ov .card{grid-template-columns:minmax(0,1fr)!important;width:min(820px,100%)}
+#netp .onT{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+#netp .onT h2{margin:0;font-size:30px;color:#fff;text-shadow:0 3px 0 #1d2f78;text-transform:uppercase;letter-spacing:1px}
+#netp .onS{font-size:13px;opacity:.85}
+#netp .onBk{width:42px;height:42px;border-radius:12px;padding:0;background:linear-gradient(#ff8a3d,#e0532a);border:2px solid #fff;font-size:18px}
+#netp .onG{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#netp .onC{background:linear-gradient(160deg,rgba(48,88,201,.92),rgba(29,47,120,.92));border:2px solid rgba(255,255,255,.35);border-radius:18px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 0 rgba(10,16,48,.6)}
+#netp .onC h3{margin:0;font-size:20px;text-transform:uppercase;letter-spacing:.5px}
+#netp .onC p{margin:-6px 0 0;font-size:12.5px;opacity:.85}
+#netp .onB{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #fff;border-radius:12px;padding:5px 10px;min-height:46px;background:linear-gradient(#3f8cff,#2563d6);color:#fff;font:800 17px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 #13306e;line-height:1.1}
+#netp .onB small{font-size:11.5px;font-weight:600;opacity:.85}
+#netp .onB.pu{background:linear-gradient(#b061ff,#7a2fd6);box-shadow:0 4px 0 #461a85}
+#netp .onB:active{transform:translateY(3px);box-shadow:none}
+#netp #code{width:100%;box-sizing:border-box;min-height:48px;font-size:24px;letter-spacing:8px;background:rgba(200,215,255,.9);color:#1d2f78;border:2px solid #fff}
+#netp #code::placeholder{color:rgba(29,47,120,.45)}
+#netp .onQ{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+#netp .onQ #qm{min-width:240px}
+#netp .onQ .fr{margin:0}
+#netp #nstat{text-align:center;margin:6px 0 0;font-weight:700}
+@media (max-height:520px){#netp .onT h2{font-size:22px}#netp .onT{margin-bottom:4px}#netp .onC{padding:6px 10px 8px;gap:5px}#netp .onC h3{font-size:16px}#netp .onB{min-height:36px;font-size:15px;padding:2px 8px}#netp #code{min-height:38px;font-size:19px}#netp .onQ{margin-top:6px}#netp .onBk{width:34px;height:34px}}
+@media (max-width:520px){#netp .onG{grid-template-columns:1fr}}
+/* ===== Sala personalizada: filas tipo panel ===== */
+body.crt #createp{display:none!important}
+body.crt #ov .card{grid-template-columns:minmax(0,1fr)!important;width:min(860px,100%)}
+body.crt #ovT{font-size:0!important;margin:0}body.crt #ovT::before{content:'Ajustes de sala';font-size:28px;color:#fff;text-transform:uppercase;letter-spacing:1px;text-shadow:0 3px 0 #1d2f78}
+body.crt .scr[data-s~=create]{background:linear-gradient(160deg,rgba(48,88,201,.9),rgba(29,47,120,.9));border-left:2px solid rgba(255,255,255,.3);border-right:2px solid rgba(255,255,255,.3);padding:2px 12px}
+body.crt .scr[data-s~=create]:first-of-type{border-top:2px solid rgba(255,255,255,.3);border-radius:16px 16px 0 0;padding-top:8px}
+body.crt .scr[data-s~=create] .fr{background:rgba(255,255,255,.07);border-radius:10px;padding:4px 8px;margin:4px 0}
+body.crt .scr[data-s~=create] .fr>span{font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.5px;min-width:86px}
+body.crt .scr[data-s=create]:last-of-type{border-bottom:2px solid rgba(255,255,255,.3);border-radius:0 0 16px 16px;padding-bottom:10px}
+body.crt #mkGo{min-width:180px;margin-left:auto}
+body.crt #slots,body.crt #fdesc,body.crt #forms{display:none!important}

@@ -44,6 +44,7 @@ function render(dt){
   camApply(0);decorTick(dt,performance.now()/1000); // decorado animado; lo del lado de la cámara se oculta
   if(camPunch>0){camPunch=Math.max(0,camPunch-dt*4);cam.fov-=8*camPunch;cam.updateProjectionMatrix()}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
+  {const on=mode==='menu'&&$('ov').style.display!=='none';const o=on&&SCR==='online',c=on&&SCR==='create';if(document.body.classList.contains('onl')!==o)document.body.classList.toggle('onl',o);if(document.body.classList.contains('crt')!==c)document.body.classList.toggle('crt',c)}
   {const hm=mode==='menu'&&SCR==='home'&&innerWidth>innerHeight&&$('ov').style.display!=='none'&&!(document.getElementById('intro')&&$('intro').style.display==='grid');if(document.body.classList.contains('hm')!==hm)document.body.classList.toggle('hm',hm);
    if(hm){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;gsc(p.g,1);p.b.rotation.set(0,0,0);setLegs(p,-.04,-.04,.08,.08);p.g.position.y=Math.abs(Math.sin(t*1.6))*.04;p.g.rotation.set(0,homeRot+(homeDrag?0:Math.sin(t*.5)*.3),0);czStage(p,true);
      const gp=p.g.getWorldPosition(tv2);cam.fov=34;cam.updateProjectionMatrix();cam.position.set(gp.x,1.35,gp.z+5.4);cam.lookAt(gp.x,.95,gp.z);renderer.render(scene,cam);return}}

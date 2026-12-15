@@ -13,7 +13,7 @@
 <title>Voley 3D prototipo</title>
 <meta name="claude:search" content="Juego de voleibol 3D 3 contra 3 para el navegador del celular, con personajes chibi. Se juega contra la CPU o 1 contra 1 en línea con código de sala: mover con joystick, recibir con timing, colocar eligiendo rematador, rematar cargando y apuntando, finta, bloqueo, dash y saque con minijuego. Estilo arcade parecido a juegos de voley casuales, con repeticiones y efectos.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=2612142312">
+<link rel="stylesheet" href="css/main.css?v=2612142317">
 <style>
 #ld{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 35%,#3d7be0 0%,#2648a8 45%,#141a33 100%);color:#fff;font-family:"Baloo 2",system-ui,sans-serif;transition:opacity .45s;overflow:hidden}
 #ld.out{opacity:0;pointer-events:none}
@@ -151,7 +151,7 @@ window.addEventListener('load',fin);setTimeout(fin,25000);window.__ldFin=fin})()
   </div>
   <div class="scr" data-s="play"><div class="row"><button class="big" id="go">EMPEZAR</button><button class="sm bk">Volver</button></div></div>
   <div class="scr" data-s="create"><div class="fr" id="otype"><span>Tipo</span><button data-ty="0" class="sel">Partido normal</button><button data-ty="1">Torneo vs CPU (todos en tu equipo)</button></div></div>
-  <div class="scr" data-s="create"><div class="row"><button class="big" id="mkGo">CREAR PARTIDA</button><button class="sm" id="mkBack">Volver</button></div></div>
+  <div class="scr" data-s="create"><div class="row"><button class="sm" id="mkBack">◀ Volver</button><button class="sm" id="mkRst">Restablecer valores</button><button class="big" id="mkGo">CREAR SALA</button></div></div>
   <div class="scr" data-s="over"><div class="row" id="mainb"><button class="big" id="again">OTRA VEZ</button><button class="big alt" id="toroom">VOLVER A LA SALA</button><button class="sm" id="tomenu">Menú</button></div></div>
    <div class="scr" data-s="tour"><div class="row"><button class="big" id="trGo">JUGAR</button><button class="sm" id="trNew">Nuevo torneo</button><button class="sm" id="trBack">Volver</button></div></div>
   <div class="scr" data-s="train"><div class="row"><button class="sm bk">Volver</button></div></div>
@@ -215,10 +215,17 @@ window.addEventListener('load',fin);setTimeout(fin,25000);window.__ldFin=fin})()
   </ul>
   <div id="homeart" class="panel"><div class="ha"><div class="hab"></div><p>De 2 vs 2 en la playa hasta 6 vs 6 en cancha gigante. Juega contra la CPU, con amigos en línea, en torneo o aprende en el tutorial.</p></div></div>
   <div id="netp" class="panel">
-    <h2>En línea · hasta 6 vs 6</h2>
-    <div class="fr" id="pteam"><span>Quiero jugar en</span><button data-t="-1" class="sel">Cualquiera</button><button data-t="0">Azul</button><button data-t="1">Rojo</button></div>
-    <div class="row" id="joinrow"><button class="big" id="qm">PARTIDA RÁPIDA</button><button class="big alt" id="mk">CREAR PARTIDA</button></div>
-    <div class="row"><input id="code" maxlength="6" placeholder="CÓDIGO" autocomplete="off"><button class="sm" id="jn">Unirse</button><button class="sm bk">Volver</button></div>
+    <div class="onT"><button class="sm bk onBk" aria-label="Volver">◀</button><h2>En línea</h2><span class="onS">hasta 6 vs 6 · los puestos vacíos los juega la IA</span></div>
+    <div class="onG">
+      <div class="onC"><h3>🏠 Crear sala</h3><p>Invita a tus amigos con un código</p>
+        <button class="onB" id="mkN"><b>Normal</b><small>Cancha 3 vs 3 · 3 sets a 15</small></button>
+        <button class="onB pu" id="mk"><b>Personalizada</b><small>Elige modo, escenario, sets y clima</small></button></div>
+      <div class="onC"><h3>🔑 Unirse a sala</h3><p>Escribe el código que te pasaron</p>
+        <input id="code" maxlength="6" placeholder="CÓDIGO" autocomplete="off">
+        <button class="onB" id="jn"><b>Unirse</b></button></div>
+    </div>
+    <div class="onQ"><button class="big" id="qm">⚡ PARTIDA RÁPIDA</button>
+      <div class="fr" id="pteam"><span>Quiero jugar en</span><button data-t="-1" class="sel">Cualquiera</button><button data-t="0">Azul</button><button data-t="1">Rojo</button></div></div>
     <p id="nstat"></p>
   </div>
   <div id="tourp" class="panel"></div>
@@ -245,39 +252,39 @@ window.addEventListener('load',fin);setTimeout(fin,25000);window.__ldFin=fin})()
 window.addEventListener('error',e=>{if(e.target&&e.target.src&&e.target.tagName==='SCRIPT'){show('no cargó '+e.target.src.split('/').pop());return}if(e.message)show(e.message+' · '+String(e.filename||'').split('/').pop()+':'+e.lineno)},true)})()</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/core.js?v=2612142312"></script>
-<script src="js/escena.js?v=2612142312"></script>
-<script src="js/pelo.js?v=2612142312"></script>
-<script src="js/personajes.js?v=2612142312"></script>
-<script src="js/publico.js?v=2612142312"></script>
-<script src="js/potencia.js?v=2612142312"></script>
-<script src="js/ambiente.js?v=2612142312"></script>
-<script src="js/escenarios.js?v=2612142312"></script>
-<script src="js/decorado.js?v=2612142312"></script>
-<script src="js/modelos.js?v=2612142312"></script>
-<script src="js/estadio.js?v=2612142312"></script>
-<script src="js/balon-efectos.js?v=2612142312"></script>
-<script src="js/balones.js?v=2612142312"></script>
-<script src="js/estado.js?v=2612142312"></script>
-<script src="js/fx.js?v=2612142312"></script>
-<script src="js/sonido.js?v=2612142312"></script>
-<script src="js/reglas.js?v=2612142312"></script>
-<script src="js/controles.js?v=2612142312"></script>
-<script src="js/tutorial.js?v=2612142312"></script>
-<script src="js/movimiento.js?v=2612142312"></script>
-<script src="js/repeticion.js?v=2612142312"></script>
-<script src="js/simulacion.js?v=2612142312"></script>
-<script src="js/vista.js?v=2612142312"></script>
-<script src="js/render.js?v=2612142312"></script>
-<script src="js/menu.js?v=2612142312"></script>
-<script src="js/personalizar.js?v=2612142312"></script>
-<script src="js/progreso.js?v=2612142312"></script>
-<script src="js/modos.js?v=2612142312"></script>
-<script src="js/torneo.js?v=2612142312"></script>
-<script src="js/liga.js?v=2612142312"></script>
-<script src="js/online.js?v=2612142312"></script>
-<script src="js/entrada.js?v=2612142312"></script>
-<script src="js/ajustes.js?v=2612142312"></script>
-<script src="js/main.js?v=2612142312"></script>
+<script src="js/core.js?v=2612142317"></script>
+<script src="js/escena.js?v=2612142317"></script>
+<script src="js/pelo.js?v=2612142317"></script>
+<script src="js/personajes.js?v=2612142317"></script>
+<script src="js/publico.js?v=2612142317"></script>
+<script src="js/potencia.js?v=2612142317"></script>
+<script src="js/ambiente.js?v=2612142317"></script>
+<script src="js/escenarios.js?v=2612142317"></script>
+<script src="js/decorado.js?v=2612142317"></script>
+<script src="js/modelos.js?v=2612142317"></script>
+<script src="js/estadio.js?v=2612142317"></script>
+<script src="js/balon-efectos.js?v=2612142317"></script>
+<script src="js/balones.js?v=2612142317"></script>
+<script src="js/estado.js?v=2612142317"></script>
+<script src="js/fx.js?v=2612142317"></script>
+<script src="js/sonido.js?v=2612142317"></script>
+<script src="js/reglas.js?v=2612142317"></script>
+<script src="js/controles.js?v=2612142317"></script>
+<script src="js/tutorial.js?v=2612142317"></script>
+<script src="js/movimiento.js?v=2612142317"></script>
+<script src="js/repeticion.js?v=2612142317"></script>
+<script src="js/simulacion.js?v=2612142317"></script>
+<script src="js/vista.js?v=2612142317"></script>
+<script src="js/render.js?v=2612142317"></script>
+<script src="js/menu.js?v=2612142317"></script>
+<script src="js/personalizar.js?v=2612142317"></script>
+<script src="js/progreso.js?v=2612142317"></script>
+<script src="js/modos.js?v=2612142317"></script>
+<script src="js/torneo.js?v=2612142317"></script>
+<script src="js/liga.js?v=2612142317"></script>
+<script src="js/online.js?v=2612142317"></script>
+<script src="js/entrada.js?v=2612142317"></script>
+<script src="js/ajustes.js?v=2612142317"></script>
+<script src="js/main.js?v=2612142317"></script>
 </body>
 </html>
