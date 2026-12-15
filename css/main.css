@@ -533,3 +533,4 @@ body.kb #kbSp.show{display:flex}
 #kbSp.full i,#kbSp.arm i{filter:none}
 #kbSp.arm{border-color:#fff;background:radial-gradient(circle at 20% 50%,rgba(255,140,30,.95),rgba(150,40,10,.9));box-shadow:0 0 20px 6px rgba(255,110,20,.8)}
 @keyframes kbsp{to{transform:scale(1.05)}}
+body.kb canvas{cursor:crosshair}

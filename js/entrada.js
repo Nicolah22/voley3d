@@ -40,7 +40,7 @@ try{if(!(navigator.maxTouchPoints>0)&&!('ontouchstart' in window)&&!matchMedia('
 function keyAxes(){if(!joyOn){inp.x=(KD.right?1:0)-(KD.left?1:0);inp.z=(KD.down?1:0)-(KD.up?1:0)}
   const ax=(KD.aright?1:0)-(KD.aleft?1:0),ay=(KD.adown?1:0)-(KD.aup?1:0);if(ax||ay){aimV.x=ax;aimV.y=ay;aimV.used=true}}
 function keysUI(){$('keyl').innerHTML=Object.keys(KDEF).map(a=>`<div class="kr"><span>${KLAB[a]}</span><button class="sm kb2${rebind===a?' on':''}" data-k="${a}">${rebind===a?'Presiona una tecla…':esc(kName(KEYS[a]))}</button></div>`).join('');
-  const t=`${kName(KEYS.up)}${kName(KEYS.left)}${kName(KEYS.down)}${kName(KEYS.right)} moverse · ${kName(KEYS.hit)} golpe · ${kName(KEYS.jump)} salto · ${kName(KEYS.dash)} dash · ${kName(KEYS.aup)}${kName(KEYS.aleft)}${kName(KEYS.adown)}${kName(KEYS.aright)} apuntar/colocar · ${kName(KEYS.pause)} pausa`;
+  const t=`${kName(KEYS.up)}${kName(KEYS.left)}${kName(KEYS.down)}${kName(KEYS.right)} moverse · ${kName(KEYS.hit)} o clic golpe · mouse apuntar · ${kName(KEYS.jump)} salto · ${kName(KEYS.dash)} dash · ${kName(KEYS.aup)}${kName(KEYS.aleft)}${kName(KEYS.adown)}${kName(KEYS.aright)} apuntar/colocar · ${kName(KEYS.pause)} pausa`;
   $('kbl').textContent=t;document.querySelectorAll('.kbhint').forEach(e=>e.textContent='PC: '+t)}
 $('keyl').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;rebind=b.dataset.k;keysUI()});
 $('keyr').addEventListener('click',()=>{KEYS={...KDEF};rebind=null;try{localStorage.removeItem('v3d_keys')}catch(e){}keysUI()});
@@ -58,6 +58,20 @@ addEventListener('keydown',e=>{if(typing(e))return;const k=e.key.toLowerCase();
 addEventListener('keyup',e=>{if(typing(e))return;const k=e.key.toLowerCase(),a=actOf(k);if(!a)return;KD[a]=false;if(a==='hit')send('hu');keyAxes()});
 addEventListener('blur',()=>{for(const a in KD){if(KD[a]&&a==='hit')send('hu');KD[a]=false}keyAxes()});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kbMode(false)},{passive:true});
+// ---- computador: el mouse apunta y el clic izquierdo es GOLPE (recibir, colocar, rematar y sacar, igual que la tecla) ----
+const MA={x:0,y:0,on:false,down:false};
+const inGame=()=>mode!=='menu'&&$('ov').style.display==='none'&&$('pm').style.display!=='grid'&&!(tut&&tut.hold);
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;MA.x=e.clientX/innerWidth*2-1;MA.y=-(e.clientY/innerHeight)*2+1;MA.on=true},{passive:true});
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||!inGame())return;const t=e.target;if(t&&t.closest&&t.closest('button,a,input,#tut,#tutM,#hud,#pm,#ov'))return;
+  if(!document.body.classList.contains('kb'))return;MA.down=true;KD.hit=true;const held=KD.aup||KD.adown||KD.aleft||KD.aright;if(!held){aimV.used=false;aimV.x=aimV.y=0}else keyAxes();send('hd',mode==='guest'&&gS.v&&gS.v.sv!=null?gMeter:undefined)});
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'||e.button!==0||!MA.down)return;MA.down=false;KD.hit=false;send('hu')});
+addEventListener('contextmenu',e=>{if(inGame()&&document.body.classList.contains('kb'))e.preventDefault()});
+// punto de la cancha bajo el mouse → dirección de apuntado (la misma que usan las flechas o el dedo)
+const _rc=new THREE.Raycaster(),_pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),_hp=new THREE.Vector3(),_mv=new THREE.Vector2();
+function mouseAim(h){if(!MA.on||!h||!h.p||KD.aup||KD.adown||KD.aleft||KD.aright||!document.body.classList.contains('kb'))return false;
+  _mv.set(MA.x,MA.y);_rc.setFromCamera(_mv,cam);if(!_rc.ray.intersectPlane(_pl,_hp))return false;W.worldToLocal(_hp);
+  const t=h.team,sg=t?-1:1;if(-sg*_hp.z<.3)return false;// solo cuenta si el mouse está en la cancha rival
+  aimV.x=clamp(lx(t,_hp.x)/4.3,-1,1);aimV.y=clamp((5.5-Math.abs(_hp.z))/4,-1,1);aimV.used=true;return true}
 keysUI();
 document.addEventListener('contextmenu',e=>e.preventDefault());
 

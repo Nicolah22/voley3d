@@ -95,7 +95,7 @@ function guestFrame(dt){
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;
   if(lowQ<2&&QUAL==='auto'&&(st==='play'||mode==='guest')&&(perfWarm+=raw)>5&&raw<.1){perfAcc+=raw;if(++perfN>=180){if(perfAcc/perfN>.027){lowQ++;applyQ();perfWarm=0;if(lowQ===2)try{prToast('Calidad baja automática para que vaya fluido · cámbiala en Opciones')}catch(e){}}perfAcc=0;perfN=0}}
   if(hitStop>0){hitStop-=raw}else if(mode==='cpu'||mode==='host'){if(st!=='over'&&!paused){
-      {const lh=LH();if(lh){const s=lh.team?-1:1;lh.inp.x=s*inp.x;lh.inp.z=s*inp.z;lh.aim.x=aimV.x;lh.aim.y=aimV.y;if(aimV.used)lh.aimUsed=true}}
+      {const lh=LH();if(lh&&lh.mine)try{mouseAim(lh)}catch(e){}if(lh){const s=lh.team?-1:1;lh.inp.x=s*inp.x;lh.inp.z=s*inp.z;lh.aim.x=aimV.x;lh.aim.y=aimV.y;if(aimV.used)lh.aimUsed=true}}
       step(dt*TS)}}
   else if(mode==='guest'){gt+=dt;guestFrame(dt*TS)}
   else{gt+=dt;ALL.forEach(p=>updP(p,dt))}
@@ -105,7 +105,7 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
         bt:B.on&&st==='play'?[r2(B.from.x),r2(B.from.y),r2(B.from.z),r2(B.to.x),r2(B.to.y),r2(B.to.z),r2(B.h),r2(B.T),Math.round(B.t*1000)/1000,r2(B.wob),B.wf,B.special?1:0,r2(B.brk||0),r2(B.wx||0),B.strong?1:0]:0,cf:ALL.filter(p=>p.hum&&chargeFull(p.hum)).map(p=>p.idx),fa:ALL.filter(p=>p.hum&&p.hum.specArm).map(p=>p.idx),wx:[WXK,r2(WIND)]};
       const fxq=netQ.length?{t:'fx',a:netQ.splice(0)}:null;
       GUESTS.forEach(gu=>{if(!gu.c||!gu.c.open)return;const fast=gu.u&&gu.u.open?gu.u:gu.c;base.v=viewFor(gu.h);try{fast.send(base);if(fxq)gu.c.send(fxq)}catch(e){}})}
-    else if(mode==='guest'&&conn&&conn.open){const fast=uconn&&uconn.open?uconn:conn;fast.send({t:'i',x:r2(inp.x),z:r2(inp.z),ax:r2(aimV.x),ay:r2(aimV.y),au:aimV.used?1:0})}}
+    else if(mode==='guest'&&conn&&conn.open){if(gS.v&&gS.v.am)try{mouseAim({team:gS.v.tm,p:1})}catch(e){}const fast=uconn&&uconn.open?uconn:conn;fast.send({t:'i',x:r2(inp.x),z:r2(inp.z),ax:r2(aimV.x),ay:r2(aimV.y),au:aimV.used?1:0})}}
 }
 function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();

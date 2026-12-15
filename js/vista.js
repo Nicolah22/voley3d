@@ -53,8 +53,8 @@ function applyView(v,dt){
 }
 let gMeter=.5;
 // textos del tutorial y ayudas en computador: los botones se cambian por las teclas ([J], [Espacio], flechas…)
-function kbText(t){const K=k=>'['+kName(KEYS[k])+']',AR=K('aup')+K('aleft')+K('adown')+K('aright');
-  return t.replace(/ARRASTRA GOLPE/g,'usa '+AR).replace(/arrastra GOLPE hacia ([←↑→↓])/g,(m,a)=>'mantén '+K('hit')+' y pulsa '+({'↑':K('aup'),'↓':K('adown'),'←':K('aleft'),'→':K('aright')})[a])
+function kbText(t){const K=k=>k==='hit'?'['+kName(KEYS.hit)+' o clic]':'['+kName(KEYS[k])+']',AR='el mouse (o '+'['+kName(KEYS.aup)+kName(KEYS.aleft)+kName(KEYS.adown)+kName(KEYS.aright)+'])';
+  return t.replace(/ARRASTRA GOLPE/g,'apunta con '+AR).replace(/arrastra GOLPE hacia ([←↑→↓])/g,(m,a)=>'mantén '+K('hit')+' y pulsa '+({'↑':K('aup'),'↓':K('adown'),'←':K('aleft'),'→':K('aright')})[a])
    .replace(/GOLPE hacia ([←↑→↓])/g,(m,a)=>K('hit')+' + '+({'↑':K('aup'),'↓':K('adown'),'←':K('aleft'),'→':K('aright')})[a])
    .replace(/y, sin soltarlo, arrastra el dedo/g,'y, sin soltarlo, apunta con '+AR).replace(/arrastra para apuntar/g,'apunta con '+AR).replace(/Arrastra sobre GOLPE/g,'Apunta con '+AR)
    .replace(/Toca el botón ⚡ \(encima de GOLPE\)/g,'Pulsa '+K('sp')).replace(/el botón ⚡/g,'el poder ⚡ ('+K('sp')+')').replace(/\(botón SALTO\)/g,'('+K('jump')+')')
