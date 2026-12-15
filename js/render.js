@@ -101,7 +101,7 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
   else{gt+=dt;ALL.forEach(p=>updP(p,dt))}
   render(dt);
   if(now-lastSend>33){lastSend=now;
-    if(mode==='host'&&GUESTS.length){const base={t:'s',n:++snapN,c:cap(),st,sc:score,gm:GAME,ar:ARN[arenaKey(GAME)],bl:ballK,ss:sets,sn:setNo,mn:fmt.n,
+    if(mode==='host'&&GUESTS.length){const base={t:'s',n:++snapN,c:cap(),st,sc:score,gm:GAME,ar:ARN[arenaKey(GAME)],bf:BFLIP?1:0,bl:ballK,ss:sets,sn:setNo,mn:fmt.n,
         bt:B.on&&st==='play'?[r2(B.from.x),r2(B.from.y),r2(B.from.z),r2(B.to.x),r2(B.to.y),r2(B.to.z),r2(B.h),r2(B.T),Math.round(B.t*1000)/1000,r2(B.wob),B.wf,B.special?1:0,r2(B.brk||0),r2(B.wx||0),B.strong?1:0]:0,cf:ALL.filter(p=>p.hum&&chargeFull(p.hum)).map(p=>p.idx),fa:ALL.filter(p=>p.hum&&p.hum.specArm).map(p=>p.idx),wx:[WXK,r2(WIND)]};
       const fxq=netQ.length?{t:'fx',a:netQ.splice(0)}:null;
       GUESTS.forEach(gu=>{if(!gu.c||!gu.c.open)return;const fast=gu.u&&gu.u.open?gu.u:gu.c;base.v=viewFor(gu.h);try{fast.send(base);if(fxq)gu.c.send(fxq)}catch(e){}})}

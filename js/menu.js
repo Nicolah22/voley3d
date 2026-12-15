@@ -35,7 +35,8 @@ function startHostMatch(){mode='host';setGame(menuGame);const pl=GAME==='playa',
   for(let t=0;t<2;t++){const cap=humansOf(t)[0];setForm(t,pl?'P':(cap&&FL(GAME).includes(cap.form)?cap.form:pickF(GAME)))}
   srvRot=[0,0];resetMatch();pickWx();showRoom(false);HU.forEach(x=>{if(!x.local)x.ready=false});$('lb').textContent=teamHas(1-LT)?'RIVAL':'CPU';setupServe(0);hideMenu();looksKey='';
   GUESTS.forEach(gu=>{if(gu.c&&gu.c.open)gu.c.send({t:'go',g:GAME,wx:[WXK,WIND],a:ARN[arenaKey(GAME)],rv:TOR.active?TROUNDS[TOR.round].rival.toUpperCase():null})})}
-$('go').addEventListener('click',startCPU);
+{const _c=startCPU;startCPU=function(){BFLIP=Math.random()<.5;return _c.apply(this,arguments)};const _h=startHostMatch;startHostMatch=function(){BFLIP=Math.random()<.5;return _h.apply(this,arguments)}}// playa: a veces se juega mirando al mar y a veces hacia tierra
+$('go').addEventListener('click',()=>startCPU());
 $('again').addEventListener('click',()=>{if(LIGA.active&&mode==='cpu'){$('ov').style.display='grid';scr('league');return}if(TOR.active&&(mode==='cpu'||mode==='host')){$('ov').style.display='grid';scr('tour');if(mode==='host')netAll({t:'tor',s:torState(),show:1});return}if(mode==='host'){startHostMatch();return}if(mode==='cpu')startCPU()});
 $('tomenu').addEventListener('click',toMenu);
 $('toroom').addEventListener('click',()=>{if(!lobby){toMenu();return}

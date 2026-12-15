@@ -109,6 +109,8 @@ function drawBoards(){const sc=mode==='guest'?gS.sc:score;if(!sc)return;const ss
  // cerros verdes al fondo
  [[-70,140,40,30],[-20,150,50,38],[35,145,45,32],[85,140,40,26]].forEach(([x,z,r,h])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,10),L(0x5b9b4c));c.position.set(x,h/2-2,z);G.add(c)});
  dAdd('beach',G);CAMSIDE.push(G)}
+// ---- playa: 50/50 hacia dónde mira cada equipo (mar o tierra). Todo el decorado de playa va en un grupo que se gira 180° ----
+let BFLIP=false;const BEACHG=new THREE.Group();scene.add(BEACHG);
 // ---- visibilidad por escenario + escala correcta en canchas grandes ----
 {const _aa=applyArena;applyArena=function(){_aa();const pl=GAME==='playa',a=ARN[arenaKey(GAME)]||(pl?'playa':'coliseo');
   const vis={all:true,sala:!pl,coliseo:!pl&&a==='coliseo',beach:pl,dia:pl&&a==='playa',tarde:pl&&a==='atardecer'};
@@ -117,9 +119,10 @@ function drawBoards(){const sc=mode==='guest'?gS.sc:score;if(!sc)return;const ss
   UNI.forEach(o=>{if(o.userData.p0==null)o.userData.p0=[o.position.x,o.position.z];const[x0,z0]=o.userData.p0;
     if(o.userData.ref)o.position.x=-(4.5*CS+1.6);else if(PROPS.sala.includes(o))o.position.set(4.5*CS+2.1,0,z0);else{const k=Math.max(1,CS/1.2);o.position.x=x0*k;o.position.z=z0*k}});
   {const k=Math.max(1,CS/1.3);PROPS.azotea.forEach(o=>{if(!o.userData.az)return;if(o.userData.p0==null)o.userData.p0=[o.position.x,o.position.z];o.position.x=o.userData.p0[0]*k;o.position.z=o.userData.p0[1]*k})}
+  [...BEACH,...PROPS.beach,...PROPS.dia,...PROPS.tarde].forEach(o=>{if(o.parent===scene)BEACHG.add(o)});BEACHG.rotation.y=pl&&BFLIP?Math.PI:0;
   CAMSIDE.forEach(o=>o.userData.on=o.visible);PROPS.gimnasio.slice(0,2).forEach(o=>{if(!CAMSIDE.includes(o))CAMSIDE.push(o);o.userData.on=o.visible});boardKey=''}}
 function decorTick(dt,t){if(!cam)return;
-  const lowG=QUAL==='baja'||(QUAL==='auto'&&lowQ>=1);CAMSIDE.forEach(o=>{if(o.userData.on)o.visible=Math.sign(o.position.z)!==Math.sign(cam.position.z)&&!(lowG&&DECO.beams.includes(o))});
+  const lowG=QUAL==='baja'||(QUAL==='auto'&&lowQ>=1);CAMSIDE.forEach(o=>{if(o.userData.on)o.visible=Math.sign(o.position.z)*(o.parent===BEACHG&&BEACHG.rotation.y?-1:1)!==Math.sign(cam.position.z)&&!(lowG&&DECO.beams.includes(o))});
   if(DECO.boards.some(g=>g.visible))drawBoards();
   if(PROPS.coliseo[0]&&PROPS.coliseo[0].visible)DECO.beams.forEach(c=>{c.material.opacity=.05+.05*(1+Math.sin(t*.8+c.userData.ph))/2;0});
   if(DECO.bulbs[0]&&DECO.bulbs[0].visible)DECO.bulbs.forEach(b=>{const k=.75+.25*Math.sin(t*2+b.userData.ph);b.scale.setScalar(k)});
