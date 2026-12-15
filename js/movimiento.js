@@ -35,8 +35,8 @@ function updP(p,dt){
   if(p.out)return;
   const mv=p._mv||(p._mv=V());mv.set(0,0,0);const h=p.hum,hum=isH(p);
   p.dashCd=Math.max(0,p.dashCd-dt);
-  if(p.dashT>0){mv.copy(p.dashV);p.dashT=Math.max(0,p.dashT-dt);if(p.dashT===0)p.recT=.45}
-  else if(p.recT>0){p.recT=Math.max(0,p.recT-dt)}
+  if(p.dashT>0){mv.copy(p.dashV);p.dashT=Math.max(0,p.dashT-dt);if(p.dashT===0){p.recT=.45;fx('p',p.pos.x,.05,p.pos.z,5,'s',1.4)}}
+  else if(p.recT>0){p.recT=Math.max(0,p.recT-dt);const u=1-p.recT/.45;if(u<.72){const f=.62*Math.pow(1-u/.72,1.6);mv.copy(p.dashV).multiplyScalar(f)}}// al caer sigue deslizándose y frena poco a poco
   else if(hum){if(!(st==='serve'&&server===p)){mv.set(h.inp.x,0,h.inp.z);const l=mv.length();if(l>1)mv.multiplyScalar(1/l);mv.multiplyScalar(6.2*VK*(p.y>0?.6:1))}}
   else if(p.tgt){
     const live=!tut&&(st==='play'||st==='serve')&&p!==server&&idleOf(p);if(live)p.tgt=liveTarget(p,dt);p.idleNow=live;
