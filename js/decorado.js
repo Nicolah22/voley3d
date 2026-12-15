@@ -226,7 +226,7 @@ function mergeD(list){let nv=0,ni=0;list.forEach(([g])=>{nv+=g.attributes.positi
   [-1,1].forEach(s=>[-11.5,11.5].forEach(x=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(.8,.4),em);o.position.set(x,2.95,s*21.6);o.rotation.y=s>0?Math.PI:0;add(o,true)}))}
  // franjas oscuras en los postes acolchados
  COL.posts.forEach(p=>{[.35,.8,1.25].forEach(y=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.12,12),L(0x8a1218));r.position.y=y-.8;p.add(r)})})}
-{const _aa=applyArena;applyArena=function(){_aa();const col=GAME!=='playa'&&ARN[arenaKey(GAME)]==='coliseo';
+{const _aa=applyArena;applyArena=function(){_aa();const col=GAME!=='playa'&&ARN[arenaKey(GAME)]==='coliseo';if(col){AR_BAN.forEach(o=>o.visible=false);AR_DOTS.forEach(o=>o.visible=false)}
   COL.W.forEach(o=>o.visible=col);DECO.beams.forEach(c=>c.visible=false);
   if(col){floorM.material.map=HONEY;floorM.material.color.set(0xf2c58c);floorM.material.needsUpdate=true;courtM.material.map=HONEY;courtM.material.color.set(0xf2c58c);courtM.material.needsUpdate=true;lineM.color.set(0xffffff);
     AR_W.forEach(o=>{o.material.map=PANEL;o.material.color.set(0xffffff);if(o.material.emissive)o.material.emissive.set(0x4a2a10);o.material.needsUpdate=true});

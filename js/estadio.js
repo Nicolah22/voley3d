@@ -67,4 +67,5 @@ PROPS.estadio=[];const BEAMS=[];
    CROWD.forEach(c=>[c.bodyM,c.headM,c.hairM,c.armM].forEach(m=>{if(m)m.visible=a==='gimnasio'}));
    if(estOn){crowdOn=true;floorM.material.map=null;floorM.material.color.set(0x16324f);floorM.material.needsUpdate=true;courtM.material.map=null;courtM.material.color.set(0x2a66c9);courtM.material.needsUpdate=true;lineM.color.set(0xffffff);
      AR_W.forEach(o=>o.visible=false);AR_STANDS.forEach(o=>o.visible=false);AR_BAN.forEach(o=>o.visible=false);AR_DOTS.forEach(o=>o.visible=false);
-     CAMSIDE.forEach(o=>{if(PROPS.estadio.includes(o))o.userData.on=true});ST.upd(1,performance.now()/1000)}}}
+     CAMSIDE.forEach(o=>{if(PROPS.estadio.includes(o))o.userData.on=true});ST.upd(1,performance.now()/1000)}
+   else PROPS.estadio.forEach(o=>{o.visible=false;o.userData.on=false})}}// fuera del estadio sus tribunas y esquinas no deben asomarse en otros escenarios
