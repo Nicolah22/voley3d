@@ -56,10 +56,19 @@ let perfAcc=0,perfN=0,lowQ=0,perfWarm=0; // calidad automática por pasos: 0 nor
 let last=performance.now(),lastSend=0,snapN=0,gSnapN=0;
 // ---- invitado: su jugador y el balón se calculan en su celular (sin esperar al anfitrión) ----
 const GB={from:V(),to:V(),h:0,T:1,t:0,on:false,wob:0,wf:0},gPred=V();let gPredOK=false;
+// búfer de interpolación: se dibuja un poquito en el pasado (~80-200 ms) entre dos fotos del anfitrión, así los paquetes que llegan a destiempo no se ven como tirones
+const gBuf=[];let gJit=0,gLastAr=0;
+function gBufPush(c){const now=performance.now();if(gLastAr){const d=now-gLastAr;gJit+=(Math.abs(d-33)-gJit)*.1}gLastAr=now;gBuf.push({t:now,c});if(gBuf.length>30)gBuf.shift()}
+function gInterp(){const n=gBuf.length;if(n<2)return gS.c;const delay=clamp(70+gJit*2.2,70,200),rt=performance.now()-delay;
+  let i=n-1;while(i>0&&gBuf[i-1].t>rt)i--;if(i===0)return gBuf[0].c;
+  const A=gBuf[i-1],Bq=gBuf[i];if(rt>=Bq.t)return Bq.c;const f=(rt-A.t)/Math.max(1,Bq.t-A.t);
+  const P=A.c.P.map((a,j)=>{const b=Bq.c.P[j];if(!b)return a;const o=a.map((v,k)=>k===15?b[k]:v+(b[k]-v)*f);let da=b[3]-a[3];da=Math.atan2(Math.sin(da),Math.cos(da));o[3]=a[3]+da*f;
+    if(Math.hypot(b[0]-a[0],b[2]-a[2])>2.5)return b;return o});// saltos grandes (cambio de saque, reinicio) van directo
+  return {P,b:A.c.b.map((v,k)=>v+(Bq.c.b[k]-v)*f)}}
 function guestFrame(dt){
   if(!gS.c)return;const v=gS.v,me=v?v.ci:-1,p=ALL[me];
   const replay=gS.st==='replay';
-  applyCap(gS.c,Math.min(1,dt*20),replay?-1:me,!replay&&GB.on);
+  applyCap(replay?gS.c:gInterp(),replay?Math.min(1,dt*20):Math.min(1,dt*30),replay?-1:me,!replay&&GB.on);
   // balón: trayectoria local
   if(!replay&&GB.on){GB.t+=dt;const s=GB.t/GB.T,o=ball.position;o.lerpVectors(GB.from,GB.to,s);o.y=Math.max(R,GB.from.y+(GB.to.y-GB.from.y)*s+4*GB.h*s*(1-s));if(GB.wob&&s<1)o.x+=GB.wob*Math.sin(Math.PI*GB.wf*s)*Math.sin(Math.PI*s);if(GB.brk)o.x-=GB.brk*(1-brkS(s));if(GB.wx)o.x+=GB.wx*s*s}
   // jugador propio: se mueve ya con el joystick y se corrige suave hacia lo que dice el anfitrión
