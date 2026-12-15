@@ -15,8 +15,9 @@ const OLM=new THREE.MeshBasicMaterial({color:0x241a30,side:THREE.BackSide});
 const FW=256,FH=212;
 // torso más cuadrado-ovalado (como un buzo), no una bola: esfera deformada a "superelipsoide" (lados más planos,
 // bordes redondeados), un poco más ancha en los hombros que en la cintura
-const TORSO=(()=>{const g=new THREE.SphereGeometry(.25,36,28),P=g.attributes.position,v=new THREE.Vector3(),f=(a,e)=>Math.sign(a)*Math.pow(Math.abs(a),e);
-  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).divideScalar(.25);const y=f(v.y,.6),sh=1+.1*y;P.setXYZ(i,f(v.x,.4)*.25*sh,y*.25,f(v.z,.5)*.25)}
+const TORSO=(()=>{const g=new THREE.SphereGeometry(.25,36,28),P=g.attributes.position,v=new THREE.Vector3(),C=(a,e)=>Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),e),Sn=(a,e)=>Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),e);
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).normalize();const et=Math.asin(Math.max(-1,Math.min(1,v.y))),om=Math.atan2(v.z,v.x),e1=.62,e2=.5;// superelipsoide paramétrico: lados planos, bordes redondeados y sin ondas
+    const y=Sn(et,e1),sh=1+.09*y;P.setXYZ(i,C(et,e1)*C(om,e2)*.25*sh,y*.25,C(et,e1)*Sn(om,e2)*.25)}
   g.computeVertexNormals();return g})();
 function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   const g=new THREE.Group();
@@ -34,7 +35,7 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
     add(sh,wh,x,.06,.03,.1,fg[1],[1.05,.65,1.4]);add(new THREE.CylinderGeometry(.085,.09,.17,10),wh,x,.15,0,.085,fg[1]);
     add(sh,tmat(0xf4f4f4),x,.06,.03,.1,fg[2],[1,.6,1.35]);add(new THREE.CylinderGeometry(.076,.072,.2,10),wh,x,.2,0,.076,fg[2]);
     add(new THREE.CylinderGeometry(.09,.09,.025,12),wh,x,.015,.03,.09,fg[3],[1,1,1.45]);add(S(.075,10,8),sm,x,.06,.04,.075,fg[3],[1,.6,1.3]);add(new THREE.BoxGeometry(.03,.03,.12),wh,x,.07,.08,0,fg[3])});
-  const shorts=add(new THREE.CylinderGeometry(.2,.23,.14,16),dk,0,.33,0,.2),skirt=add(new THREE.CylinderGeometry(.2,.33,.24,18),dk,0,.29,0,.2),berm=add(new THREE.CylinderGeometry(.21,.25,.25,16),dk,0,.28,0,.21);
+  const shorts=add(new THREE.CylinderGeometry(.165,.23,.14,24),dk,0,.33,0,.2),skirt=add(new THREE.CylinderGeometry(.165,.33,.24,24),dk,0,.29,0,.2),berm=add(new THREE.CylinderGeometry(.165,.25,.25,24),dk,0,.28,0,.21);
   const body=add(TORSO,jm,0,.58,0,.25,0,[1.0,1.14,.8]);
   // cabeza grande con cara dibujada
   const head=add(S(.5,28,20),sm,0,1.18,0,.5,0,[1.05,.95,.97]);
@@ -132,7 +133,8 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
   sub.forEach(pr=>pr.forEach(sg=>{sg.position.y=-(HIPY-THL)}));
   const fgP=sub.map(pr=>({set visible(v){pr[0].visible=pr[1].visible=v},get visible(){return pr[0].visible}}));
   // licra y short con franja
-  const licra=add(new THREE.CylinderGeometry(.205,.215,.1,16),dk,0,.36,0,.2,up),stripe=new THREE.Group();up.add(stripe);
+  const licra=add(new THREE.CylinderGeometry(.165,.215,.1,24),dk,0,.36,0,.2,up),stripe=new THREE.Group();up.add(stripe);
+  [shorts,skirt,berm,licra].forEach(m=>m.scale.z=.86);stripe.scale.z=.86;// cintura ovalada como el torso nuevo (antes sobresalía adelante y atrás)
   add(new THREE.CylinderGeometry(.215,.24,.17,16),dk,0,.32,0,.21,stripe);[-1,1].forEach(k=>add(new THREE.BoxGeometry(.03,.17,.07),jm,k*.228,.32,0,0,stripe,0,[0,0,k*.07]));
   // número chico adelante (como en las camisetas de voleibol)
   {const nf=new THREE.Mesh(new THREE.PlaneGeometry(.13,.13),new THREE.MeshBasicMaterial({map:numT,transparent:true}));nf.position.set(.09,.66,.228);nf.rotation.x=-.12;up.add(nf)}
@@ -148,7 +150,7 @@ function setLook(p,L){L=normAcc(Object.assign({},LDEF,L));p.look=L;p.hm.color.se
   p.hg.forEach((q,i)=>{const on=i===(L.style||0);if(on&&!q.userData.b){buildHair(q,i,p.hm,p.am,OLM);q.userData.b=1}shw(q,on)});p.ag.forEach((q,i)=>shw(q,!!(i&&(i===L.acc||i===L.accF||i===L.accB))));p.wb.forEach(m=>m.visible=L.accB===20);p.amF.color.set(L.accFC);p.amB.color.set(L.accBC);if(p.capeM)p.capeM.color.set(L.accBC);
   p.bd.forEach((q,i)=>shw(q,i===(L.beard||0)));
   const tp=L.top||0,bt=L.bot||0;p.arms.forEach(a=>{a.userData.sl.visible=tp!==1;a.material=tp>=2?p.jm:p.sm;a.userData.rs.visible=tp===4});p.hood.visible=tp===3;p.jack.visible=tp===4;p.body.material=tp===4?p.ink:p.jm;
-  p.shorts.visible=bt<=1;p.skirt.visible=bt===2;p.berm.visible=bt===3;p.licra.visible=bt===4;p.stripe.visible=bt===5;p.legs.forEach((l,i)=>l.material=bt===1||(bt===4&&i%3===0)?p.dk:p.sm);
+  p.shorts.visible=bt<=1;p.skirt.visible=bt===2;p.berm.visible=bt===3;p.licra.visible=bt===4;p.stripe.visible=bt===5;p.legs.forEach((l,i)=>l.material=bt===1||(bt===4&&i%3!==2)?p.dk:p.sm);
   p.knees.forEach((a,i)=>a.forEach(m=>m.visible=i===(L.knee||0)));p.socks.forEach((a,i)=>a.forEach(m=>m.visible=i&&i===(L.sock||0)&&bt!==1));p.kneeM.color.set(L.kneeC||'#1b1b1b');p.sockM.color.set(L.sockC||'#f4f4f4');setLegs(p,-.04,-.04,.08,.08);p.fk=''}
 
 // ---- camiseta con diseño (color del equipo + color del diseño) ----
