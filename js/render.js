@@ -32,7 +32,7 @@ function render(dt){
   if(SCEL){const t=performance.now()/1000-SCEL.t0;if(t>2.1||S==='over')SCEL=null;else{const wp=T[SCEL.w].filter(p=>!p.out),n=wp.length,cz=(SCEL.w?-1:1)*4.4/CS,R=(n>2?.85:.55)/CS,k=Math.min(1,t*3);
     wp.forEach((p,i)=>{const a=i/n*Math.PI*2+.4,x=Math.sin(a)*R,z=cz+Math.cos(a)*R,g=p.g;g.position.x+=(x-g.position.x)*k;g.position.z+=(z-g.position.z)*k;
       celebrate(p,t>1.1?1:0,t*1.2+i*.18,Math.atan2(-Math.sin(a),-Math.cos(a)));if(t>.25&&t<1.1){p.hl.position.set(-.18,1.55,.42);p.hr.position.set(.18,1.55,.42);updArms(p)}})}}
-  if(S==='replay'){const b=ball.position,slow=typeof repSpeed==='function'&&rep&&rep.best&&repSpeed()<.4;// en la cámara lenta la cámara se acerca a la jugada
+  if(S==='replay'){const b=ball.position,slow=!!(typeof repSpeed==='function'&&rep&&rep.best===1&&(rep.slowOn=rep.slowOn?repSpeed()<.6:repSpeed()<.3));// en la cámara lenta la cámara se acerca a la jugada
     camP.lerp(slow?tv.set(b.x*.5+6.2/CS,Math.max(2.2,b.y*.6+1.2),b.z*.85):tv.set(9.5/CS,3.4,b.z*.7),Math.min(1,dt*(slow?2:3)));camLook.lerp(tv2.set(b.x*(slow?.8:.4),slow?Math.max(1.2,b.y*.8):1.5,b.z),Math.min(1,dt*5));{const e=$('repl');if(e.classList.contains('slow')!==slow)e.classList.toggle('slow',slow)}}
   else{const s=LT?-1:1,v=mode==='guest'?gS.v:(LH()?viewFor(LH()):null),cp=v&&ALL[v.ci]?ALL[v.ci].g.position:null;
     const fol=CAMF&&cp&&S!=='menu',big=CS>1.2&&fol,dz=fol?clamp((Math.abs(cp.z)-5.5)*(big?.45+(CS-1)*1.6:.45),big?-2.8:-1.8,big?3:2.2):0;
