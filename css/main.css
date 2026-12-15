@@ -6,7 +6,9 @@
    LAYOUT: marcador arriba al centro, joystick izquierda, botones derecha */
 :root{color-scheme:dark;--a:#8fd3f5;--b:#ff8a7a;--y:#ffe14d;--ink:#fff;--bg:#141a33}
 *{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;touch-action:none;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;font-size:16px}
+button{touch-action:manipulation}
 canvas{display:block;position:fixed;inset:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(10,14,32,.78);border-radius:999px;padding:4px 16px;font-weight:800;font-size:22px;z-index:5;white-space:nowrap}
@@ -394,3 +396,12 @@ body.mwide .les{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 #netN{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 84px);transform:translateX(-50%);z-index:72;background:#c9302c;color:#fff;font-weight:800;font-size:16px;padding:9px 18px;border-radius:14px;border:2px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;opacity:0;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #netN.ok{background:#1f9d55}
 #netN.go{animation:netn 5s ease-out forwards}@keyframes netn{0%{opacity:0;transform:translate(-50%,-10px)}6%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+/* iPhone en horizontal con las barras de Safari: pantallas muy bajitas */
+#ov{place-items:safe center;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+@media (max-height:400px){
+  #ov{padding-top:6px;padding-bottom:6px}#ov h1{font-size:24px;margin:0}
+  .mmb{font-size:15px;min-height:34px;padding:2px 12px}.mmb small{font-size:10.5px!important;line-height:1.15}.mm{gap:5px;margin-top:2px}
+  .hab{width:70px;height:70px}.ha p{font-size:12.5px}
+  .sm{min-height:30px;font-size:12px;padding:1px 10px}.big{min-height:34px;font-size:14px}
+  .fr{margin:2px 0}.fr button{min-height:28px}
+}

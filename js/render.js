@@ -100,3 +100,9 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
 }
 function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
+// iPhone/iPad: al girar, Safari avisa antes de tener el tamaño final; se repite el ajuste un par de veces
+{const late=()=>{resize();setTimeout(resize,250);setTimeout(resize,700)};addEventListener('orientationchange',late);if(window.visualViewport)visualViewport.addEventListener('resize',late);addEventListener('pageshow',late)}
+// Safari ignora user-scalable=no: se bloquea el zoom con dos dedos y con doble toque (al tocar rápido los botones)
+{['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+  let lastTE=0;document.addEventListener('touchend',e=>{const n=performance.now(),t=e.target;if(n-lastTE<350&&!(t&&t.closest&&t.closest('button,a,input,textarea,select,label,[data-mgo]')))e.preventDefault();lastTE=n},{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})}
