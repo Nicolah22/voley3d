@@ -24,7 +24,7 @@ function showOver2(won,sc,ss,mn,sd){
   if(mode==='guest')$('stats').insertAdjacentHTML('beforeend','<p style="margin-top:6px">Esperando la revancha del anfitrión…</p>');
 }
 function initAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
-  try{const el=document.documentElement,r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
+  try{const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return;const fs=el.requestFullscreen||el.webkitRequestFullscreen,r=fs&&fs.call(el);if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 function hideMenu(){$('ov').style.display='none'}
 function startCPU(){initAudio();if(Q.get('pts'))fmt.pts=+Q.get('pts');mode='cpu';LT=0;setGame(menuGame);const pl=GAME==='playa';
   MYHID=0;HU.length=0;const me=mkH(0,true,0);me.cus=CUS;me.form=pl?'P':FL(GAME).includes(menuForm)?menuForm:FL(GAME)[0];me.slot=Math.min(menuSlot,T[0].length-1);HU.push(me);
