@@ -32,8 +32,8 @@ function tutText(){const L=tut.L;
 function updTut(){if(!tut)return;
   if(tut.free){const m=1+Math.min(tut.streak>0?tut.streak-1:0,4)*.25;$('tutT').textContent=`${tut.name} · ⏱ ${Math.max(0,Math.ceil(tut.time))} s · ${tut.score} pts`;
     $('tutpr').innerHTML=tut.streak>1?`<span class="tsc">🔥 Racha ${tut.streak} · x${m.toFixed(2)}</span>`:'';$('tutX').textContent=document.body.classList.contains('kb')?kbText(tutText()):tutText();return}
-  $('tutT').textContent=tut.L.name+' · '+Math.min(tut.count,tut.L.goal)+'/'+tut.L.goal;
-  $('tutpr').innerHTML=Array.from({length:tut.L.goal},(_,i)=>`<i class="${i<tut.count?'ok':''}"></i>`).join('');$('tutX').textContent=document.body.classList.contains('kb')?kbText(tutText()):tutText()}
+  {const g=tut.goal||tut.L.goal;$('tutT').textContent=(tut.onb!=null?tut.name:tut.L.name)+' · '+Math.min(tut.count,g)+'/'+g}
+  $('tutpr').innerHTML=Array.from({length:tut.goal||tut.L.goal},(_,i)=>`<i class="${i<tut.count?'ok':''}"></i>`).join('');$('tutX').textContent=document.body.classList.contains('kb')?kbText(tutText()):tutText()}
 const NEWL=['rapida','amague','setq','power','meteor','flot','wind','pos'];
 function buildLessons(){$('lesl').innerHTML=LES.map((l,i)=>`<button data-l="${i}" class="${tutDone[l.id]?'done':''}">${!tutDone[l.id]&&NEWL.includes(l.id)?'<i class="nw">NUEVO</i>':''}${l.name}<small>${l.sub}</small></button>`).join('');
   $('tutp').querySelector('h2').textContent=`Tutorial · ${LES.filter(l=>tutDone[l.id]).length}/${LES.length} lecciones completadas`}
@@ -43,7 +43,7 @@ $('tutQ').addEventListener('click',()=>tutExit(false));$('tutL').addEventListene
 function tutStart(i,free){initAudio();const L=LES[i];setGame('sala');mode='cpu';LT=0;MYHID=0;HU.length=0;const th=mkH(0,true,0);th.cus=CUS;th.form='Y';th.slot=L.slot;HU.push(th);
   setForm(0,'Y');setForm(1,'Y');tut={L,count:0,round:0,next:0,ok:false,done:false,pend:null,prevDif:difficulty,free:!!free,time:60,score:0,streak:0,name:free?(TRAIN.find(x=>x[0]===L.id)||[0,L.name])[1]:L.name};difficulty='facil';tut.wx=[WXK,WIND];WXK=L.id==='wind'?'viento':'sol';WIND=0;resetMatch();applyArena();
   hideMenu();$('tut').style.display='block';$('lb').textContent='CPU';$('tutL').textContent=free?'Otro ejercicio':'Otra lección';tutRound()}
-function tutExit(done){if(!tut)return;difficulty=tut.prevDif;WXK=tut.wx[0];WIND=tut.wx[1];const fr=tut.free,res=tut.res;tut=null;$('tut').style.display='none';tgtM.visible=tgtO.visible=false;
+function tutExit(done){if(!tut)return;if(tut.onb!=null&&onbExit(done))return;difficulty=tut.prevDif;WXK=tut.wx[0];WIND=tut.wx[1];const fr=tut.free,res=tut.res;tut=null;$('tut').style.display='none';tgtM.visible=tgtO.visible=false;
   mode='menu';st='menu';HU.length=0;B.on=false;menuPreview();applyArena();$('ov').style.display='grid';scr(fr?'train':'tutorial');
   if(done)$('ovP').textContent=fr?(res||'¡Buen entrenamiento!'):'¡Lección completada!'}
 function tutAtk(){const L=tut.L,h=LH(),me=h.p;st='play';const s=T[0][2];s.pos.set(0,0,1.2);me.pos.set(2.4,0,3.4);
@@ -86,7 +86,7 @@ function tutRes(ok,msg,pts){if(!tut||tut.ok)return;
   if(tut.free){tut.ok=true;if(tut.end)return;if(ok){tut.streak++;tut.count++;const g=Math.round((pts||10)*(1+Math.min(tut.streak-1,4)*.25));tut.score+=g;msg+=' +'+g}else tut.streak=0;
     say(msg,0);fx('b',ok?880:200,.15,'triangle',.15);if(ok)fx('v',[20,30,20],0);updTut();tut.next=ok?.9:1.3;return}
   tut.ok=true;if(ok)tut.count++;say(msg,0);fx('b',ok?880:200,.15,'triangle',.15);if(ok)fx('v',[20,30,20],0);updTut();
-  tut.next=ok?1.3:1.7;if(tut.count>=tut.L.goal){tut.done=true;tut.next=1.8;tutDone[tut.L.id]=1;try{localStorage.setItem('v3d_tut',JSON.stringify(tutDone))}catch(e){}}}
+  tut.next=ok?1.3:1.7;if(tut.count>=(tut.goal||tut.L.goal)){tut.done=true;tut.next=1.8;tutDone[tut.L.id]=1;try{localStorage.setItem('v3d_tut',JSON.stringify(tutDone))}catch(e){}}}
 function tutEv(k,d){if(!tut||tut.ok)return;const id=tut.L.id;
   if(id==='set'&&k==='set'){const ok=d===tut.want,nm={izq:'izquierda (←)',der:'derecha (→)',rapida:'rápida (↑)',pipe:'pipe (↓)',none:'ninguna: no moviste el joystick'};tutRes(ok,ok?'¡Bien colocada!':'Colocaste '+nm[d])}
   else if(id==='aim'&&k==='spike'){if(d.tip){tutRes(false,'Eso fue finta: mantén GOLPE');return}const dd=Math.hypot(B.land.x-tut.tgt[0],B.land.z-tut.tgt[1]);tutRes(dd<1.9,dd<1?'¡En el centro!':dd<1.9?'¡Justo ahí!':'Quedó a '+dd.toFixed(1)+' m del objetivo',dd<1?20:10)}
@@ -135,14 +135,31 @@ function introShow(i){inI=i;const[e,t,p]=INTRO[i];$('inE').textContent=e;$('inT'
   $('inD').innerHTML=INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');const last=i===INTRO.length-1;
   $('inN').textContent=last?'¡Jugar ya!':'Siguiente';$('inS').style.display=last?'none':'';$('intro').style.display='grid'}
 function introEnd(go){$('intro').style.display='none';try{localStorage.setItem('v3d_intro','1')}catch(e){}if(go)scr(go)}
-$('inN').addEventListener('click',()=>{initAudio();if(inI<INTRO.length-1)introShow(inI+1);else introEnd('modes')});
-$('inS').addEventListener('click',()=>introEnd());$('inTut').addEventListener('click',()=>{initAudio();introEnd('tutorial')});
-setTimeout(()=>{let seen=false;try{seen=!!localStorage.getItem('v3d_intro')||Object.keys(tutDone).length>0}catch(e){}if(!seen&&mode==='menu'&&SCR==='home'&&!navigator.webdriver)introShow(0)},500);
+$('inN').addEventListener('click',()=>{initAudio();if(onbI===-2){$('intro').style.display='none';onbStep(0);return}if(inI<INTRO.length-1)introShow(inI+1);else introEnd('modes')});
+$('inS').addEventListener('click',()=>{if(onbI===-2){$('intro').style.display='none';onbMark();onbI=-1;setTimeout(onbPoint,200);return}introEnd()});$('inTut').addEventListener('click',()=>{initAudio();introEnd('tutorial')});
+// ---- PRIMEROS PASOS: tutorial corto para cada jugador nuevo ----
+const ONB=[['recv',2],['serve',1],['power',1],['meteor',1],['block',1]];let onbI=-1;
+function onbWelcome(){$('inE').textContent='🏐';$('inT').textContent='¡Bienvenido a Voley 3D!';$('inP').textContent='Te enseño lo básico en 5 pasos cortos: recepción perfecta, saque, remate cargado, meteoro y bloqueo. Toma un par de minutos.';
+  $('inD').innerHTML=ONB.map(()=>'<i></i>').join('');$('inN').textContent='¡Vamos!';$('inS').textContent='Ahora no';$('inS').style.display='';$('inTut').style.display='none';$('intro').style.display='grid';onbI=-2}
+function onbMark(){try{localStorage.setItem('v3d_onb','1');localStorage.setItem('v3d_intro','1')}catch(e){}}
+function onbStep(i){onbI=i;const[id,g]=ONB[i],li=LES.findIndex(l=>l.id===id);tutStart(li);tut.onb=i;tut.goal=g;tut.name=`Paso ${i+1}/${ONB.length} · ${LES[li].name}`;try{updTut()}catch(e){}$('tutL').textContent='Saltar paso';try{tutShow&&tutShow()}catch(e){}}
+// al terminar (o saltar) un paso pasa al siguiente; si sale con la ✕ se termina todo
+function onbExit(done){const i=tut.onb,skip=!done&&tut._skip;if(!done&&!skip){tut.onb=null;onbMark();onbI=-1;return false}
+  const prev=tut;tut.onb=null;tutExitRaw(prev);if(i+1<ONB.length){setTimeout(()=>onbStep(i+1),60);return true}
+  onbMark();onbI=-1;mode='menu';$('ov').style.display='grid';scr('home');setTimeout(onbPoint,400);return true}
+function tutExitRaw(){const t=tut;difficulty=t.prevDif;WXK=t.wx[0];WIND=t.wx[1];tut=null;$('tut').style.display='none';tgtM.visible=tgtO.visible=false;mode='menu';st='menu';HU.length=0;B.on=false;menuPreview();applyArena()}
+// al final se señala el botón de Tutorial
+function onbPoint(){const b=$('tutb');if(!b)return;b.classList.add('onbp');let d=$('onbB');if(!d){d=document.createElement('div');d.id='onbB';document.body.appendChild(d)}
+  d.innerHTML='<b>🎉 ¡Ya sabes lo básico!</b><span>Aquí en <u>Tutorial</u> tienes más jugadas: rápidas, amagues, finta, flotado y más.</span><button>¡Entendido!</button>';
+  const place=()=>{const r=b.getBoundingClientRect();const w=Math.min(260,innerWidth*.6);d.style.width=w+'px';let x=r.left-w-14,y=r.top+r.height/2;if(x<8){x=Math.max(8,r.left+r.width/2-w/2);d.style.top=(r.bottom+12)+'px';d.classList.add('dn')}else{d.style.top=Math.max(8,y-50)+'px';d.classList.remove('dn')}d.style.left=x+'px'};
+  place();d.style.display='flex';const off=()=>{d.style.display='none';b.classList.remove('onbp');removeEventListener('resize',place)};addEventListener('resize',place);d.querySelector('button').onclick=off;b.addEventListener('click',off,{once:true})}
+$('tutL').addEventListener('pointerdown',()=>{if(tut&&tut.onb!=null)tut._skip=true});
+setTimeout(()=>{let seen=false;try{seen=!!localStorage.getItem('v3d_onb')||!!localStorage.getItem('v3d_intro')||Object.keys(tutDone).length>0}catch(e){}if(!seen&&mode==='menu'&&SCR==='home'&&!navigator.webdriver)onbWelcome()},500);
 
 // primero la instrucción en GRANDE (el juego espera); al tocar ¡Listo! el panel queda pequeño arriba (tócalo para volver a leer)
 function tutFold(m){const e=$('tut');if(e)e.classList.toggle('min',m)}
 function tutShow(){if(!tut)return;const t=tutText(),kb=document.body.classList.contains('kb');$('tutMT').textContent=tut.name||tut.L.name;$('tutMX').textContent=kb?kbText(t):t;
-  $('tutMS').textContent=tut.free?'Entrenamiento: 60 segundos, haz todos los puntos que puedas':tut.round>1?'Cambia la instrucción':'Lección '+(LES.indexOf(tut.L)+1)+' de '+LES.length;$('tutM').style.display='flex';tut.hold=true}
+  $('tutMS').textContent=tut.free?'Entrenamiento: 60 segundos, haz todos los puntos que puedas':tut.round>1?'Cambia la instrucción':tut.onb!=null?'Primeros pasos · tutorial corto':'Lección '+(LES.indexOf(tut.L)+1)+' de '+LES.length;$('tutM').style.display='flex';tut.hold=true}
 $('tutMG').addEventListener('click',e=>{e.stopPropagation();$('tutM').style.display='none';if(tut){tut.hold=false;tutFold(true)}});
 $('tutH').addEventListener('click',e=>{e.stopPropagation();const e2=$('tut');tutFold(!e2.classList.contains('min'))});
 {const _ts=tutStart;tutStart=function(...a){const r=_ts.apply(this,a);tutFold(true);tutShow();return r}}

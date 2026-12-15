@@ -461,3 +461,10 @@ body.hm .mm .mmb.y b i{font-size:calc(var(--t)*.5);margin:0}
 body.hm .mm .mmb:active,body.hm .mm .mm2 .sm:active{transform:translateY(3px) scale(.97)}
 body.hm #misb{position:fixed}
 body.hm .mm [data-go=custom],body.hm .mm [data-go=missions],body.hm .mm [data-go=career]{width:calc(var(--t)*1.4)}
+/* primeros pasos: globo que señala el botón de Tutorial */
+#onbB{position:fixed;z-index:80;display:none;flex-direction:column;gap:6px;background:#fff;color:#1a1a2e;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:13px;line-height:1.25}
+#onbB b{font-size:15px}#onbB button{align-self:flex-end;border:0;border-radius:10px;background:var(--y);font:800 13px "Baloo 2",sans-serif;padding:3px 12px;box-shadow:0 3px 0 #b3401a;cursor:pointer}
+#onbB::after{content:'';position:absolute;right:-9px;top:42px;border:10px solid transparent;border-right:0;border-left-color:#fff}
+#onbB.dn::after{right:auto;left:50%;top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:#fff}
+.onbp{animation:onbp 1s ease-in-out infinite!important;outline:3px solid #fff;outline-offset:2px}
+@keyframes onbp{50%{transform:scale(1.1)}}
