@@ -172,7 +172,12 @@ const GYM={W:[],S:[]};
    const net=new THREE.Mesh(new THREE.CylinderGeometry(.42,.26,.6,12,3,true),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true}));net.position.set(0,5.72,-s*.5);g.add(net);
    const bk=new THREE.MeshLambertMaterial({color:0x1d1f26});const v=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,4.2,6),bk);v.position.set(0,10.1,s*.25);g.add(v);
    [-1,1].forEach(k=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,4.6,5),bk);d.position.set(k*1.1,10.2,s*.6);d.rotation.z=k*.5;g.add(d)})});}
-{const _aa=applyArena;applyArena=function(){_aa();const gym=GAME!=='playa'&&ARN[arenaKey(GAME)]==='gimnasio';
+// gimnasio: igual que el coliseo, todo lo del fondo (tableros, puertas, panel rojo, gradas) se estira a lo largo para llegar
+// justo a la pared del fondo en cualquier tamaño de cancha (antes quedaba flotando por dentro en las esquinas)
+const GYMG=new THREE.Group();scene.add(GYMG);
+{const _aa=applyArena;applyArena=function(){_aa();const gym=GAME!=='playa'&&ARN[arenaKey(GAME)]==='gimnasio';PROPS.gimnasio.forEach(o=>{if(o.parent===scene)GYMG.add(o)});
+  {const bx=new THREE.Box3(),ps=new THREE.Vector3();AR_W[0].updateMatrixWorld(true);GYMG.parent.updateMatrixWorld(true);GYMG.parent.getWorldScale(ps);const endZ=Math.abs(bx.setFromObject(AR_W[0]).max.z);GYMG.scale.set(1/ps.x,1,endZ/(21.95*ps.z));
+   AR_STANDS.forEach(o=>{if(o.isInstancedMesh||o.isPoints)return;if(o.userData.z0==null){o.userData.z0=o.position.z;o.userData.sz0=o.scale.z}const f=Math.max(1,(endZ-.3)/22);o.position.z=o.userData.z0*f;o.scale.z=o.userData.sz0*f})}// las gradas llegan hasta el fondo
   GYM.W.forEach(o=>o.visible=gym);courtM.material.map=gym?WOOD:null;if(gym)courtM.material.color.set(0xe6c49a);courtM.material.needsUpdate=true;
   AR_STANDS.forEach((o,i)=>{if(!o.material||!o.material.color||o.isInstancedMesh||!o.geometry||o.geometry.type!=='BoxGeometry')return;if(o.userData.c0==null)o.userData.c0=o.material.color.getHex();o.material.color.setHex(gym?(i%2?0xb3202a:0xd02a34):o.userData.c0)});
   AR_ADS.forEach(o=>{if(o.userData.c0==null)o.userData.c0=o.material.color.getHex();o.material.color.setHex(gym?0x8f1620:o.userData.c0)});
