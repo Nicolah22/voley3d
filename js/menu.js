@@ -110,3 +110,6 @@ document.addEventListener('visibilitychange',()=>document.hidden?appPause():appR
 $('pmR').addEventListener('click',()=>{paused=false;$('pm').style.display='none';startCPU()});
 $('pmS').addEventListener('click',()=>setOpt('snd',!SND));$('pmV').addEventListener('click',()=>setOpt('vib',!VIB));
 $('pmQ').addEventListener('click',toMenu);
+
+// Opciones: al abrir una sección se cierran las demás
+document.querySelectorAll('.osec').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.osec').forEach(o=>{if(o!==d)o.open=false})}));

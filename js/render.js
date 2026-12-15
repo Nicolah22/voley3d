@@ -45,7 +45,7 @@ function render(dt){
   if(camPunch>0){camPunch=Math.max(0,camPunch-dt*4);cam.fov-=8*camPunch;cam.updateProjectionMatrix()}
   document.body.classList.toggle('cv',mode==='menu'&&SCR==='custom');
   {const hm=mode==='menu'&&SCR==='home'&&innerWidth>innerHeight&&$('ov').style.display!=='none'&&!(document.getElementById('intro')&&$('intro').style.display==='grid');if(document.body.classList.contains('hm')!==hm)document.body.classList.toggle('hm',hm);
-   if(hm){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;gsc(p.g,1);p.b.rotation.set(0,0,0);setLegs(p,-.04,-.04,.08,.08);p.g.position.y=Math.abs(Math.sin(t*1.6))*.04;p.g.rotation.set(0,Math.sin(t*.5)*.45,0);czStage(p,true);
+   if(hm){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;gsc(p.g,1);p.b.rotation.set(0,0,0);setLegs(p,-.04,-.04,.08,.08);p.g.position.y=Math.abs(Math.sin(t*1.6))*.04;p.g.rotation.set(0,homeRot+(homeDrag?0:Math.sin(t*.5)*.3),0);czStage(p,true);
      const gp=p.g.getWorldPosition(tv2);cam.fov=34;cam.updateProjectionMatrix();cam.position.set(gp.x,1.35,gp.z+5.4);cam.lookAt(gp.x,.95,gp.z);renderer.render(scene,cam);return}}
   if(mode==='menu'&&SCR==='custom'){const p=TA[0][menuSlot]||TA[0][1],t=performance.now()/1000;
     if(czTab==='win'){p.g.position.set(p.pos.x,0,p.pos.z);celebrate(p,CUS.cel||0,t,custRot)}else{gsc(p.g,1);p.b.rotation.set(0,0,0);setLegs(p,-.04,-.04,.08,.08);p.g.rotation.set(0,custRot+Math.sin(t*.7)*.35,0)}czStage(p,true);
@@ -68,6 +68,11 @@ function gInterp(){const n=gBuf.length;if(n<2)return gS.c;const delay=clamp(70+g
   const P=A.c.P.map((a,j)=>{const b=Bq.c.P[j];if(!b)return a;const o=a.map((v,k)=>k===15?b[k]:v+(b[k]-v)*f);let da=b[3]-a[3];da=Math.atan2(Math.sin(da),Math.cos(da));o[3]=a[3]+da*f;
     if(Math.hypot(b[0]-a[0],b[2]-a[2])>2.5)return b;return o});// saltos grandes (cambio de saque, reinicio) van directo
   return {P,b:A.c.b.map((v,k)=>v+(Bq.c.b[k]-v)*f)}}
+// inicio: arrastra sobre el jugador para girarlo
+let homeRot=0,homeDrag=null;
+addEventListener('pointerdown',e=>{if(!document.body.classList.contains('hm'))return;const t=e.target;if(t.closest&&t.closest('button,#pbadge,#onbB,#intro'))return;homeDrag={x:e.clientX,r:homeRot}},{passive:true});
+addEventListener('pointermove',e=>{if(homeDrag)homeRot=homeDrag.r+(e.clientX-homeDrag.x)*.012},{passive:true});
+['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,()=>{homeDrag=null},{passive:true}));
 function guestFrame(dt){
   if(!gS.c)return;const v=gS.v,me=v?v.ci:-1,p=ALL[me];
   const replay=gS.st==='replay';
