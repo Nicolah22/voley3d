@@ -43,7 +43,14 @@ function setupServe(team){
   pause=sh?0:2.4;setBall(server.hum&&server.hum.cus?server.hum.cus.ball||0:tut?(CUS.ball||0):0);
 }
 function specAdd(p,v){if(!isH(p)||tut)return;const h=p.hum,was=(h.spec||0)>=1;h.spec=Math.min(1,(h.spec||0)+v);if(!was&&h.spec>=1){sayH('⚡ ¡ESPECIAL LISTO! Toca ⚡',h);fx('s','sel')}}
-function touch(p,pose){lastTouchT=gt;lastTeam=p.team;lastP=p;cool=.22;p.hitT=.3;p.lastPose=pose||'recv';if(isH(p)){rallyHum=rallyN;p.hum.ask=0}if(isH(p))fx('v',pose==='swing'?45:18,p.hum.id);
+// el balón y el jugador se juntan en el contacto: así en partido y en la repetición se ve que lo toca
+function meetBall(p,pose){if(!B||!B.p||pose==='serve')return;const up=pose==='swing'||pose==='block'||pose==='set',dx0=B.p.x-p.pos.x,dz0=B.p.z-p.pos.z,dl=Math.hypot(dx0,dz0)||1;
+  const tx=up?p.pos.x:p.pos.x+dx0/dl*Math.min(.45,dl),tz=up?p.pos.z+(pose==='set'?0:(p.team?.25:-.25)):p.pos.z+dz0/dl*Math.min(.45,dl),ty=p.y+(up?(pose==='set'?1.85:2.0):.75);
+  let ex=B.p.x-tx,ez=B.p.z-tz,ey=B.p.y-ty;const eh=Math.hypot(ex,ez);if(eh>1.6){ex*=1.6/eh;ez*=1.6/eh}
+  const pm=.6;p.pos.x+=ex*pm;p.pos.z+=ez*pm;const sg=p.team?-1:1;if(sg*p.pos.z<.3)p.pos.z=sg*.3;// sin pasar la red
+  if(p.y>.05)p.y=Math.max(.05,p.y+clamp(ey*.5,-.45,.45));
+  B.p.x-=ex*(1-pm);B.p.z-=ez*(1-pm);if(sg*B.p.z<.2)B.p.z=sg*.2;B.p.y=Math.max(R+.05,B.p.y-ey*(p.y>.05?.5:.85))}
+function touch(p,pose){meetBall(p,pose);lastTouchT=gt;lastTeam=p.team;lastP=p;cool=.22;p.hitT=.3;p.lastPose=pose||'recv';if(isH(p)){rallyHum=rallyN;p.hum.ask=0}if(isH(p))fx('v',pose==='swing'?45:18,p.hum.id);
   fx('p',B.p.x,B.p.y,B.p.z,5,'w',2.2);fx('s',pose==='set'?'set':pose==='swing'?'tap':'rec')}
 function sendOver(from){
   T[from].forEach(p=>{if(!isH(p))p.tgt=p.base.clone()});
@@ -123,7 +130,11 @@ function cross(side,xc,yc){rallyN++;
       if(isH(p)){const ix=lx(side,p.hum.inp.x),dir=lx(side,B.to.x-xc);if(Math.abs(ix)>.35){if(Math.sign(ix)===Math.sign(dir)){tol=1.35;c=.95}else{tol=.7;c=.35}}}
       if(Math.abs(p.pos.x-xc)<tol){bl=p;ch=c;break}}
     if(bl&&B.special)ch*=.35;
-    if(bl&&Math.random()<ch){
+    const bOK=bl&&Math.random()<ch;
+    if(bl&&!bOK){const sg=side?-1:1;bl.hitT=.3;bl.lastPose='block';bl.pos.x+=(xc-bl.pos.x)*.5;fx('p',xc,yc,0,8,'w',2.2);fx('s','tap');
+      if(Math.random()<.45){launch(V(xc,yc,sg*.25),V(clamp(xc+(xc>=0?1:-1)*rnd(2.2,4),-7,7),R,sg*rnd(9.8,12)),yc+1.2,.95);lastTeam=side;lastP=bl;lastKind='block';poss=side;touches=0;cool=.15;say('¡Toque de bloqueo y afuera!');return}
+      launch(V(xc,yc,sg*.25),V(clamp(B.to.x+rnd(-1.4,1.4),-4.3,4.3),R,sg*clamp(Math.abs(B.to.z)*rnd(.7,1)+.6,1.2,8.6)),yc+.9,.85);say('Rozó el bloqueo');lastP=bl}
+    if(bOK){
       const as=1-side,asg=as?-1:1;bl.hitT=.3;bl.lastPose='block';let ts;
       if(lastPow>.6){ts=as;launch(V(xc,yc,asg*.25),V(clamp(xc+rnd(-1,1),-4.4,4.4),R,asg*rnd(.4,1.8)),yc+.05,.38);say('¡BLOQUEO! Para abajo');fx('k',.3)}
       else{ts=Math.random()<.6?side:as;const tsg=ts?-1:1;launch(V(xc,yc,tsg*.25),V(clamp(xc+rnd(-2,2),-4.2,4.2),R,tsg*rnd(1.5,5)),yc+2.8,1.3);say('Toque de bloqueo');fx('k',.12)}

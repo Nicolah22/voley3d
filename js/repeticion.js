@@ -20,7 +20,11 @@ function startReplay(){lastRepN=ptN;$('repl').textContent='REPETICIÓN';const ke
 // cámara lenta: normal hasta acercarse al momento clave, muy lenta justo en el golpe, y vuelve
 function repSpeed(){if(!rep||rep.key==null)return .5;const d=Math.abs(rep.t-rep.key);if(!rep.best)return d<.3?.3:.7;// repetición normal: corta, con un toque lento en el golpe
   return d<.45?.2:d<1?.2+(d-.45)/.55*.5:.8}
-function updReplay(dt){rep.t+=dt*repSpeed();while(rep.i<rep.fr.length-1&&rep.fr[rep.i+1].t<=rep.t)rep.i++;applyCap(rep.fr[rep.i].c,1);if(rep.t>=rep.t1)endReplay()}
+// la repetición mezcla dos fotos seguidas: el movimiento se ve continuo (sobre todo en cámara lenta) y el balón llega a la mano
+function lerpCap(A,Bc,f){const P=A.P.map((a,j)=>{const b=Bc.P[j];if(!b)return a;const o=a.map((v,k)=>k===15?b[k]:v+(b[k]-v)*f);let da=b[3]-a[3];da=Math.atan2(Math.sin(da),Math.cos(da));o[3]=a[3]+da*f;return Math.hypot(b[0]-a[0],b[2]-a[2])>2.5?b:o});
+  return {P,b:A.b.map((v,k)=>v+(Bc.b[k]-v)*f)}}
+function updReplay(dt){rep.t+=dt*repSpeed();while(rep.i<rep.fr.length-1&&rep.fr[rep.i+1].t<=rep.t)rep.i++;
+  const A=rep.fr[rep.i],Bf=rep.fr[rep.i+1];applyCap(Bf?lerpCap(A.c,Bf.c,clamp((rep.t-A.t)/Math.max(1e-4,Bf.t-A.t),0,1)):A.c,1);if(rep.t>=rep.t1)endReplay()}
 function endReplay(){if(!rep)return;rep=null;st='point';pause=.01;nextAfter=true}
 let nextAfter=false;
 function skipReplay(){if(st==='replay')endReplay()}

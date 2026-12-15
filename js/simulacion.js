@@ -20,7 +20,7 @@ function step(dt){
   if(st==='play'&&B.on)quickTick();
   if(SQ)srvSeqTick(dt);
   ball.position.copy(B.p);
-  if((st==='play'||st==='point')&&(recSkip=!recSkip)){REC.push({t:gt,c:cap()});while(REC.length&&REC[0].t<gt-4)REC.shift()}
+  if((st==='play'||st==='point')&&((recSkip=!recSkip)||gt-lastTouchT<.02)){REC.push({t:gt,c:cap()});while(REC.length&&REC[0].t<gt-4)REC.shift()}
 }
 
 // ---- choque entre compañeros: nadie se atraviesa; si dos saltan a bloquear quedan uno al lado del otro ----
