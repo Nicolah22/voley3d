@@ -152,7 +152,7 @@ const GYM={W:[],S:[]};
 const COL={W:[]};
 const HONEY=cvTex(256,256,(x,w,h)=>{x.fillStyle='#e3a95e';x.fillRect(0,0,w,h);for(let i=0;i<32;i++){x.fillStyle=i%2?'#dfa458':'#e8b066';x.fillRect(0,i*8,w,7);x.fillStyle='rgba(120,70,20,.16)';for(let k=(i*53)%96;k<w;k+=96)x.fillRect(k,i*8,1,7)}});
 HONEY.wrapS=HONEY.wrapT=THREE.RepeatWrapping;HONEY.repeat.set(5,5);
-const PANEL=cvTex(128,128,(x,w,h)=>{x.fillStyle='#d98a45';x.fillRect(0,0,w,h);x.fillStyle='rgba(90,40,10,.25)';for(let k=0;k<w;k+=32)x.fillRect(k,0,2,h);x.fillStyle='rgba(255,220,170,.12)';for(let k=8;k<w;k+=32)x.fillRect(k,0,10,h)});
+const PANEL=cvTex(128,128,(x,w,h)=>{x.fillStyle='#e39a52';x.fillRect(0,0,w,h);x.fillStyle='rgba(110,50,10,.22)';for(let k=0;k<w;k+=32)x.fillRect(k,0,2,h);x.fillStyle='rgba(255,220,170,.12)';for(let k=8;k<w;k+=32)x.fillRect(k,0,10,h)});
 PANEL.wrapS=PANEL.wrapT=THREE.RepeatWrapping;PANEL.repeat.set(12,3);
 const CURT=(c1,c2)=>cvTex(128,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);for(let i=0;i<=8;i++)g.addColorStop(i/8,i%2?c1:c2);x.fillStyle=g;x.fillRect(0,0,w,h)});
 {const add=(o,cs)=>{dAdd('coliseo',o);if(cs)CAMSIDE.push(o);return o},L=c=>new THREE.MeshLambertMaterial({color:c}),B=(w,h,d,m,x,y,z,cs)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return add(o,cs)};
@@ -165,12 +165,12 @@ const CURT=(c1,c2)=>cvTex(128,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,
  // balcón a los lados con su baranda
  [-1,1].forEach(s=>{B(1.8,.25,44,L(0xb7bcc6),s*15,5.4,0);for(let z=-21;z<=21;z+=1.2)B(.05,1,.05,steel,s*14.15,6,z);B(.08,.08,44,steel,s*14.15,6.5,0)});
  // ventanales altos con cortinas blancas
- const cw=new THREE.MeshLambertMaterial({map:CURT('#ffffff','#dcdfe6'),side:THREE.DoubleSide});
- [-1,1].forEach(s=>{for(let z=-18;z<=18;z+=6){const c=new THREE.Mesh(new THREE.PlaneGeometry(4.6,3.6),cw);c.position.set(s*15.85,8.1,z);c.rotation.y=-s*Math.PI/2;add(c);B(.14,.15,4.8,steel,s*15.85,10,z)}});
+ const cw=new THREE.MeshLambertMaterial({map:CURT('#2f9a80','#22735f'),side:THREE.DoubleSide});
+ [-1,1].forEach(s=>{for(let z=-18;z<=18;z+=6){const c=new THREE.Mesh(new THREE.PlaneGeometry(4.6,3.6),cw);c.position.set(s*15.85,8.1,z);c.rotation.y=-s*Math.PI/2;add(c);B(.14,.15,4.8,steel,s*15.85,10,z);if(z<18){B(.06,3.4,1.25,glass,s*15.9,8.1,z+3);B(.08,3.4,.08,dark,s*15.86,8.1,z+3);B(.08,.08,1.3,dark,s*15.86,8.6,z+3)}}});
  // techo en arco: lámina gris y vigas curvas de metal
- const R=16,rise=5.5,ky=rise/R;{const roof=new THREE.Mesh(new THREE.CylinderGeometry(R,R,50,28,1,true,-Math.PI/2,Math.PI),new THREE.MeshLambertMaterial({color:0x9aa0ab,side:THREE.DoubleSide}));
+ const R=16,rise=5.5,ky=rise/R;{const roof=new THREE.Mesh(new THREE.CylinderGeometry(R,R,50,28,1,true,-Math.PI/2,Math.PI),new THREE.MeshLambertMaterial({color:0xe2cfa4,emissive:0x4a3a20,side:THREE.DoubleSide}));
    roof.rotation.x=-Math.PI/2;roof.scale.set(1,1,ky);roof.position.y=10;const rg=new THREE.Group();rg.add(roof);add(rg)}
- for(let z=-22;z<=22;z+=4){const rib=new THREE.Mesh(new THREE.TorusGeometry(R-.15,.16,6,28,Math.PI),steel);rib.scale.set(1,ky,1);rib.position.set(0,10,z);add(rib);
+ for(let z=-22;z<=22;z+=4){const rib=new THREE.Mesh(new THREE.TorusGeometry(R-.2,.24,6,28,Math.PI),L(0x7a4a26));rib.scale.set(1,ky,1);rib.position.set(0,10,z);add(rib);
    const tie=new THREE.Mesh(new THREE.BoxGeometry(2*R-.4,.1,.1),steel);tie.position.set(0,10.05,z);add(tie)}
  // lámparas colgantes
  for(let z=-16;z<=16;z+=8)[-6,6].forEach(x=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,.4,10),new THREE.MeshBasicMaterial({color:0xfff6d8}));l.position.set(x,12.6,z);add(l)});
@@ -179,7 +179,9 @@ const CURT=(c1,c2)=>cvTex(128,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,
    const st=new THREE.Mesh(new THREE.BoxGeometry(14,1.3,2.2),trim);st.position.set(0,.65,1.1);g.add(st);
    const fr=new THREE.Mesh(new THREE.BoxGeometry(15,6.2,.3),L(0x8a4a22));fr.position.set(0,4.4,.05);g.add(fr);
    const cu=new THREE.Mesh(new THREE.PlaneGeometry(13.4,4.6),new THREE.MeshLambertMaterial({map:CURT('#c9b48a','#a8916a')}));cu.position.set(0,4.05,.25);g.add(cu);
-   const va=new THREE.Mesh(new THREE.PlaneGeometry(13.4,.9),new THREE.MeshLambertMaterial({map:CURT('#8a2b3a','#6e1f2c')}));va.position.set(0,6.7,.27);g.add(va);
+   const va=new THREE.Mesh(new THREE.PlaneGeometry(13.4,.9),new THREE.MeshLambertMaterial({map:CURT('#9a2a32','#7a1e26')}));va.position.set(0,6.7,.27);g.add(va);
+   {const gold=new THREE.Mesh(new THREE.BoxGeometry(13.4,.08,.04),new THREE.MeshLambertMaterial({color:0xd8b048}));gold.position.set(0,6.22,.3);g.add(gold);const rd=new THREE.MeshLambertMaterial({map:CURT('#a52a33','#7e1d25'),side:THREE.DoubleSide});[-1,1].forEach(k=>{const d=new THREE.Mesh(new THREE.PlaneGeometry(1.6,5),rd);d.position.set(k*6,4.1,.3);g.add(d)});
+    const pm=new THREE.MeshLambertMaterial({color:0xd9a060});for(let i=0;i<7;i++){const pn=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.05,.06),pm);pn.position.set(-5.85+i*1.95,.62,2.23);g.add(pn)}}
    const ck=new THREE.Mesh(new THREE.CircleGeometry(.45,20),new THREE.MeshBasicMaterial({color:0xffffff}));ck.position.set(8.8,5.8,.24);g.add(ck);
    const hd=new THREE.Mesh(new THREE.BoxGeometry(.04,.32,.02),dark);hd.position.set(8.8,5.88,.26);g.add(hd);const hm=new THREE.Mesh(new THREE.BoxGeometry(.24,.04,.02),dark);hm.position.set(8.9,5.8,.26);g.add(hm);
    [-1,1].forEach(k=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.6,1,.4),L(0xe7e7ea));sp.position.set(k*8.2,4.6,.3);g.add(sp);const dr=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.6,.15),gray);dr.position.set(k*11.5,1.3,.1);g.add(dr)});
@@ -189,12 +191,47 @@ const CURT=(c1,c2)=>cvTex(128,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,
    [-.9,.9].forEach(x=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,3,5),steel);r.position.set(x,13.6,0);g.add(r)});g.position.z=s*18;add(g,true)});
  // postes de la red rojos y acolchados
  COL.posts=[-5.3,5.3].map(x=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,1.6,12),L(0xc8202a));p.position.set(x,.8,0);p.visible=false;W.add(p);COL.W.push(p);return p})}
+// une varias geometrías en una sola malla (menos llamadas de dibujo)
+function mergeD(list){let nv=0,ni=0;list.forEach(([g])=>{nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count});
+  const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),idx=new Uint32Array(ni),v=new THREE.Vector3(),nm=new THREE.Matrix3();let ov=0,oi=0;
+  list.forEach(([g,m])=>{if(!g.attributes.normal)g.computeVertexNormals();const P=g.attributes.position,N=g.attributes.normal;nm.getNormalMatrix(m);
+    for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k).applyMatrix4(m);pos.set([v.x,v.y,v.z],(ov+k)*3);v.fromBufferAttribute(N,k).applyMatrix3(nm).normalize();nor.set([v.x,v.y,v.z],(ov+k)*3)}
+    if(g.index)for(let k=0;k<g.index.count;k++)idx[oi+k]=g.index.getX(k)+ov;else for(let k=0;k<P.count;k++)idx[oi+k]=k+ov;ov+=P.count;oi+=g.index?g.index.count:P.count});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setIndex(new THREE.BufferAttribute(idx,1));return g}
+// ---- coliseo (más detalle según las fotos de referencia): techo con correas y cruces de metal, piso brillante con reflejos
+// y rayos de sol de las ventanas, postes acolchados con franjas, pancarta en el balcón, carrito de balones y salida con letrero verde ----
+{const add=(o,cs)=>{dAdd('coliseo',o);if(cs)CAMSIDE.push(o);return o},L=c=>new THREE.MeshLambertMaterial({color:c}),steel=L(0x4a4f5a);
+ const TR=[],R=16,ky=5.5/R,yOf=x=>10+ky*Math.sqrt(Math.max(0,R*R-x*x))-.25;
+ // correas a lo largo del techo y cruces de metal entre las vigas
+ [-13,-9.5,-5.5,0,5.5,9.5,13].forEach(x=>{const o=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,44),steel);o.position.set(x,yOf(x),0);o.rotation.z=Math.atan(-ky*x/Math.sqrt(R*R-x*x)*1);o.updateMatrix();TR.push([o.geometry,o.matrix.clone()])});
+ for(let z=-22;z<22;z+=4)[[-9.5,-5.5],[-5.5,0],[0,5.5],[5.5,9.5]].forEach(([a,b])=>{const ya=yOf(a),yb=yOf(b);[[a,z,b,z+4],[a,z+4,b,z]].forEach(([x1,z1,x2,z2])=>{const y1=x1===a?ya:yb,y2=x2===a?ya:yb,dx=x2-x1,dy=y2-y1,dz=z2-z1,l=Math.hypot(dx,dy,dz);
+   const o=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,l),steel);o.position.set((x1+x2)/2,(y1+y2)/2-.05,(z1+z2)/2);o.lookAt(x2,y2-.05,z2);o.updateMatrix();TR.push([o.geometry,o.matrix.clone()])})});
+ add(new THREE.Mesh(mergeD(TR),steel));// todas las correas y cruces en una sola pieza (rinde mejor en celulares)
+ // reflejos del piso brillante (las ventanas se reflejan cerca de las paredes) y rayos de sol que entran en diagonal
+ const fade=cvTex(64,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.25,'rgba(255,255,255,1)');g.addColorStop(.75,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+   const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(.5,'rgba(0,0,0,.0)');x.globalCompositeOperation='destination-in';const m=x.createLinearGradient(0,0,0,h);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.3,'rgba(0,0,0,1)');m.addColorStop(.7,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(0,0,w,h)});
+ const refM=new THREE.MeshBasicMaterial({map:fade,transparent:true,opacity:.28,depthWrite:false,color:0xfff8ea}),sunM=new THREE.MeshBasicMaterial({map:fade,transparent:true,opacity:.2,depthWrite:false,color:0xfff0c8,blending:THREE.AdditiveBlending});
+ [-1,1].forEach(s=>{for(let z=-18;z<=18;z+=7){if(Math.abs(z)===4)continue;const r=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.6),refM);r.rotation.x=-Math.PI/2;r.position.set(s*14.6,.015,z);r.userData.base=1;add(r)}});
+ for(let z=-15;z<=15;z+=6){const r=new THREE.Mesh(new THREE.PlaneGeometry(2.2,7.5),sunM);r.rotation.x=-Math.PI/2;r.rotation.z=.55;r.position.set(-9.5,.02,z+1.5);r.userData.base=1;add(r)}
+ // pancarta negra colgada del balcón
+ {const bt=cvTex(512,128,(x,w,h)=>{x.fillStyle='#14161c';x.fillRect(0,0,w,h);x.strokeStyle='#e9e9e9';x.lineWidth=4;x.strokeRect(10,10,w-20,h-20);x.fillStyle='#f4f4f4';x.font='italic 900 78px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('¡A VOLAR!',w/2,h/2+4)});
+  const bn=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),new THREE.MeshLambertMaterial({map:bt,side:THREE.DoubleSide}));bn.position.set(-14.05,5.75,-3);bn.rotation.y=Math.PI/2;add(bn)}
+ // carrito azul con balones y unos balones sueltos en el piso
+ {const bm=cvTex(64,32,(x,w,h)=>{['#ffd23f','#2f6fd6','#ffffff','#2f6fd6','#ffd23f','#ffffff'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,i*h/6,w,h/6+1)})}),ballM=new THREE.MeshLambertMaterial({map:bm}),bg=new THREE.SphereGeometry(.21,12,9),g=new THREE.Group();
+  const bl=L(0x2f6fd6),cart=new THREE.Mesh(new THREE.BoxGeometry(1.4,.6,.9),bl);cart.position.y=.95;g.add(cart);[[-.6,-.35],[.6,-.35],[-.6,.35],[.6,.35]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.05,.7,.05),steel);l.position.set(x,.35,z);g.add(l)});
+  for(let i=0;i<6;i++){const b=new THREE.Mesh(bg,ballM);b.position.set(-.45+(i%3)*.45,1.35+(i>2?.3:0),(i>2?0:(i%2?.18:-.18)));b.rotation.set(i,i*2,0);g.add(b)}
+  g.position.set(-10.5,0,7.5);add(g);[[-9.2,6.2],[-8.6,8.4],[-11.4,9.6],[10.8,-8.2],[11.6,-7.4]].forEach(([x,z],i)=>{const b=new THREE.Mesh(bg,ballM);b.position.set(x,.21,z);b.rotation.set(i*1.3,i,0);add(b)})}
+ // letrero verde de salida sobre las puertas del fondo
+ {const ex=cvTex(64,32,(x,w,h)=>{x.fillStyle='#1fa35a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 16px sans-serif';x.textAlign='center';x.fillText('SALIDA',w/2,h/2+6)});const em=new THREE.MeshBasicMaterial({map:ex});
+  [-1,1].forEach(s=>[-11.5,11.5].forEach(x=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(.8,.4),em);o.position.set(x,2.95,s*21.6);o.rotation.y=s>0?Math.PI:0;add(o,true)}))}
+ // franjas oscuras en los postes acolchados
+ COL.posts.forEach(p=>{[.35,.8,1.25].forEach(y=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.12,12),L(0x8a1218));r.position.y=y-.8;p.add(r)})})}
 {const _aa=applyArena;applyArena=function(){_aa();const col=GAME!=='playa'&&ARN[arenaKey(GAME)]==='coliseo';
   COL.W.forEach(o=>o.visible=col);DECO.beams.forEach(c=>c.visible=false);
   if(col){floorM.material.map=HONEY;floorM.material.color.set(0xf2c58c);floorM.material.needsUpdate=true;courtM.material.map=HONEY;courtM.material.color.set(0xf2c58c);courtM.material.needsUpdate=true;lineM.color.set(0xffffff);
-    AR_W.forEach(o=>{o.material.map=PANEL;o.material.color.set(0xffffff);o.material.needsUpdate=true});
+    AR_W.forEach(o=>{o.material.map=PANEL;o.material.color.set(0xffffff);if(o.material.emissive)o.material.emissive.set(0x4a2a10);o.material.needsUpdate=true});
     [AR_STANDS,AR_ADS,AR_BAN,AR_DOTS].forEach(l=>l.forEach(o=>o.visible=false));crowdOn=false}
-  else{AR_W.forEach(o=>{if(o.material.map){o.material.map=null;o.material.needsUpdate=true}});[courtM,floorM].forEach(m=>{if(m.material.map===HONEY){m.material.map=null;m.material.needsUpdate=true}})}}}
+  else{AR_W.forEach(o=>{if(o.material.emissive)o.material.emissive.set(0);if(o.material.map){o.material.map=null;o.material.needsUpdate=true}});[courtM,floorM].forEach(m=>{if(m.material.map===HONEY){m.material.map=null;m.material.needsUpdate=true}})}}}
 
 // ---- anti-parpadeo: todo lo que va pegado al piso (líneas, franjas, calles, cebras, sombras, marcadores) se dibuja con un
 // pequeño desplazamiento de profundidad según su altura, así no pelea con el piso ni entre sí al mover la cámara ----
