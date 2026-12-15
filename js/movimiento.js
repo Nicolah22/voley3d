@@ -54,8 +54,11 @@ function updP(p,dt){
   if((st==='play'||st==='serve')&&!(st==='serve'&&server===p)){const bp=B.on?B.p:(server?server.pos:null);if(bp){const fb=Math.atan2(bp.x-p.pos.x,bp.z-p.pos.z);let d=((fb-face+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;face+=clamp(d,-1.15,1.15)}}
   if(sp>(p.idleNow?3:.6)&&p.y===0)face=Math.atan2(mv.x,mv.z);
   p.face=lerpAng(p.face,face,Math.min(1,dt*12));
-  const dive=p.dashT>0||p.recT>0,tilt=p.dashT>0?1.25:p.recT>.12?1.25:0;
-  p.b.rotation.x+=(tilt-p.b.rotation.x)*Math.min(1,dt*(tilt?22:10));
+  const dive=p.dashT>0||p.recT>0;
+  // plancha tipo "penguin dive": paso bajo con brazos al frente → se estira en el aire con la pierna de atrás arriba → cae sobre antebrazos y pecho y se desliza → se levanta
+  const dvA=p.dashT>0?1-p.dashT/.32:0,dvB=p.dashT>0?0:p.recT>0?1-p.recT/.45:0,dph=!dive?'':p.dashT>0?(dvA<.35?'lunge':'fly'):(dvB<.7?'slide':'up');
+  const tilt=dph==='lunge'?.8:dph==='fly'?1.38:dph==='slide'?1.5:dph==='up'?.35:0;
+  p.b.rotation.x+=(tilt-p.b.rotation.x)*Math.min(1,dt*(dph==='up'?12:tilt?18:10));
   if(p.powT>0){p.powT-=dt;const u=1-Math.max(0,p.powT)/.42;p.b.rotation.x=u<.25?-.55*(u/.25):u<.6?-.55+(u-.25)/.35:.45*(1-(u-.6)/.4)}
   const run=sp>.6&&p.y===0&&!dive;
   const ready=!run&&p.y===0&&!dive&&((st==='play'&&B.on)||(st==='serve'&&p!==server));
@@ -65,7 +68,8 @@ function updP(p,dt){
   p.hitT=Math.max(0,p.hitT-dt);
   let ps=poseOf(p);if(ps==='idle'){if(cheer)ps=won?'cheer':'sad';else if(ready)ps='ready'}const P=POSE[ps]||POSE.idle,k=Math.min(1,dt*18),sw=run&&ps==='idle'?Math.sin(gt*14)*.18:0;
   const lean=ps==='block'&&hum?(p.team?h.inp.x:-h.inp.x)*.38:0;
-  p.hl.position.lerp(tv.set(P[0][0]+lean,P[0][1],P[0][2]+sw),k);p.hr.position.lerp(tv.set(P[1][0]+lean,P[1][1],P[1][2]-sw),k);
+  if(dph){const H=dph==='lunge'?[.13,.72,.55]:dph==='fly'?[.12,1.3,.42]:dph==='slide'?[.2,1.32,.12]:[.2,.9,.5];p.hl.position.lerp(tv.set(-H[0],H[1],H[2]),Math.min(1,dt*20));p.hr.position.lerp(tv.set(H[0],H[1],H[2]),Math.min(1,dt*20))}
+  else{p.hl.position.lerp(tv.set(P[0][0]+lean,P[0][1],P[0][2]+sw),k);p.hr.position.lerp(tv.set(P[1][0]+lean,P[1][1],P[1][2]-sw),k);}
   // rechinar de zapatillas en piso de madera: al frenar en seco o cambiar de dirección corriendo
   {const sp=Math.hypot(mv.x,mv.z),ia=GAME!=='playa'&&/coliseo|gimnasio/.test(ARN[arenaKey(GAME)]||'');p.sqT=(p.sqT||0)-dt;
    if(ia&&p.y===0&&p.sqT<=0){const pv=p._pv||(p._pv=V(0,0,0)),dot=pv.x*mv.x+pv.z*mv.z,pl=Math.hypot(pv.x,pv.z);
@@ -73,7 +77,16 @@ function updP(p,dt){
    (p._pv||(p._pv=V(0,0,0))).set(mv.x,0,mv.z)}
   // piernas: correr, agacharse listo para recibir, encogerse en el aire y estirarse al lanzarse
   {const kl=Math.min(1,dt*16);
-   if(dive)legsTo(p,.25,.1,.15,.35,true,kl);
+   if(dive){const r=p.b.rotation.x;
+     if(dph==='lunge')legsTo(p,-.95,.5,1.25,.25,false,Math.min(1,dt*22));
+     else if(dph==='fly')legsTo(p,.15,.6,.3,1.25,true,Math.min(1,dt*20));
+     else if(dph==='slide')legsTo(p,.2,.28,1.55,1.3,true,kl);
+     else legsTo(p,-.7,-.5,1.3,1.1,false,Math.min(1,dt*14));
+     // el cuerpo gira alrededor del centro (no de los pies) para no "caerse" hacia adelante como una tabla
+     if(dph!=='lunge'&&dph!=='up'){const lift=dph==='fly'?.22*Math.sin(Math.PI*Math.min(1,(dvA-.35)/.65)):0;p.b.position.y=.1+lift}
+     p.b.position.z=-.5*Math.sin(r)}
+   else if(p.b.position.z)p.b.position.z*=Math.max(0,1-dt*12);
+   if(dive){}
    else if(p.y>0)p.vy>0?legsTo(p,-1.0,-.35,1.45,.7,true,Math.min(1,dt*20)):legsTo(p,-.45,-.3,.75,.55,true,kl);
    else if(run){const f=gt*14+p.idx,s1=Math.sin(f);legsTo(p,-.7*s1,.7*s1,.2+1.0*Math.max(0,Math.cos(f)),.2+1.0*Math.max(0,-Math.cos(f)),false,Math.min(1,dt*24))}
    else if(ready||ps==='recv')legsTo(p,-.62,-.62,1.15,1.15,false,kl);
