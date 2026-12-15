@@ -46,7 +46,7 @@ let GAME='sala';
 function setGame(gm){if(!GCFG[gm])gm='sala';GAME=gm;const pl=gm==='playa',N=GCFG[gm].N;
   CS=GCFG[gm].S;VK=Math.pow(CS,GCFG[gm].vk||-.75);DK=Math.pow(CS,.3);W.scale.set(CS,1,CS);
   TA.forEach(a=>a.forEach(p=>gsc(p.g,1)));ball.scale.set(1/CS,1,1/CS);trail.forEach(m=>m.scale.set(1/CS,1,1/CS));
-  [ARENA[4],ARENA[5]].forEach(b=>b.position.z=Math.sign(b.position.z)*13*Math.max(1,CS));[ARENA[0],ARENA[1]].forEach(b=>b.position.z=Math.sign(b.position.z)*(24+(CS-1)*26));ARENA.forEach(o=>{if(o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===14)o.position.z=Math.sign(o.position.z)*(21.95+(CS-1)*26)});[ARENA[6],ARENA[7]].forEach(b=>b.scale.z=Math.max(1,CS));
+  [ARENA[4],ARENA[5]].forEach(b=>b.position.z=Math.sign(b.position.z)*13*Math.max(1,CS));[ARENA[0],ARENA[1]].forEach(b=>b.position.z=Math.sign(b.position.z)*(24+(CS-1)*26));ARENA.forEach(o=>{if(o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===14)o.position.z=Math.sign(o.position.z)*(21.95+(CS-1)*26)});[ARENA[6],ARENA[7]].forEach(b=>b.scale.z=Math.max(1,CS));[ARENA[2],ARENA[3]].forEach(b=>b.scale.z=Math.max(1,(24+(CS-1)*26+2)/28));floorM.scale.y=Math.max(1,(24+(CS-1)*26+2)/30);// paredes de los lados tan largas como el salón (antes en 6 vs 6 quedaba un hueco en las esquinas)
   for(let t=0;t<2;t++){T[t]=TA[t].slice(0,N);TA[t].forEach((p,i)=>{const out=i>=N;p.out=out;p.g.visible=!out;if(out){p.pos.set(0,0,t?-30:30);p.g.position.copy(p.pos)}})}
   ARENA.forEach(o=>o.visible=!pl);BEACH.forEach(o=>o.visible=pl);atkL.forEach(m=>m.visible=!pl);
   floorM.material.color.set(pl?0xcfa76a:0x29a3c7);courtM.material.color.set(pl?0xe2c084:0xf2873a);lineM.color.set(pl?0x2f6fd6:0xffffff);
