@@ -42,7 +42,8 @@ function keysUI(){$('keyl').innerHTML=Object.keys(KDEF).map(a=>`<div class="kr">
   $('kbl').textContent=t;document.querySelectorAll('.kbhint').forEach(e=>e.textContent='PC: '+t)}
 $('keyl').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;rebind=b.dataset.k;keysUI()});
 $('keyr').addEventListener('click',()=>{KEYS={...KDEF};rebind=null;try{localStorage.removeItem('v3d_keys')}catch(e){}keysUI()});
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
+const typing=e=>{const t=e.target;return !!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))};// escribiendo en una caja: las teclas no son controles del juego
+addEventListener('keydown',e=>{if(typing(e))return;const k=e.key.toLowerCase();
   if(rebind){e.preventDefault();const old=KEYS[rebind],other=actOf(k);if(other&&other!==rebind)KEYS[other]=old;KEYS[rebind]=k;rebind=null;try{localStorage.setItem('v3d_keys',JSON.stringify(KEYS))}catch(err){}keysUI();return}
   if(k==='enter'&&$('ov').style.display!=='none'&&mode==='menu'&&SCR==='play'){startCPU();return}
   const a=actOf(k);if(!a)return;e.preventDefault();kbMode(true);
@@ -52,7 +53,7 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;co
   else if(a==='s1')send('k','fuerte');else if(a==='s2')send('k','suave');else if(a==='s3')send('k','globo');
   else if(a==='pause'){if($('pm').style.display==='grid')$('pmC').click();else if($('pauseB').style.display==='block')$('pauseB').click()}
   keyAxes()});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase(),a=actOf(k);if(!a)return;KD[a]=false;if(a==='hit')send('hu');keyAxes()});
+addEventListener('keyup',e=>{if(typing(e))return;const k=e.key.toLowerCase(),a=actOf(k);if(!a)return;KD[a]=false;if(a==='hit')send('hu');keyAxes()});
 addEventListener('blur',()=>{for(const a in KD){if(KD[a]&&a==='hit')send('hu');KD[a]=false}keyAxes()});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kbMode(false)},{passive:true});
 keysUI();
