@@ -35,6 +35,8 @@ const kName=k=>({' ':'Espacio',arrowup:'↑',arrowdown:'↓',arrowleft:'←',arr
 const KD={};let rebind=null;
 const actOf=k=>{for(const a in KEYS)if(KEYS[a]===k)return a;return null};
 function kbMode(on){document.body.classList.toggle('kb',on)}
+// computador sin pantalla táctil: desde el inicio se usan teclas (sin botones en pantalla); si tocan la pantalla vuelven los botones
+try{if(!(navigator.maxTouchPoints>0)&&!('ontouchstart' in window)&&!matchMedia('(any-pointer:coarse)').matches)kbMode(true)}catch(e){}
 function keyAxes(){if(!joyOn){inp.x=(KD.right?1:0)-(KD.left?1:0);inp.z=(KD.down?1:0)-(KD.up?1:0)}
   const ax=(KD.aright?1:0)-(KD.aleft?1:0),ay=(KD.adown?1:0)-(KD.aup?1:0);if(ax||ay){aimV.x=ax;aimV.y=ay;aimV.used=true}}
 function keysUI(){$('keyl').innerHTML=Object.keys(KDEF).map(a=>`<div class="kr"><span>${KLAB[a]}</span><button class="sm kb2${rebind===a?' on':''}" data-k="${a}">${rebind===a?'Presiona una tecla…':esc(kName(KEYS[a]))}</button></div>`).join('');

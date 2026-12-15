@@ -52,6 +52,12 @@ function applyView(v,dt){
   const p=ALL[v.ci];if(p){selM.visible=arrow.visible=true;selM.position.set(p.g.position.x,.03,p.g.position.z);arrow.position.set(p.g.position.x,p.g.position.y+2.35+Math.abs(Math.sin(gt*5))*.15,p.g.position.z)}
 }
 let gMeter=.5;
-function kbText(t){return t.replace(/ARRASTRA GOLPE/g,'usa '+kName(KEYS.aup)+kName(KEYS.aleft)+kName(KEYS.adown)+kName(KEYS.aright)).replace(/arrastra para apuntar/g,'apunta con '+kName(KEYS.aup)+kName(KEYS.aleft)+kName(KEYS.adown)+kName(KEYS.aright)).replace(/GOLPE/g,kName(KEYS.hit)).replace(/DASH/g,kName(KEYS.dash))}
+// textos del tutorial y ayudas en computador: los botones se cambian por las teclas ([J], [Espacio], flechas…)
+function kbText(t){const K=k=>'['+kName(KEYS[k])+']',AR=K('aup')+K('aleft')+K('adown')+K('aright');
+  return t.replace(/ARRASTRA GOLPE/g,'usa '+AR).replace(/arrastra GOLPE hacia ([←↑→↓])/g,(m,a)=>'mantén '+K('hit')+' y pulsa '+({'↑':K('aup'),'↓':K('adown'),'←':K('aleft'),'→':K('aright')})[a])
+   .replace(/GOLPE hacia ([←↑→↓])/g,(m,a)=>K('hit')+' + '+({'↑':K('aup'),'↓':K('adown'),'←':K('aleft'),'→':K('aright')})[a])
+   .replace(/y, sin soltarlo, arrastra el dedo/g,'y, sin soltarlo, apunta con '+AR).replace(/arrastra para apuntar/g,'apunta con '+AR).replace(/Arrastra sobre GOLPE/g,'Apunta con '+AR)
+   .replace(/Toca el botón ⚡ \(encima de GOLPE\)/g,'Pulsa '+K('sp')).replace(/el botón ⚡/g,'el poder ⚡ ('+K('sp')+')').replace(/\(botón SALTO\)/g,'('+K('jump')+')')
+   .replace(/GOLPE/g,K('hit')).replace(/DASH/g,K('dash')).replace(/\bSALTO\b/g,K('jump')).replace(/\bPIDE\b/g,K('ask'))}
 function setHint(t){if(document.body.classList.contains('kb')&&t)t=kbText(t);
   if(t===lastHint)return;lastHint=t;const h=$('hint');h.textContent=t;h.style.display=t?'block':'none'}
