@@ -1,6 +1,6 @@
 // ================= ESCENARIOS =================
 // Cancha: coliseo, gimnasio, noche, azotea · Playa: día, atardecer
-const ARENAS={sala:[['coliseo','Coliseo'],['gimnasio','Gimnasio'],['estadio','Estadio'],['noche','Cancha de noche'],['azotea','Azotea']],playa:[['playa','Playa de día'],['atardecer','Atardecer']]};
+const ARENAS={sala:[['coliseo','Coliseo'],['gimnasio','Gimnasio'],['estadio','Estadio'],['pabellon','Pabellón'],['noche','Cancha de noche'],['azotea','Azotea']],playa:[['playa','Playa de día'],['atardecer','Atardecer']]};
 const ARN={sala:'coliseo',playa:'playa'};try{Object.assign(ARN,JSON.parse(localStorage.getItem('v3d_arn')||'{}'))}catch(e){}
 Object.keys(ARENAS).forEach(k=>{if(!ARENAS[k].some(x=>x[0]===ARN[k]))ARN[k]=ARENAS[k][0][0]});
 const AR_W=ARENA.slice(0,4),AR_ADS=ARENA.slice(4,8),AR_DOTS=ARENA.filter(o=>o.isPoints),AR_STANDS=ARENA.slice(9).filter(o=>!(o.geometry&&o.geometry.type==='PlaneGeometry')),AR_BAN=ARENA.filter(o=>o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===14);
@@ -49,6 +49,7 @@ function applyArena(){fitProps();const pl=GAME==='playa',ak=arenaKey(GAME);let a
   const fm=floorM.material;fm.map=a==='gimnasio'?WOOD:null;fm.needsUpdate=true;
   const T_={coliseo:{fl:0xf2c58c,ct:0xf2c58c,ln:0xffffff,bg:0xe9d6bf,fn:40,ff:95,sun:.85,sc:0xfff2dc,he:.75,w:0xffffff},
     gimnasio:{fl:0xd9c0a0,ct:0xc8783a,ln:0xffffff,bg:0xc9d3e4,fn:36,ff:80,sun:.75,sc:0xffffff,he:.75,w:0xd5d8de},
+    pabellon:{fl:0x1d8a80,ct:0xd9704f,ln:0xffffff,bg:0x10142a,fn:60,ff:170,sun:.75,sc:0xfff6e8,he:.6,w:0x20274a},
     estadio:{fl:0x16324f,ct:0x2a66c9,ln:0xffffff,bg:0x070b1c,fn:50,ff:160,sun:.8,sc:0xe6eeff,he:.6,w:0x20274a},
     noche:{fl:0x262b3d,ct:0x2f6fd6,ln:0xffffff,bg:0x05070f,fn:30,ff:75,sun:.55,sc:0xc9d6ff,he:.5,w:0x20274a},
     azotea:{fl:0x8a909c,ct:0xd9503f,ln:0xffffff,bg:SKY.azotea,fg:0xff9a7a,fn:34,ff:95,sun:.95,sc:0xffc48a,he:.7,w:0x20274a},

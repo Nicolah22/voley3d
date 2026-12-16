@@ -270,13 +270,14 @@ function drawTag(p,txt,col){const c=p.tagC.getContext('2d');c.clearRect(0,0,256,
   c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,128,33);p.tagT.needsUpdate=true}
 let looksKey='';
 let gLooks=null;
-function jerseys(c0,c1){const j0=c0?c0.jersey:'#8fd3f5';let j1=c1?c1.jersey:'#ff8a7a';if(j1===j0)j1=j0==='#ff8a7a'?'#7cf29a':'#ff8a7a';if(!c1&&['#ff9a3c','#ffd23f','#ff8a7a'].includes(j0))j1='#7cf29a';const tr=typeof torRival==='function'&&torRival();if(tr&&!c1)j1=tr.col===j0?'#2b2b3a':tr.col;return [j0,j1]}
+function jerseys(c0,c1){const comp=typeof COMP!=='undefined'&&((typeof TOR!=='undefined'&&TOR.active)||(typeof LIGA!=='undefined'&&LIGA.active));const j0=comp?COMP.col:c0?c0.jersey:'#8fd3f5';let j1=c1?c1.jersey:'#ff8a7a';if(j1===j0)j1=j0==='#ff8a7a'?'#7cf29a':'#ff8a7a';if(!c1&&['#ff9a3c','#ffd23f','#ff8a7a'].includes(j0))j1='#7cf29a';const tr=typeof torRival==='function'&&torRival();if(tr&&!c1)j1=tr.col===j0?'#2b2b3a':tr.col;return [j0,j1]}
 function looksDesc(){
   if(mode==='guest')return gLooks;
   if(mode==='menu'&&!(lobby&&lobby.role==='host'))return {j:jerseys(CUS,null),pc:{[(TA[0][menuSlot]||TA[0][1]).idx]:CUS}};
   const cap=[0,1].map(t=>{const h=humansOf(t)[0];return h&&h.cus||null}),pc={};
   if(mode==='menu'){HU.forEach(h=>{if(h.active&&h.cus){const p=T[h.team][Math.min(h.slot,T[h.team].length-1)];if(p)pc[p.idx]=h.cus}})}
   else HU.forEach(h=>{if(h.active&&h.p&&h.cus)pc[h.p.idx]=h.cus});
+  const comp=typeof COMP!=='undefined'&&((typeof TOR!=='undefined'&&TOR.active)||(typeof LIGA!=='undefined'&&LIGA.active));if(comp)for(const k in pc)if(TA[0].some(p=>p.idx===+k))pc[k]={...pc[k],jersey:COMP.col};// en Torneo/Liga todo tu equipo con tu color
   return {j:jerseys(cap[0],cap[1]),pc}}
 function applyLooks(force){const d=looksDesc();if(!d)return;const key=JSON.stringify(d);if(key===looksKey&&!force)return;looksKey=key;
   if(mode==='host')netAll({t:'lk',d});

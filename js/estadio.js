@@ -36,6 +36,10 @@ PROPS.estadio=[];const BEAMS=[];
    const B=mk(bodyG),H=mk(headG),R=mk(hairG);seats.forEach((p,i)=>{B.setColorAt(i,col.set(SH[(i*7+s*3)%SH.length]));H.setColorAt(i,col.set(SKIN[i*3%SKIN.length]));R.setColorAt(i,col.set(HC[i*5%HC.length]))});
    [B,H,R].forEach(m=>{if(m.instanceColor)m.instanceColor.needsUpdate=true});
    const ry=axis==='x'?(s>0?-Math.PI/2:Math.PI/2):(s>0?Math.PI:0);ST.sets.push({g,seats,B,H,R,ry,dirty:true})});
+ ST.paint=function(c0,c1){const A=new THREE.Color(c0),Bc=new THREE.Color(c1),W=new THREE.Color('#ffffff');
+   ST.sets.forEach(S=>{S.seats.forEach((p,i)=>{const wz=S.g.position.z+p.z,mine=wz>0,base=mine?A:Bc,r=(i*37+(mine?3:11))%10;// el equipo 0 (tú) juega del lado z+
+     S.B.setColorAt(i,r<7?col.copy(base):r<9?col.copy(base).lerp(W,.45):col.set(SH[i%SH.length]));S.R.setColorAt(i,r<5?col.copy(base):col.set(HC[i*5%HC.length]))});S.B.instanceColor.needsUpdate=true;S.R.instanceColor.needsUpdate=true})};// camiseta y gorra/peluca del color de su equipo
+ ST.unpaint=function(){ST.sets.forEach((S,k)=>{const sd=k<2?(k?1:-1):(k===2?-1:1);for(let i=0;i<S.seats.length;i++){S.B.setColorAt(i,col.set(SH[(i*7+sd*3)%SH.length]));S.R.setColorAt(i,col.set(HC[i*5%HC.length]))}S.B.instanceColor.needsUpdate=true;S.R.instanceColor.needsUpdate=true})};
  ST.upd=function(dt,t){ST.acc+=dt;let low=false;try{low=QUAL==='baja'||(QUAL==='auto'&&lowQ>=1)}catch(e){}if(ST.acc<(low?.14:.05))return;ST.acc=0;const o=ST.o;
    ST.sets.forEach(S=>{if(!S.g.visible)return;const hype=crowdHype,n=low?Math.ceil(S.seats.length/2):S.seats.length;[S.B,S.H,S.R].forEach(m=>m.count=n);// calidad baja: la mitad del público
      S.seats.forEach((p,i)=>{if(i>=n)return;const hy=hype*p.k,b=Math.abs(Math.sin(t*p.f*(hy>.15?1:.22)+p.ph))*(.025+hy*.3),y=p.y+b;
@@ -48,7 +52,7 @@ PROPS.estadio=[];const BEAMS=[];
    const pan=new THREE.Mesh(new THREE.BoxGeometry(5,3.2,.5),L(0x2b3050));pan.position.set(0,26.5,0);pan.lookAt(-sx*20,0,-sz*20);g.add(pan);
    for(let a=0;a<3;a++)for(let b=0;b<4;b++){const l=new THREE.Mesh(new THREE.CircleGeometry(.42,12),new THREE.MeshBasicMaterial({color:0xfffbe8}));l.position.set(-1.6+b*1.07,-.95+a*.95,.27);pan.add(l)}
    const beam=new THREE.Mesh(new THREE.ConeGeometry(7,28,20,1,true),beamM);beam.position.set(0,26.5,0);const tgt=new THREE.Vector3(-sx*(X0+2),0,-sz*(Z0-2));g.add(beam);beam.userData.tgt=tgt;BEAMS.push(beam);
-   g.position.set(sx*(X0+TIERS*TD+3),0,sz*(Z0+TIERS*TD+3));ADD(g);if(sz)CAMSIDE.push(g)});
+   g.position.set(sx*(X0+TIERS*TD+3),0,sz*(Z0+TIERS*TD+3));ADD(g);g.userData.outdoor=1;if(sz)CAMSIDE.push(g)});
  scene.updateMatrixWorld(true);BEAMS.forEach(b=>{const wp=new THREE.Vector3();b.parent.updateMatrixWorld(true);b.getWorldPosition(wp);const d=b.userData.tgt.clone().sub(wp).normalize();b.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d);b.position.addScaledVector(d,14)});
  // ---- pantallas gigantes con el marcador, sobre las tribunas del fondo ----
  [-1,1].forEach(s=>{const c=scoreCv(),t=new THREE.CanvasTexture(c),g=new THREE.Group();const fr=new THREE.Mesh(new THREE.BoxGeometry(13,6.4,.6),L(0x15182a));g.add(fr);
@@ -57,15 +61,20 @@ PROPS.estadio=[];const BEAMS=[];
    g.position.set(0,(TIERS+1)*TH+10,s*(Z0+TIERS*TD+1));g.rotation.y=s>0?Math.PI:0;g.userData.cv=c;g.userData.tx=t;ADD(g);CAMSIDE.push(g);DECO.boards.push(g)});
  // cielo con estrellas (puntos) arriba del estadio
  {const n=300,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=rnd(30,90);pos.set([Math.cos(a)*r,rnd(28,60),Math.sin(a)*r],i*3)}
-  const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(pos,3));ADD(new THREE.Points(gg,new THREE.PointsMaterial({color:0xffffff,size:.35,fog:false})))}
+  const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(pos,3));ADD(new THREE.Points(gg,new THREE.PointsMaterial({color:0xffffff,size:.35,fog:false}))).userData.outdoor=1}
+ // ---- pabellón: calcomanías en la zona libre (marcas inventadas) y techo cerrado ----
+ {const dec=(t,bg,fg)=>{const c=cvTex(256,64,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font='italic 900 40px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)});return new THREE.MeshBasicMaterial({map:c,transparent:true,opacity:.92,depthWrite:false})};
+  [['VOLEY 3D','#e0413a','#fff',0,13.2,0],['¡SMASH!','#ffffff','#e0413a',-8.6,-12.6,Math.PI],['JUGOS PUNTO','#ff8c2a','#fff',8.6,-12.6,Math.PI],['VOLEY 3D','#e0413a','#fff',-9.8,4,Math.PI/2],['METEORO','#1f2f6b','#ffd23f',9.8,-4,-Math.PI/2]].forEach(([t,b,f,x,z,r])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),dec(t,b,f));m.rotation.set(-Math.PI/2,0,r);m.position.set(x,.013,z);m.userData.pab=1;m.userData.base=1;ADD(m)});
+  const roof=new THREE.Mesh(new THREE.PlaneGeometry(90,110),new THREE.MeshLambertMaterial({color:0x1a1f33,side:THREE.DoubleSide}));roof.rotation.x=Math.PI/2;roof.position.y=(TIERS+1)*TH+3.4;roof.userData.pab=1;ADD(roof)}
  // ---- integración ----
  CROWD.forEach(c=>c.old=true);
- const _uc=updCrowd;updCrowd=function(dt){if(estOn){crowdHype=Math.max(0,crowdHype-dt*.45);ST.upd(dt,performance.now()/1000);return}return _uc(dt)};
- let estOn=false;
- const _aa=applyArena;applyArena=function(){_aa();const a=GAME!=='playa'?ARN[arenaKey(GAME)]:'';estOn=a==='estadio';
+ const _uc=updCrowd;updCrowd=function(dt){if(estOn){if(pabOn){const k=(TA[0][0].jBase||'')+'|'+(TA[1][0].jBase||'');if(k!==paintKey){paintKey=k;ST.paint(TA[0][0].jBase||'#8fd3f5',TA[1][0].jBase||'#ff8a7a')}}crowdHype=Math.max(0,crowdHype-dt*.45);ST.upd(dt,performance.now()/1000);return}return _uc(dt)};
+ let estOn=false,pabOn=false,paintKey='';
+ const _aa=applyArena;applyArena=function(){_aa();const a=GAME!=='playa'?ARN[arenaKey(GAME)]:'';pabOn=a==='pabellon';estOn=a==='estadio'||pabOn;
    // el público viejo (de las gradas del gimnasio) solo en el gimnasio; aquí va el del estadio
    CROWD.forEach(c=>[c.bodyM,c.headM,c.hairM,c.armM].forEach(m=>{if(m)m.visible=a==='gimnasio'}));
-   if(estOn){crowdOn=true;floorM.material.map=null;floorM.material.color.set(0x16324f);floorM.material.needsUpdate=true;courtM.material.map=null;courtM.material.color.set(0x2a66c9);courtM.material.needsUpdate=true;lineM.color.set(0xffffff);
+   if(estOn){crowdOn=true;floorM.material.map=null;floorM.material.color.set(pabOn?0x1d8a80:0x16324f);floorM.material.needsUpdate=true;courtM.material.map=null;courtM.material.color.set(pabOn?0xd9704f:0x2a66c9);
+     PROPS.estadio.forEach(o=>{if(o.userData.outdoor)o.visible=!pabOn;if(o.userData.pab)o.visible=pabOn});if(!pabOn&&paintKey){paintKey='';ST.unpaint()}courtM.material.needsUpdate=true;lineM.color.set(0xffffff);
      AR_W.forEach(o=>o.visible=false);AR_STANDS.forEach(o=>o.visible=false);AR_BAN.forEach(o=>o.visible=false);AR_DOTS.forEach(o=>o.visible=false);
-     CAMSIDE.forEach(o=>{if(PROPS.estadio.includes(o))o.userData.on=true});ST.upd(1,performance.now()/1000)}
+     CAMSIDE.forEach(o=>{if(PROPS.estadio.includes(o))o.userData.on=o.userData.outdoor?!pabOn:o.userData.pab?pabOn:true});ST.upd(1,performance.now()/1000)}
    else PROPS.estadio.forEach(o=>{o.visible=false;o.userData.on=false})}}// fuera del estadio sus tribunas y esquinas no deben asomarse en otros escenarios

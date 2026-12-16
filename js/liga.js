@@ -1,7 +1,8 @@
 // ================= LIGA: temporada de 5 fechas contra 5 equipos de la CPU =================
-const LTEAMS=[{rival:'Tu equipo',e:'⭐',col:'#8fd3f5',f:0},{rival:'Tiburones',e:'🦈',col:'#3fbf7f',f:.35},{rival:'Rayos',e:'⚡',col:'#ffd23f',f:.5},
-  {rival:'Halcones',e:'🦅',col:'#9b6bff',f:.58},{rival:'Volcanes',e:'🌋',col:'#ff7a3c',f:.68},{rival:'Dragones',e:'🐉',col:'#e0413a',f:.82}];
-const LARN=['gimnasio','noche','azotea','coliseo','estadio'];
+// tú + 5 equipos al azar del grupo de equipos; la fuerza va de menor a mayor
+const LSTR=[.35,.5,.58,.68,.82];
+const LTEAMS=new Proxy({},{get(_,k){const i=+k;if(isNaN(i))return undefined;if(i===0)return {rival:'Tu equipo',e:'⭐',col:COMP.col,f:0};if(!LIGA.ids||LIGA.ids.length<5){LIGA.ids=pickTeams(5);try{lgSave()}catch(e){}}return teamFor(LIGA.ids[i-1],{f:LSTR[i-1]})}});
+const LARN=['pabellon','pabellon','pabellon','pabellon','pabellon'];
 const lgDif=f=>f<.45?'facil':f<.7?'normal':'dificil';
 let LIGA={season:1,fecha:0,tab:null,sched:null,last:null,done:false,titles:0,active:false,prev:null,cur:null};
 try{Object.assign(LIGA,JSON.parse(localStorage.getItem('v3d_liga')||'{}'));LIGA.active=false;LIGA.prev=null}catch(e){}
@@ -9,7 +10,7 @@ function lgSave(){try{const{active,prev,cur,...s}=LIGA;localStorage.setItem('v3d
 function lgNew(){const ids=[0,1,2,3,4,5],sched=[];let r=ids.slice(1);
   for(let f=0;f<5;f++){const a=[0,...r],pairs=[];for(let i=0;i<3;i++)pairs.push([a[i],a[5-i]]);sched.push(pairs);r=[r[4],...r.slice(0,4)]} // método del círculo
   const riv=P=>{const x=P.find(q=>q.includes(0));return x[0]===0?x[1]:x[0]};sched.sort((A,B)=>riv(A)-riv(B)); // de menor a mayor dificultad
-  LIGA.tab=ids.map(()=>({pj:0,pg:0,pp:0,pf:0,pc:0,pts:0}));LIGA.sched=sched;LIGA.fecha=0;LIGA.last=null;LIGA.done=false;lgSave()}
+  LIGA.ids=pickTeams(5);LIGA.tab=ids.map(()=>({pj:0,pg:0,pp:0,pf:0,pc:0,pts:0}));LIGA.sched=sched;LIGA.fecha=0;LIGA.last=null;LIGA.done=false;lgSave()}
 if(!LIGA.tab)lgNew();
 const lgRival=()=>{const p=LIGA.sched[LIGA.fecha].find(x=>x.includes(0));return p[0]===0?p[1]:p[0]};
 // el torneo pinta la camiseta del rival con torRival(): en liga devolvemos el equipo de la fecha
@@ -29,7 +30,7 @@ function lgResult(won){if(!LIGA.active||LIGA.done)return null;const me=score[LT]
   if(LIGA.fecha>=5){LIGA.done=true;LIGA.fecha=4;if(lgOrder()[0].i===0){champ=true;LIGA.titles++;PROG.st.lg=(PROG.st.lg||0)+1;PROG.coins+=400;progSave()}}
   LIGA.last.champ=champ;lgSave();return LIGA.last}
 function ligaUI(){const o=lgOrder(),L=LIGA,nm=i=>LTEAMS[i].e+' '+(i===0?'TÚ':LTEAMS[i].rival);
-  let h=`<h2>Liga · Temporada ${L.season}${L.done?' · terminada':' · Fecha '+(L.fecha+1)+' de 5'}</h2>`;
+  let h=`<h2>Liga · Temporada ${L.season}${L.done?' · terminada':' · Fecha '+(L.fecha+1)+' de 5'}</h2>`+colorPickHTML();
   h+=`<table class="lgt"><tr><th>#</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PP</th><th>Dif</th><th>Pts</th></tr>`+
     o.map((t,k)=>`<tr class="${t.i===0?'me':''}"><td>${k+1}</td><td>${nm(t.i)}</td><td>${t.pj}</td><td>${t.pg}</td><td>${t.pp}</td><td>${t.pf-t.pc>0?'+':''}${t.pf-t.pc}</td><td><b>${t.pts}</b></td></tr>`).join('')+'</table>';
   if(L.last)h+=`<p class="lgr"><b>Resultados fecha ${L.last.f+1}:</b> `+L.last.res.map(([a,b,sa,sb])=>`${nm(a)} ${sa}–${sb} ${nm(b)}`).join(' · ')+'</p>';
