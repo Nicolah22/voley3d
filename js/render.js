@@ -24,7 +24,7 @@ function render(dt){
   cam.updateProjectionMatrix();
   if(WIN&&(S!=='over'||mode==='menu'))WIN=null;
   document.body.classList.toggle('winS',!!WIN);
-  if(WIN){[selM,arrow,landM,landO,aimM].forEach(m=>m.visible=false);const t=performance.now()/1000-WIN.t0,wp=T[WIN.w].filter(p=>!p.out),lp=T[1-WIN.w].filter(p=>!p.out),sz=WIN.w?-1:1,n=wp.length,zc=sz*4.2/CS;
+  if(WIN){[selM,arrow,landM,landO,aimM,xM].forEach(m=>m.visible=false);const t=performance.now()/1000-WIN.t0,wp=T[WIN.w].filter(p=>!p.out),lp=T[1-WIN.w].filter(p=>!p.out),sz=WIN.w?-1:1,n=wp.length,zc=sz*4.2/CS;
     cam.fov=por?62:46;cam.updateProjectionMatrix();camP.lerp(tv.set(0,1.9,zc+sz*(por?7.5:5.2)/CS),Math.min(1,dt*2.5));camLook.lerp(tv2.set(0,.95,zc),Math.min(1,dt*3));
     wp.forEach((p,i)=>{const x=(i-(n-1)/2)*1.5/CS;p.g.position.x=x;p.g.position.z=zc;celebrate(p,p.look.cel||0,t+i*.37,Math.atan2(camP.x-x,camP.z-zc))});
     lp.forEach(p=>{p.g.position.set(p.pos.x,0,p.pos.z);sadPose(p,p.team?0:Math.PI)});camApply(1);renderer.render(scene,cam);return}

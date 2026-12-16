@@ -14,6 +14,9 @@ const CY=0x2ef2ff;
 const landO=ring(0x0a1030,.44,.72),setO=ring(0x0a1030,.32,.88);landO.material.opacity=.7;setO.material.opacity=.75;landO.position.y=setO.position.y=.026;
 const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,3.2,24,1,true),new THREE.MeshBasicMaterial({color:CY,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}));pillar.visible=false;scene.add(pillar);
 const landM=ring(0xffffff,.5,.64),setM=ring(CY,.4,.78),aimM=ring(0xff4d6d,.32,.5),selM=ring(0xffe14d,.48,.6);
+// X roja en el piso (multijugador): el que acaba de tocar el balón no puede volver a tocarlo
+const xM=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0xff2b2b,transparent:true,opacity:.9,depthWrite:false}),o=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthWrite:false});
+  [1,-1].forEach(k=>{const b=new THREE.Mesh(new THREE.PlaneGeometry(.26,1.7),m);b.rotation.set(-Math.PI/2,0,k*Math.PI/4);b.position.y=.004;b.renderOrder=2;xM.add(b);const s=new THREE.Mesh(new THREE.PlaneGeometry(.42,1.86),o);s.rotation.copy(b.rotation);xM.add(s)});xM.visible=false;scene.add(xM)}
 const retO=ring(0x3a0000,.3,.62),retM=ring(0xff3b3b,.36,.52),retD=ring(0xff3b3b,0,.1);retO.material.opacity=.6;retO.position.y=.027;
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.15,.3,12),new THREE.MeshBasicMaterial({color:0xffe14d}));arrow.rotation.x=Math.PI;scene.add(arrow);
 // partículas y ondas

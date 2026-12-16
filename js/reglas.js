@@ -195,8 +195,10 @@ function contacts(){
   }
   const lo=touches===0?.21:.6,hi=touches===0?1.5:2.7;
   if(!desc||B.p.y<lo||B.p.y>hi)return;
-  const r=roles.resp;let p=r&&r.team===side&&hd(r)<reach(r)?r:null;
-  if(!p)for(const q of team)if(q!==lastP&&hd(q)<(reach(q)>1.1?1.45:.7)){p=q;break}
+  const r=roles.resp;let p=r&&r.team===side&&r!==lastP&&hd(r)<reach(r)?r:null;
+  // cualquier jugador humano (menos el que acaba de tocar) puede tocarla aunque no sea "para él": si apretó GOLPE y llega, se la queda
+  for(const q of team)if(isH(q)&&q!==lastP&&q!==p&&gt-q.hum.recvT<.45&&hd(q)<reach(q)){p=q;break}
+  if(!p)for(const q of team)if(q!==lastP&&hd(q)<(isH(q)?reach(q):reach(q)>1.1?1.45:.7)){p=q;break}
   if(!p)return;
   if(touches===0)receive(p);else doSet(p);
 }

@@ -3,6 +3,7 @@ function hintFor(h){if(!h||!h.p)return '';const t=h.team;
   if(st==='serve')return serveTeam===t?(server===h.p?'GOLPE en lo verde · línea morada = efecto':'Tu equipo saca…'):'El rival va a sacar…';
   if(st==='replay')return 'Toca para saltar la repetición';
   if(st!=='play')return '';
+  if(h.noT)return 'Ya la tocaste: deja que la toque un compañero (X roja)';
   if(poss!==t)return h.mine?'¡Es tuya! Ve al círculo y toca GOLPE cuando llegue':'Bloqueo: salta en la red; joystick ← → tapa ese lado';
   if(touches===0)return h.mine?'Párate en el círculo y toca GOLPE justo cuando llegue':'Tu compañero recibe…';
   if(touches===1)return h.mine?'¡Colócala tú! Muévete con el joystick y ARRASTRA GOLPE para elegir':'Tu compañero coloca…';
@@ -10,12 +11,15 @@ function hintFor(h){if(!h||!h.p)return '';const t=h.team;
   return '';
 }
 function viewFor(h){if(!h||!h.p)return null;const t=h.team;
-  const v={h:hintFor(h),tm:t,cp:isCap(h)?1:0,ci:h.p.idx,f:FORM[t],sl:h.slot,st,sc:[score[0],score[1]],fb:st==='serve'?1:0,sk:h.serveKind,sp:r2(h.spec||0),sa:h.specArm?1:0};
+  const v=viewFor0(h);v.h=hintFor(h);return v}// la pista va después: depende de si ves la X roja
+function viewFor0(h){const t=h.team;const v={h:'',tm:t,cp:isCap(h)?1:0,ci:h.p.idx,f:FORM[t],sl:h.slot,st,sc:[score[0],score[1]],fb:st==='serve'?1:0,sk:h.serveKind,sp:r2(h.spec||0),sa:h.specArm?1:0};
   const hideFl=lastKind==='serve'&&lastSfx==='flot'&&B.t/B.T<.62;
   if(st==='play'&&B.on&&!B.dead&&B.land&&!hideFl){let pt=touches<2&&roles.pt&&roles.pt.x!=null?roles.pt:B.land,ours=t?pt.z<0:pt.z>0;
     // tutorial del flotado: el círculo se corre junto con el quiebre y termina justo donde cae
     if(tut&&tut.L.id==='flot'&&B.brk&&lastKind==='serve'&&pt===roles.pt)pt={x:roles.pt.x+B.brk*brkS(B.t/B.T),z:roles.pt.z};
-    v.lm=[r2(pt.x),r2(pt.z),ours?(h.mine?2:1):0]}
+    // multijugador: si tú acabas de tocarla, ves una X roja (no puedes tocarla dos veces seguidas)
+    const noT=(mode==='host'||mode==='guest'||humansOf(t).length>1)&&lastP===h.p&&poss===t&&lastTeam===t&&touches>0&&touches<3;h.noT=noT;
+    v.lm=[r2(pt.x),r2(pt.z),noT?3:ours?(h.mine?2:1):0]}else h.noT=false;
   if(st==='play'&&h.mine&&touches===2&&poss===t&&roles.spot){v.sm=[r2(roles.spot.x),r2(roles.spot.z)];const a=aimTarget(h);v.rt=[r2(a.x),r2(a.z)]}
   if(st==='play'&&h.mine&&poss===t&&touches===1)v.sd=1;
   if(st==='play'&&h.mine&&poss===t&&touches===2)v.ad=1;
@@ -26,9 +30,10 @@ function viewFor(h){if(!h||!h.p)return null;const t=h.team;
 let VW=null,lastHint='',uiKey='';
 let gMeterT=0;
 function applyView(v,dt){
-  if(!v){[landM,landO,setM,setO,pillar,retM,retO,retD,aimM,selM,arrow].forEach(m=>m.visible=false);setHint('');setUI('srv','display','none');setUI('chg','display','none');setUI('fbar','display','none');return}
+  if(!v){[xM,landM,landO,setM,setO,pillar,retM,retO,retD,aimM,selM,arrow].forEach(m=>m.visible=false);setHint('');setUI('srv','display','none');setUI('chg','display','none');setUI('fbar','display','none');return}
   setHint(v.h);{const p=Math.round((v.sp||0)*100);if(UIc.spP!==p||UIc.spA!==v.sa){UIc.spP=p;UIc.spA=v.sa;const b=$('bSp');b.style.setProperty('--p',p+'%');b.classList.toggle('full',p>=100);b.classList.toggle('arm',!!v.sa);const k=$('kbSp');if(k){$('kbSpF').style.width=p+'%';k.classList.toggle('full',p>=100&&!v.sa);k.classList.toggle('arm',!!v.sa);$('kbSpT').textContent=v.sa?'¡ARMADO! Remata con ['+kName(KEYS.hit)+']':p>=100?'¡LISTO! Pulsa ['+kName(KEYS.sp)+']':'METEORO '+p+'%'}}}
-  if(v.lm){landM.visible=true;landM.position.set(v.lm[0],.03,v.lm[1]);landM.material.color.set(v.lm[2]===2?CY:v.lm[2]===1?0xffffff:0xffb3a8);const s=1+Math.sin(gt*10)*.08;landM.scale.set(s,s,1);
+  xM.visible=!!(v.lm&&v.lm[2]===3);if(xM.visible){xM.position.set(v.lm[0],.032,v.lm[1]);const s=1+Math.sin(gt*8)*.07;xM.scale.set(s,1,s)}
+  if(v.lm&&v.lm[2]!==3){landM.visible=true;landM.position.set(v.lm[0],.03,v.lm[1]);landM.material.color.set(v.lm[2]===2?CY:v.lm[2]===1?0xffffff:0xffb3a8);const s=1+Math.sin(gt*10)*.08;landM.scale.set(s,s,1);
     landO.visible=v.lm[2]===2;landO.position.set(v.lm[0],.026,v.lm[1]);landO.scale.copy(landM.scale)}else landM.visible=landO.visible=false;
   if(v.sm){setM.visible=setO.visible=pillar.visible=true;setM.position.set(v.sm[0],.03,v.sm[1]);setO.position.set(v.sm[0],.026,v.sm[1]);pillar.position.set(v.sm[0],1.6,v.sm[1]);
     const k=1+Math.sin(gt*10)*.1;setM.scale.set(k,k,1);pillar.material.opacity=.14+Math.abs(Math.sin(gt*6))*.12}else setM.visible=setO.visible=pillar.visible=false;
