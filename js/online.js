@@ -132,7 +132,7 @@ function guestJoin(id,label,onBusy){if(peer)try{peer.destroy()}catch(e){}conn=nu
       try{uconn=peer.connect(id,{reliable:false,serialization:'json',metadata:{ch:'u',cid:MYCID}});uconn.on('data',guestData)}catch(e){uconn=null}renderLobby()});
     c.on('data',d=>{if(d&&d.t==='busy'){if(onBusy){onBusy();return}nstat(d.why+' Toca Salir.');return}guestData(d)});
     c.on('close',guestLost);c.on('error',()=>{});
-    clearTimeout(joinTimer);joinTimer=setTimeout(()=>{if(!c.open){if(onBusy){onBusy();return}nstat('No se pudo conectar. Revisa que la sala siga abierta y prueben en wifi.')}},onBusy?7000:15000)});
+    clearTimeout(joinTimer);joinTimer=setTimeout(()=>{if(!c.open){if(onBusy){onBusy();return}nstat('No se pudo conectar con la sala. La sala sí existe, pero la red no deja unir los celulares (pasa mucho con datos móviles). Prueben los dos en el mismo wifi, y quien creó la sala debe tener el juego abierto en pantalla.')}},onBusy?7000:15000)});
   peer.on('error',e=>{clearTimeout(joinTimer);if(onBusy&&e.type==='peer-unavailable'){onBusy();return}
     nstat(e.type==='peer-unavailable'?'No encuentro esa sala. Revisa el código y que el anfitrión la tenga abierta.':'Error de conexión ('+e.type+').')});
 }
