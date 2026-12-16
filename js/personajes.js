@@ -278,11 +278,14 @@ function looksDesc(){
   if(mode==='menu'){HU.forEach(h=>{if(h.active&&h.cus){const p=T[h.team][Math.min(h.slot,T[h.team].length-1)];if(p)pc[p.idx]=h.cus}})}
   else HU.forEach(h=>{if(h.active&&h.p&&h.cus)pc[h.p.idx]=h.cus});
   const comp=typeof COMP!=='undefined'&&((typeof TOR!=='undefined'&&TOR.active)||(typeof LIGA!=='undefined'&&LIGA.active));if(comp)for(const k in pc)if(TA[0].some(p=>p.idx===+k))pc[k]={...pc[k],jersey:COMP.col};// en Torneo/Liga todo tu equipo con tu color
-  return {j:jerseys(cap[0],cap[1]),pc}}
+  return {j:jerseys(cap[0],cap[1]),pc,uni:comp?1:0}}
 function applyLooks(force){const d=looksDesc();if(!d)return;const key=JSON.stringify(d);if(key===looksKey&&!force)return;looksKey=key;
   if(mode==='host')netAll({t:'lk',d});
+  const uni=d.uni,dk=j=>'#'+new THREE.Color(j).multiplyScalar(.42).getHexString();
   d.j.forEach((j,t)=>TA[t].forEach(p=>{const c=d.pc[p.idx];p.jBase=j;
-    drawNum(p,c?c.num:p.num0,lum(j)>.62);setLook(p,c?Object.assign({},p.def,c):p.def);
+    // en Torneo/Liga todos llevan el uniforme del equipo: camiseta lisa del color del equipo y pantaloneta a juego
+    const L=Object.assign({},p.def,c||{},uni?{top:0,pat:0,shC:dk(j)}:{});
+    drawNum(p,c?c.num:p.num0,lum(j)>.62);setLook(p,L);
     if(c){drawTag(p,c.name||'Jugador',j);p.tag.visible=true}else p.tag.visible=false}));
 }
 const ALL=[...T[0],...T[1]];ALL.forEach((p,i)=>p.idx=i);

@@ -22,9 +22,10 @@ PROPS.estadio=[];const BEAMS=[];
  const sides=[];
  [-1,1].forEach(s=>{const g=stand(XL,s,'x');g.position.set(s*X0,0,0);ADD(g);sides.push({g,s,axis:'x'})});
  [-1,1].forEach(s=>{const g=stand(ZL,s,'z');g.position.set(0,0,s*Z0);ADD(g);CAMSIDE.push(g);sides.push({g,s,axis:'z'})});
+ const CORN=[];
  // esquinas (bloques escalonados simples para cerrar el anillo)
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{const g=new THREE.Group();for(let i=0;i<TIERS;i+=2){const h=(i+2)*TH,w=TD*2;const b=new THREE.Mesh(new THREE.BoxGeometry(w+i*TD,h,w+i*TD),L(stepC[(i/2)%2]));b.position.set(sx*(i*TD/2+w/2),h/2,sz*(i*TD/2+w/2));g.add(b)}
-   g.position.set(sx*(X0+.5),0,sz*(Z0+.5));ADD(g);if(sz)CAMSIDE.push(g)});
+   g.position.set(sx*(X0+.5),0,sz*(Z0+.5));ADD(g);if(sz)CAMSIDE.push(g);CORN.push({g,sx,sz})});
  // ---- público: miles de personas, un InstancedMesh por tribuna (las del fondo se esconden con la cámara) ----
  const SH=['#ff5a7a','#3fd0ff','#ffd23f','#7cf29a','#c77dff','#ff9a3c','#ffffff','#3a6df0','#e0413a','#1b1b1b'],HC=['#1b1b1b','#6b3b1f','#f2c94c','#e0413a','#8b5cf6','#2b2b2b'],col=new THREE.Color();
  const bodyG=new THREE.SphereGeometry(.3,6,4),headG=new THREE.SphereGeometry(.27,7,5),hairG=new THREE.SphereGeometry(.285,7,3,0,Math.PI*2,0,Math.PI*.55);
@@ -36,6 +37,12 @@ PROPS.estadio=[];const BEAMS=[];
    const B=mk(bodyG),H=mk(headG),R=mk(hairG);seats.forEach((p,i)=>{B.setColorAt(i,col.set(SH[(i*7+s*3)%SH.length]));H.setColorAt(i,col.set(SKIN[i*3%SKIN.length]));R.setColorAt(i,col.set(HC[i*5%HC.length]))});
    [B,H,R].forEach(m=>{if(m.instanceColor)m.instanceColor.needsUpdate=true});
    const ry=axis==='x'?(s>0?-Math.PI/2:Math.PI/2):(s>0?Math.PI:0);ST.sets.push({g,seats,B,H,R,ry,dirty:true})});
+ // público también en las esquinas: así el estadio queda rodeado por completo
+ CORN.forEach(({g,sx,sz})=>{const seats=[];for(let i=0;i<TIERS;i+=2){const m=i+1,y=(i+2)*TH;
+     for(let u=.4;u<=m+.01;u+=.78){[[m,u],[u,m]].forEach(([a,b],k)=>{if(k&&u>m-.5)return;if(Math.random()<.07)return;seats.push({x:sx*(a+rnd(-.1,.1)),y,z:sz*(b+rnd(-.1,.1)),f:rnd(5,9),ph:rnd(0,7),k:rnd(.6,1.2)})})}}
+   const N=seats.length,mk=geo=>{const m=new THREE.InstancedMesh(geo,tmat('#ffffff'),N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;g.add(m);return m};
+   const B=mk(bodyG),H=mk(headG),R=mk(hairG);seats.forEach((p,i)=>{B.setColorAt(i,col.set(SH[(i*7)%SH.length]));H.setColorAt(i,col.set(SKIN[i*3%SKIN.length]));R.setColorAt(i,col.set(HC[i*5%HC.length]))});
+   [B,H,R].forEach(m=>{if(m.instanceColor)m.instanceColor.needsUpdate=true});ST.sets.push({g,seats,B,H,R,ry:Math.atan2(-sx,-sz),dirty:true})});
  ST.paint=function(c0,c1){const A=new THREE.Color(c0),Bc=new THREE.Color(c1),W=new THREE.Color('#ffffff');
    ST.sets.forEach(S=>{S.seats.forEach((p,i)=>{const wz=S.g.position.z+p.z,mine=wz>0,base=mine?A:Bc,r=(i*37+(mine?3:11))%10;// el equipo 0 (tú) juega del lado z+
      S.B.setColorAt(i,r<7?col.copy(base):r<9?col.copy(base).lerp(W,.45):col.set(SH[i%SH.length]));S.R.setColorAt(i,r<5?col.copy(base):col.set(HC[i*5%HC.length]))});S.B.instanceColor.needsUpdate=true;S.R.instanceColor.needsUpdate=true})};// camiseta y gorra/peluca del color de su equipo
@@ -74,7 +81,8 @@ PROPS.estadio=[];const BEAMS=[];
    // el público viejo (de las gradas del gimnasio) solo en el gimnasio; aquí va el del estadio
    CROWD.forEach(c=>[c.bodyM,c.headM,c.hairM,c.armM].forEach(m=>{if(m)m.visible=a==='gimnasio'}));
    if(estOn){crowdOn=true;floorM.material.map=null;floorM.material.color.set(pabOn?0x1d8a80:0x16324f);floorM.material.needsUpdate=true;courtM.material.map=null;courtM.material.color.set(pabOn?0xd9704f:0x2a66c9);
-     PROPS.estadio.forEach(o=>{if(o.userData.outdoor)o.visible=!pabOn;if(o.userData.pab)o.visible=pabOn});if(!pabOn&&paintKey){paintKey='';ST.unpaint()}courtM.material.needsUpdate=true;lineM.color.set(0xffffff);
+     PROPS.estadio.forEach(o=>{o.visible=o.userData.outdoor?!pabOn:o.userData.pab?pabOn:true});// todas las tribunas (también las de los lados) se ven en el estadio y el pabellón
+     if(!pabOn&&paintKey){paintKey='';ST.unpaint()}courtM.material.needsUpdate=true;lineM.color.set(0xffffff);
      AR_W.forEach(o=>o.visible=false);AR_STANDS.forEach(o=>o.visible=false);AR_BAN.forEach(o=>o.visible=false);AR_DOTS.forEach(o=>o.visible=false);
      CAMSIDE.forEach(o=>{if(PROPS.estadio.includes(o))o.userData.on=o.userData.outdoor?!pabOn:o.userData.pab?pabOn:true});ST.upd(1,performance.now()/1000)}
    else PROPS.estadio.forEach(o=>{o.visible=false;o.userData.on=false})}}// fuera del estadio sus tribunas y esquinas no deben asomarse en otros escenarios
