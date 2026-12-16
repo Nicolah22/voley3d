@@ -24,6 +24,8 @@ function sLaugh(t,pm){const out=ac.createGain();out.gain.value=.9;out.connect(sM
     g.gain.setValueAtTime(.0001,ts);g.gain.linearRampToValueAtTime(.55-i*.04,ts+.025);g.gain.exponentialRampToValueAtTime(.0001,ts+d);o.connect(g);g.connect(f1);g.connect(f2);o.start(ts);o.stop(ts+d+.05);
     sNz(ts-.03,.05,.22,'bandpass',1800,0,1.2,out)}}
 function snd(k,a){if(!SND||!ac||!sInit())return;const t=sNow()+.005;try{
+  if(k==='snap'){sNz(t,.035,.9,'highpass',2500,0,1);sOsc('sine',1800,900,t,.03,.25);return}// chasquido de dedos
+  if(k==='tstop'){sOsc('sawtooth',90,40,t+.05,.9,.18);sOsc('sine',220,55,t+.05,1.1,.3);sNz(t+.05,.8,.25,'lowpass',1200,150,1);for(let i=0;i<6;i++)sOsc('square',1200,0,t+1.3+i*.5,.02,.08);return}// el tiempo se detiene: golpe grave y tic-tac
   if(k==='jackpot'){[523,659,784,1047,1319].forEach((f,i)=>sOsc('square',f,0,t+i*.08,.14,.12));for(let i=0;i<14;i++)sOsc('triangle',1800+Math.random()*1600,0,t+.42+i*.06,.09,.09);return}// ¡jackpot!: arpegio y monedas tintineando
   if(k==='laugh'){sLaugh(t,a||1);return}
   if(k==='rec'){sOsc('sine',150,70,t,.14,.5);sNz(t,.05,.35,'lowpass',900,300)}// recepción: golpe sordo
