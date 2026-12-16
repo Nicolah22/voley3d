@@ -23,14 +23,21 @@ function sLaugh(t,pm){const out=ac.createGain();out.gain.value=.9;out.connect(sM
     const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*1.12,ts);o.frequency.exponentialRampToValueAtTime(f*.88,ts+d);
     g.gain.setValueAtTime(.0001,ts);g.gain.linearRampToValueAtTime(.55-i*.04,ts+.025);g.gain.exponentialRampToValueAtTime(.0001,ts+d);o.connect(g);g.connect(f1);g.connect(f2);o.start(ts);o.stop(ts+d+.05);
     sNz(ts-.03,.05,.22,'bandpass',1800,0,1.2,out)}}
+// coro de público: muchas voces (hombres y mujeres) con su propio vibrato, filtradas como la vocal O o E, más aire de multitud
+function sChant(t,d,v){const out=ac.createGain(),F=v==='o'?[[450,5,1],[800,6,.7],[2800,8,.15]]:[[420,5,1],[2000,7,.8],[2700,8,.3]];
+  if(v==='o'){out.gain.setValueAtTime(.0001,t);out.gain.linearRampToValueAtTime(.18,t+.5);out.gain.linearRampToValueAtTime(.6,t+d*.92);out.gain.linearRampToValueAtTime(.25,t+d)}
+  else{out.gain.setValueAtTime(.0001,t);out.gain.linearRampToValueAtTime(.7,t+.04);out.gain.exponentialRampToValueAtTime(.0001,t+d)}
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;out.connect(lp);lp.connect(sMaster);
+  const fs=F.map(([f,q,g])=>{const b=ac.createBiquadFilter(),gg=ac.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;gg.gain.value=g*2.2;b.connect(gg);gg.connect(out);return b});
+  for(let i=0;i<22;i++){const fem=i%3===0,base=(fem?250:135)*(1+(Math.random()-.5)*.16),o=ac.createOscillator(),vib=ac.createOscillator(),vg=ac.createGain(),g=ac.createGain();
+    o.type=i%2?'triangle':'sawtooth';const up=v==='o'?1.18:1;o.frequency.setValueAtTime(base*(v==='e'?1.3:1),t);o.frequency.linearRampToValueAtTime(base*up*(v==='e'?1.25:1),t+d);
+    vib.frequency.value=4.5+Math.random()*2;vg.gain.value=base*.018;vib.connect(vg);vg.connect(o.frequency);
+    g.gain.value=(i%2?.09:.035)*(.6+Math.random()*.6);o.connect(g);fs.forEach(b=>g.connect(b));
+    const st=t+Math.random()*(v==='o'?.25:.03);o.start(st);vib.start(st);o.stop(t+d+.05);vib.stop(t+d+.05)}
+  sNz(t,d,v==='o'?.35:.5,'bandpass',F[0][0]+200,F[1][0],1.5,out)}
 function snd(k,a){if(!SND||!ac||!sInit())return;const t=sNow()+.005;try{
-  if(k==='ooo'){const d=a||3,out=ac.createGain();out.gain.setValueAtTime(.0001,t);out.gain.linearRampToValueAtTime(.5,t+d*.85);out.gain.linearRampToValueAtTime(.0001,t+d);out.connect(sMaster);
-    const f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter();f1.type=f2.type='bandpass';f1.frequency.value=480;f1.Q.value=4;f2.frequency.value=820;f2.Q.value=5;f1.connect(out);f2.connect(out);
-    for(let i=0;i<9;i++){const o=ac.createOscillator();o.type='sawtooth';const f=110+i*19+Math.random()*8;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.25,t+d);o.connect(f1);o.connect(f2);o.start(t);o.stop(t+d+.05)}
-    sNz(t,d,.12,'bandpass',600,900,2,out);return}// el público: "ooooooo…" que va subiendo
-  if(k==='ole'){const out=ac.createGain();out.gain.value=1;out.connect(sMaster);const f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter();f1.type=f2.type='bandpass';f1.frequency.value=430;f1.Q.value=4;f2.frequency.value=1900;f2.Q.value=6;f1.connect(out);f2.connect(out);
-    for(let i=0;i<9;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';const f=150+i*21+Math.random()*10;o.frequency.setValueAtTime(f*1.1,t);o.frequency.exponentialRampToValueAtTime(f*.9,t+.45);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.5,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(f1);g.connect(f2);o.start(t);o.stop(t+.55)}
-    sCrowd(t+.1,.35,1.8,false);return}// "¡LE!" de todo el público
+  if(k==='ooo'){sChant(t,a||3,'o');return}// el público: "ooooooo…" que va subiendo
+  if(k==='ole'){sChant(t,.55,'e');sCrowd(t+.12,.35,1.8,false);return}// "¡LE!" de todo el público
   if(k==='snap'){sNz(t,.035,.9,'highpass',2500,0,1);sOsc('sine',1800,900,t,.03,.25);return}// chasquido de dedos
   if(k==='tstop'){sOsc('sawtooth',90,40,t+.05,.9,.18);sOsc('sine',220,55,t+.05,1.1,.3);sNz(t+.05,.8,.25,'lowpass',1200,150,1);for(let i=0;i<6;i++)sOsc('square',1200,0,t+1.3+i*.5,.02,.08);return}// el tiempo se detiene: golpe grave y tic-tac
   if(k==='jackpot'){[523,659,784,1047,1319].forEach((f,i)=>sOsc('square',f,0,t+i*.08,.14,.12));for(let i=0;i<14;i++)sOsc('triangle',1800+Math.random()*1600,0,t+.42+i*.06,.09,.09);return}// ¡jackpot!: arpegio y monedas tintineando
