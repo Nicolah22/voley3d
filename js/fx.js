@@ -24,14 +24,17 @@ const sayH=(t,h)=>fx('f',t,h?h.id:-1);
 function forMe(c){return c===-1||c===MYHID||c===100+LT}
 
 // ---- emotes: globo con emoji sobre la cabeza + gesto del jugador ----
-const EMO=['🎉','👏','😜','😠'],emoTex=EMO.map(e=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+const EMO=['🎉','👏','😜','😠','👋','67'],EMOD=[1.8,1.8,1.8,1.8,2.6,2.6],emoTex=EMO.map(e=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   x.fillStyle='#fff';x.strokeStyle='#241a30';x.lineWidth=6;x.beginPath();x.arc(64,58,50,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(52,104);x.lineTo(64,124);x.lineTo(76,104);x.fill();
-  x.font='62px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,62);const t=new THREE.CanvasTexture(c);return t});
-function emote(p,i){if(!p)return;p.emo=i;p.emoU=gt+1.8;fx('emo',p.idx,i)}
-function emoFx(idx,i){const p=ALL[idx];if(!p||!emoTex[i])return;if(mode==='guest'){p.emo=i;p.emoU=gt+1.8}
+  x.textAlign='center';x.textBaseline='middle';if(e==='67'){x.font='900 54px sans-serif';x.fillStyle='#ff4d6d';x.fillText('6',46,62);x.fillStyle='#2f6fd6';x.fillText('7',82,62)}else{x.font='62px sans-serif';x.fillText(e,64,62)}const t=new THREE.CanvasTexture(c);return t});
+const _nt={};function numTex(n,c){if(_nt[n])return _nt[n];const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.font='900 104px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='#fff';x.strokeText(n,64,70);x.fillStyle=c;x.fillText(n,64,70);return _nt[n]=new THREE.CanvasTexture(cv)}
+function emote(p,i){if(!p||!emoTex[i])return;p.emo=i;p.emoU=gt+EMOD[i];fx('emo',p.idx,i)}
+function emoFx(idx,i){const p=ALL[idx];if(!p||!emoTex[i])return;if(mode==='guest'){p.emo=i;p.emoU=gt+EMOD[i]}const dur=EMOD[i]*1000;
+  // 67: salen los números en las manos (el 6 en una y el 7 en la otra)
+  if(p.e67)p.e67.forEach(o=>o.parent&&o.parent.remove(o));p.e67=null;if(i===5)p.e67=[['6','#ff4d6d',p.hl],['7','#2f6fd6',p.hr]].map(([n,c,hd])=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:numTex(n,c),depthTest:false,transparent:true}));s.scale.set(.55,.55,.55);s.position.set(0,.42,0);s.renderOrder=9;hd.add(s);setTimeout(()=>{if(s.parent)s.parent.remove(s)},dur);return s});
   if(p.emoS){p.g.remove(p.emoS);clearTimeout(p.emoTO)}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoTex[i],depthTest:false,transparent:true}));
   s.scale.set(1.25,1.25,1.25);s.position.set(0,2.75,0);s.renderOrder=9;p.g.add(s);p.emoS=s;let t0=performance.now();
-  const up=()=>{if(p.emoS!==s)return;const k=(performance.now()-t0)/1800;if(k>=1){p.g.remove(s);p.emoS=null;return}s.position.y=2.75+Math.min(k*4,1)*.25;s.material.opacity=k>.8?(1-k)*5:1;requestAnimationFrame(up)};up()}
+  const up=()=>{if(p.emoS!==s)return;const k=(performance.now()-t0)/dur;if(k>=1){p.g.remove(s);p.emoS=null;return}s.position.y=2.75+Math.min(k*4,1)*.25;s.material.opacity=k>.8?(1-k)*5:1;requestAnimationFrame(up)};up()}
 
 // aviso grande cuando alguien se va o vuelve a una partida en línea (lo ven todos)
 function netNote(t,ok){let e=$('netN');if(!e){e=document.createElement('div');e.id='netN';document.body.appendChild(e)}e.textContent=t;e.className=ok?'ok':'';void e.offsetWidth;e.classList.add('go');try{beep(ok?660:220,.25,'sine',.15)}catch(x){}}

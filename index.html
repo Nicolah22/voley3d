@@ -13,7 +13,7 @@
 <title>Voley 3D prototipo</title>
 <meta name="claude:search" content="Juego de voleibol 3D 3 contra 3 para el navegador del celular, con personajes chibi. Se juega contra la CPU o 1 contra 1 en línea con código de sala: mover con joystick, recibir con timing, colocar eligiendo rematador, rematar cargando y apuntando, finta, bloqueo, dash y saque con minijuego. Estilo arcade parecido a juegos de voley casuales, con repeticiones y efectos.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=2612152212">
+<link rel="stylesheet" href="css/main.css?v=2612161229">
 <style>
 #ld{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 35%,#3d7be0 0%,#2648a8 45%,#141a33 100%);color:#fff;font-family:"Baloo 2",system-ui,sans-serif;transition:opacity .45s;overflow:hidden}
 #ld.out{opacity:0;pointer-events:none}
@@ -39,7 +39,7 @@ window.addEventListener('load',fin);setTimeout(fin,25000);window.__ldFin=fin})()
 <div id="hint"></div>
 <div id="metB">☄️ ¡METEORO!</div><div id="windI"></div><div id="com"></div>
 <div id="lat" style="position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:5;font-size:12px;font-weight:700;background:rgba(10,14,32,.7);padding:2px 8px;border-radius:8px;display:none"></div>
-<button id="pauseB" aria-label="Pausa">II</button><button id="emoB" aria-label="Emotes">😀</button><div id="emoBar"><button data-e="0">🎉</button><button data-e="1">👏</button><button data-e="2">😜</button><button data-e="3">😠</button></div>
+<button id="pauseB" aria-label="Pausa">II</button><button id="emoB" aria-label="Emotes">😀</button><div id="emoBar"><button data-e="0">🎉</button><button data-e="1">👏</button><button data-e="2">😜</button><button data-e="3">😠</button><button data-e="4" title="No me ves">👋</button><button data-e="5" title="67" style="font:900 19px sans-serif;color:#fff">67</button></div>
 <div id="kbl"></div>
 <div id="kbSp"><i>⚡</i><div><b id="kbSpT">METEORO</b><span class="kbB"><em id="kbSpF"></em></span></div></div>
 <div id="pm"><div class="box"><h2>Pausa</h2><p id="pmP"></p>
@@ -257,40 +257,40 @@ window.addEventListener('load',fin);setTimeout(fin,25000);window.__ldFin=fin})()
 <script>/* si algo falla, se muestra abajo para poder mandar captura */(function(){let n=0;function show(t){if(n++>2)return;let d=document.getElementById('errbar');if(!d){d=document.createElement('div');d.id='errbar';d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:99;background:#b3261e;color:#fff;font:600 12px sans-serif;padding:6px 10px;border-radius:8px;opacity:.92';d.onclick=()=>d.remove();(document.body||document.documentElement).appendChild(d)}d.textContent='⚠️ Error: '+t+' (toca para cerrar · recarga la página)'}
 window.addEventListener('error',e=>{if(e.target&&e.target.src&&e.target.tagName==='SCRIPT'){if(/peerjs/.test(e.target.src))return;show('no cargó '+e.target.src.split('/').pop());return}if(e.message)show(e.message+' · '+String(e.filename||'').split('/').pop()+':'+e.lineno)},true)})()</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/core.js?v=2612152212"></script>
-<script src="js/escena.js?v=2612152212"></script>
-<script src="js/pelo.js?v=2612152212"></script>
-<script src="js/personajes.js?v=2612152212"></script>
-<script src="js/publico.js?v=2612152212"></script>
-<script src="js/potencia.js?v=2612152212"></script>
-<script src="js/ambiente.js?v=2612152212"></script>
-<script src="js/escenarios.js?v=2612152212"></script>
-<script src="js/decorado.js?v=2612152212"></script>
-<script src="js/modelos.js?v=2612152212"></script>
-<script src="js/estadio.js?v=2612152212"></script>
-<script src="js/balon-efectos.js?v=2612152212"></script>
-<script src="js/balones.js?v=2612152212"></script>
-<script src="js/estado.js?v=2612152212"></script>
-<script src="js/fx.js?v=2612152212"></script>
-<script src="js/sonido.js?v=2612152212"></script>
-<script src="js/reglas.js?v=2612152212"></script>
-<script src="js/controles.js?v=2612152212"></script>
-<script src="js/tutorial.js?v=2612152212"></script>
-<script src="js/movimiento.js?v=2612152212"></script>
-<script src="js/repeticion.js?v=2612152212"></script>
-<script src="js/simulacion.js?v=2612152212"></script>
-<script src="js/vista.js?v=2612152212"></script>
-<script src="js/render.js?v=2612152212"></script>
-<script src="js/menu.js?v=2612152212"></script>
-<script src="js/personalizar.js?v=2612152212"></script>
-<script src="js/progreso.js?v=2612152212"></script>
-<script src="js/modos.js?v=2612152212"></script>
-<script src="js/torneo.js?v=2612152212"></script>
-<script src="js/liga.js?v=2612152212"></script>
-<script src="js/online.js?v=2612152212"></script>
-<script src="js/entrada.js?v=2612152212"></script>
-<script src="js/ajustes.js?v=2612152212"></script>
+<script src="js/core.js?v=2612161229"></script>
+<script src="js/escena.js?v=2612161229"></script>
+<script src="js/pelo.js?v=2612161229"></script>
+<script src="js/personajes.js?v=2612161229"></script>
+<script src="js/publico.js?v=2612161229"></script>
+<script src="js/potencia.js?v=2612161229"></script>
+<script src="js/ambiente.js?v=2612161229"></script>
+<script src="js/escenarios.js?v=2612161229"></script>
+<script src="js/decorado.js?v=2612161229"></script>
+<script src="js/modelos.js?v=2612161229"></script>
+<script src="js/estadio.js?v=2612161229"></script>
+<script src="js/balon-efectos.js?v=2612161229"></script>
+<script src="js/balones.js?v=2612161229"></script>
+<script src="js/estado.js?v=2612161229"></script>
+<script src="js/fx.js?v=2612161229"></script>
+<script src="js/sonido.js?v=2612161229"></script>
+<script src="js/reglas.js?v=2612161229"></script>
+<script src="js/controles.js?v=2612161229"></script>
+<script src="js/tutorial.js?v=2612161229"></script>
+<script src="js/movimiento.js?v=2612161229"></script>
+<script src="js/repeticion.js?v=2612161229"></script>
+<script src="js/simulacion.js?v=2612161229"></script>
+<script src="js/vista.js?v=2612161229"></script>
+<script src="js/render.js?v=2612161229"></script>
+<script src="js/menu.js?v=2612161229"></script>
+<script src="js/personalizar.js?v=2612161229"></script>
+<script src="js/progreso.js?v=2612161229"></script>
+<script src="js/modos.js?v=2612161229"></script>
+<script src="js/torneo.js?v=2612161229"></script>
+<script src="js/liga.js?v=2612161229"></script>
+<script src="js/online.js?v=2612161229"></script>
+<script src="js/entrada.js?v=2612161229"></script>
+<script src="js/ajustes.js?v=2612161229"></script>
 <script>/* modo en línea: PeerJS se carga aparte para no trabar el juego; prueba dos servidores */(function(){var U=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],i=0;function go(){if(window.Peer||i>=U.length)return;var s=document.createElement('script');s.src=U[i++];s.async=true;s.onerror=go;document.head.appendChild(s)}window.loadPeer=go;go()})();</script>
-<script src="js/main.js?v=2612152212"></script>
+<script src="js/main.js?v=2612161229"></script>
 </body>
 </html>

@@ -170,7 +170,7 @@ function landed(){
    if(nm&&nm===lastBestNm)sc-=1.2;if(teamHas(w))sc+=.3;sc+=Math.random()*.6;
    ptInfo={sc,name:nm,n:ptN,key:hlType==='Ace'?gt-.3:lastTouchT}}
   fx('s','pt',w);if(hlType)fx('s','hl');if(PRESS)fx('s','roar',PRESS===2?1:.7);comPoint(w,inb,B.special);
-  if(!tut&&Math.random()<.3){const cw=T[w].filter(p=>!isH(p)),cl=T[1-w].filter(p=>!isH(p));if(Math.random()<.6&&cw.length)emote(cw[Math.random()*cw.length|0],Math.random()<.75?0:2);else if(cl.length&&!teamHas(w))emote(cl[Math.random()*cl.length|0],3)}
+  if(!tut&&Math.random()<.3){const cw=T[w].filter(p=>!isH(p)),cl=T[1-w].filter(p=>!isH(p));if(Math.random()<.6&&cw.length)emote(cw[Math.random()*cw.length|0],[0,0,0,2,4,5][Math.random()*6|0]);else if(cl.length&&!teamHas(w))emote(cl[Math.random()*cl.length|0],3)}
   st='point';pause=hlType?.8:1.7;nextW=w;
 }
 function afterPoint(){const w=nextW;
