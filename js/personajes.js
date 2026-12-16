@@ -5,7 +5,7 @@ const BSTY=['Sin barba','Barba completa','Bigote','Chivo','Barba de 3 días','Pa
 const ACC_FACE=[6,7,23,25,32,33,38,39],ACC_BODY=[5,19,20,21,34,35,36],ACC_GONE=[37],ACC_HEAD=ASTY.map((_,i)=>i).filter(i=>i&&!ACC_FACE.includes(i)&&!ACC_BODY.includes(i));
 // un accesorio guardado en el espacio equivocado (versiones viejas) se pasa a su espacio
 function normAcc(L){if(ACC_GONE.includes(L.acc))L.acc=0;if(ACC_GONE.includes(L.accB))L.accB=0;if(ACC_GONE.includes(L.accF))L.accF=0;const a=L.acc||0;if(ACC_FACE.includes(a)){if(!L.accF){L.accF=a;L.accFC=L.accFC||L.accC}L.acc=0}else if(ACC_BODY.includes(a)){if(!L.accB){L.accB=a;L.accBC=L.accBC||L.accC}L.acc=0}return L}
-const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro','No me ves','67','A dormir','Carcajada','Corona','Trono','Jackpot'];
+const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro','No me ves','67','A dormir','Carcajada','Corona','Trono','Jackpot','Baile urbano'];
 const TOPS=['Camiseta','Sin mangas','Manga larga','Buzo con capucha','Chaqueta reflectiva'],BOTS=['Short','Pantalón','Falda','Bermuda','Licra','Short con franja'],KNEE=['Sin rodilleras','Rodilleras','Rodilleras largas'],SOCK=['Medias cortas','Medias largas','Medias con franja'];
 const LDEF={accF:0,accB:0,accFC:'#1b1b1b',accBC:'#e0413a',beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0,knee:0,kneeC:'#1b1b1b',sock:0,sockC:'#f4f4f4'};
 // sombreado tipo caricatura (3 tonos) y contorno negro
@@ -257,12 +257,18 @@ function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12)p.celKind
   else if(k===10){const d=Math.min(1,(t%4)/.8),b=s(t*5);y=d>=1?Math.abs(b)*.05:0;rx=-.06;L=[-.46,.58,-.02];R=d>=1&&(t%4)>1.6?[.3,1.9+.06*b,.08]:[.46,.58,-.02];p.celFaceU=performance.now()/1000+.15;p.celFace='h';celCrown(p,d,t)}// corona: le cae en la cabeza y levanta el puño
   else if(k===11){L=[-.17,.78,.42];R=[.17,.78,.42];celThrone(p,t)}// trono: sentado leyendo un libro
   else if(k===12){const ph=t%4.2,win=ph>1.7,b=s(t*8);y=win?Math.abs(b)*.12:0;L=win?[-.38,1.8+.08*b,.08]:[-.42,.72,.1];R=win?[.38,1.8-.08*b,.08]:[.42,.72,.1];p.celFaceU=performance.now()/1000+.15;p.celFace=win?'h':'n';celJack(p,ph)}// jackpot en la cabeza
+  else if(k===13){const ph=t%4.4,P=Math.PI;let LG;// baile urbano: patadas, rebote en cuclillas, running man y bajada a la rodilla
+    if(ph<1.2){const a=s(ph*P*4);LG=[-1.2*Math.max(0,a),-1.2*Math.max(0,-a),.2,.2];y=Math.abs(a)*.08;ry=face+s(ph*P*2)*.65;L=[-.42,.85+.3*a,.25];R=[.42,.85-.3*a,.25]}
+    else if(ph<2.4){const b=Math.abs(s(ph*P*4)),a=s(ph*P*2);LG=[-.8-b*.25,-.8-b*.25,1.4+b*.4,1.4+b*.4];ry=face+a*.55;rx=.12;L=[-.2,1.0,.45+Math.max(0,a)*.25];R=[.2,1.0,.45+Math.max(0,-a)*.25]}
+    else if(ph<3.4){const a=s(ph*P*5);LG=[-.75*a,.75*a,.55+.3*Math.max(0,a),.55+.3*Math.max(0,-a)];y=Math.abs(a)*.08;rx=-.05;L=[-.4,.9-.35*a,.2+.2*a];R=[.4,.9+.35*a,.2-.2*a]}
+    else{const d=Math.min(1,(ph-3.4)/.25);LG=[-1.45*d,.35*d,1.55*d,2.0*d];rx=.1*d;L=[-.3,.75,.4];R=[.3,.9+d*1.0,.15]}
+    p.celLegs=LG}
   if(k!==4)gsc(g,1);
   if(k===2){const ph=(t%1.5)/1.5,j=ph<.7?ph/.7:1,a=j<1?-j*Math.PI*2:0,c=.75;y=j<1?s(j*Math.PI)*1.3:0;
     L=[-.3,j<1?1.0:.75,.25];R=[.3,j<1?1.0:.75,.25];g.rotation.set(0,ry,0);p.b.rotation.set(a,0,0);
     _cv.set(0,c*Math.cos(a),c*Math.sin(a)).applyAxisAngle(_up,ry);g.position.set(bx,y+c-_cv.y,bz);g.position.x-=_cv.x;g.position.z-=_cv.z;g.userData.cx=bx;g.userData.cz=bz}
   else{const cx=g.userData.cx!=null?g.userData.cx:bx,cz=g.userData.cz!=null?g.userData.cz:bz;g.userData.cx=g.userData.cz=null;g.position.set(cx,y,cz);g.rotation.set(0,ry,0);p.b.rotation.set(rx,0,rz)}
-  {const air=g.position.y>.08;k===11?setLegs(p,-1.45,-1.45,1.45,1.45):air?setLegs(p,-.7,-.45,1.2,.9,true):k===3?setLegs(p,-.25*Math.sin(t*6),.25*Math.sin(t*6),.3,.3):k===4?setLegs(p,-.35,.35,.5,.5):setLegs(p,-.04,-.04,.08,.08)}
+  {const air=g.position.y>.08;k===13&&p.celLegs?setLegs(p,...p.celLegs):k===11?setLegs(p,-1.45,-1.45,1.45,1.45):air?setLegs(p,-.7,-.45,1.2,.9,true):k===3?setLegs(p,-.25*Math.sin(t*6),.25*Math.sin(t*6),.3,.3):k===4?setLegs(p,-.35,.35,.5,.5):setLegs(p,-.04,-.04,.08,.08)}
   p.hl.position.set(...L);p.hr.position.set(...R)}
 function sadPose(p,face){p.g.rotation.set(0,face,0);p.b.rotation.set(.22,0,0);setLegs(p,-.15,-.15,.35,.35);p.g.position.y=0;gsc(p.g,1);p.hl.position.set(-.33,.5,.15);p.hr.position.set(.33,.5,.15)}
 // ---- cara: ojos grandes, cachetes y expresiones ----
