@@ -10,6 +10,8 @@ function hintFor(h){if(!h||!h.p)return '';const t=h.team;
   if(touches===2)return h.mine?'Mantén GOLPE y arrastra para apuntar: el salto sale solo':'Remata tu compañero…';
   return '';
 }
+// modo Pro: el círculo va debajo del balón (no dice dónde cae). En línea manda lo que eligió quien creó la sala
+const astPro=()=>!tut&&(mode==='host'?RAST:AST)==='pro';
 function viewFor(h){if(!h||!h.p)return null;const t=h.team;
   const v=viewFor0(h);v.h=hintFor(h);return v}// la pista va después: depende de si ves la X roja
 function viewFor0(h){const t=h.team;const v={h:'',tm:t,cp:isCap(h)?1:0,ci:h.p.idx,f:FORM[t],sl:h.slot,st,sc:[score[0],score[1]],fb:st==='serve'?1:0,sk:h.serveKind,sp:r2(h.spec||0),sa:h.specArm?1:0};
@@ -19,7 +21,8 @@ function viewFor0(h){const t=h.team;const v={h:'',tm:t,cp:isCap(h)?1:0,ci:h.p.id
     if(tut&&tut.L.id==='flot'&&B.brk&&lastKind==='serve'&&pt===roles.pt)pt={x:roles.pt.x+B.brk*brkS(B.t/B.T),z:roles.pt.z};
     // multijugador: si tú acabas de tocarla, ves una X roja (no puedes tocarla dos veces seguidas)
     const noT=(mode==='host'||mode==='guest'||humansOf(t).length>1)&&lastP===h.p&&poss===t&&lastTeam===t&&touches>0&&touches<3;h.noT=noT;
-    v.lm=[r2(pt.x),r2(pt.z),noT?3:ours?(h.mine?2:1):0]}else h.noT=false;
+    if(astPro()&&!noT){pt=B.p;ours=t?B.land.z<0:B.land.z>0}
+    v.lm=[r2(pt.x),r2(pt.z),noT?3:ours?(h.mine?2:1):0,astPro()?r2(B.p.y):-1]}else h.noT=false;
   if(st==='play'&&h.mine&&touches===2&&poss===t&&roles.spot){v.sm=[r2(roles.spot.x),r2(roles.spot.z)];const a=aimTarget(h);v.rt=[r2(a.x),r2(a.z)]}
   if(st==='play'&&h.mine&&poss===t&&touches===1)v.sd=1;
   if(st==='play'&&h.mine&&poss===t&&touches===2)v.ad=1;
@@ -33,8 +36,8 @@ function applyView(v,dt){
   if(!v){[xM,landM,landO,setM,setO,pillar,retM,retO,retD,aimM,selM,arrow].forEach(m=>m.visible=false);setHint('');setUI('srv','display','none');setUI('chg','display','none');setUI('fbar','display','none');return}
   setHint(v.h);{const p=Math.round((v.sp||0)*100);if(UIc.spP!==p||UIc.spA!==v.sa){UIc.spP=p;UIc.spA=v.sa;const b=$('bSp');b.style.setProperty('--p',p+'%');b.classList.toggle('full',p>=100);b.classList.toggle('arm',!!v.sa);const k=$('kbSp');if(k){$('kbSpF').style.width=p+'%';k.classList.toggle('full',p>=100&&!v.sa);k.classList.toggle('arm',!!v.sa);$('kbSpT').textContent=v.sa?'¡ARMADO! Remata con ['+kName(KEYS.hit)+']':p>=100?'¡LISTO! Pulsa ['+kName(KEYS.sp)+']':'METEORO '+p+'%'}}}
   xM.visible=!!(v.lm&&v.lm[2]===3);if(xM.visible){xM.position.set(v.lm[0],.032,v.lm[1]);const s=1+Math.sin(gt*8)*.07;xM.scale.set(s,1,s)}
-  if(v.lm&&v.lm[2]!==3){landM.visible=true;landM.position.set(v.lm[0],.03,v.lm[1]);landM.material.color.set(v.lm[2]===2?CY:v.lm[2]===1?0xffffff:0xffb3a8);const s=1+Math.sin(gt*10)*.08;landM.scale.set(s,s,1);
-    landO.visible=v.lm[2]===2;landO.position.set(v.lm[0],.026,v.lm[1]);landO.scale.copy(landM.scale)}else landM.visible=landO.visible=false;
+  if(v.lm&&v.lm[2]!==3){landM.visible=true;landM.position.set(v.lm[0],.03,v.lm[1]);landM.material.color.set(v.lm[2]===2?CY:v.lm[2]===1?0xffffff:0xffb3a8);const hy=v.lm[3]!=null&&v.lm[3]>=0?v.lm[3]:-1,s=hy>=0?.8+Math.min(1.6,hy*.16):1+Math.sin(gt*10)*.08;landM.scale.set(s,s,1);landM.material.opacity=hy>=0?Math.max(.6,1-hy*.05):1;landM.material.transparent=true;if(hy>=0){const bp=new THREE.Vector3();ball.getWorldPosition(bp);const pp=landM.parent?landM.parent.worldToLocal(bp):bp;landM.position.x=pp.x;landM.position.z=pp.z}// Pro: pegado al balón que se ve (suave también para los invitados)
+    landO.visible=v.lm[2]===2;landO.position.set(landM.position.x,.026,landM.position.z);landO.scale.copy(landM.scale)}else landM.visible=landO.visible=false;
   if(v.sm){setM.visible=setO.visible=pillar.visible=true;setM.position.set(v.sm[0],.03,v.sm[1]);setO.position.set(v.sm[0],.026,v.sm[1]);pillar.position.set(v.sm[0],1.6,v.sm[1]);
     const k=1+Math.sin(gt*10)*.1;setM.scale.set(k,k,1);pillar.material.opacity=.14+Math.abs(Math.sin(gt*6))*.12}else setM.visible=setO.visible=pillar.visible=false;
   if(v.rt){[retM,retO,retD].forEach(m=>{m.visible=true;m.position.x=v.rt[0];m.position.z=v.rt[1]})}else retM.visible=retO.visible=retD.visible=false;

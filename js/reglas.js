@@ -212,7 +212,7 @@ function receive(p){
   if(sfx)dev+=.5;
   if(hasT&&!hum)dev*=dif(side).dev||1; // tus compañeros pasan más limpio
   const met=B.special;if(met)dev+=1.3;
-  if(hum){perf=gt-h.recvT<.45;if(perf){dev=.15;STAT[p.idx].rp++;specAdd(p,.2);if(!tut)sayH('¡Recepción perfecta! Colocada limpia',h);fx('p',B.p.x,B.p.y,B.p.z,10,'c',3)}
+  if(hum){perf=gt-h.recvT<.45;if(perf){dev=.15;STAT[p.idx].rp++;specAdd(p,astPro()?.32:.2);if(!tut)sayH('¡Recepción perfecta! Colocada limpia',h);fx('p',B.p.x,B.p.y,B.p.z,10,'c',3)}
     else{dev+=.9;if((lastKind==='spike'&&lastPow>.6||sfx)&&Math.random()<(met?.65:.3))shank=true}
     if(tut)tutRecv(perf,h.recvT>(B.lt||0),p.dashT>0||p.recT>0)}
   if(WXK==='lluvia'&&!tut){dev+=.35;if(!perf&&Math.random()<.12){shank=true;if(hum)sayH('¡Resbaló con la lluvia!',h)}}

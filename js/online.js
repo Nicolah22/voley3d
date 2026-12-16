@@ -16,12 +16,12 @@ const maxPer=()=>NOF(menuGame);
 // ---- sala de espera (pantalla completa) ----
 let LOBPS=[],LOBG={g:'sala',fm:[3,15]};
 function lobbyList(){return HU.filter(h=>h.active).map(h=>({id:h.id,n:h.cus&&h.cus.name||'Jugador',t:h.team,s:h.slot,f:h.form,cap:isCap(h)?1:0,rd:h.local||h.ready?1:0,j:h.cus&&h.cus.jersey||'',nu:h.cus?h.cus.num:'',hs:h.local?1:0}))}
-function lobbyChanged(){if(!lobby||lobby.role!=='host'){return}LOBPS=lobbyList();LOBG={g:menuGame,fm:[fmt.n,fmt.pts],sv:SRVM,tm:TORM?1:0};
-  netAll({t:'lob',ps:LOBPS,g:menuGame,fm:LOBG.fm,sv:SRVM,tm:TORM?1:0,code:lobby.code,qm:lobby.qm?1:0});renderLobby();looksKey=''}
+function lobbyChanged(){if(!lobby||lobby.role!=='host'){return}LOBPS=lobbyList();LOBG={g:menuGame,fm:[fmt.n,fmt.pts],sv:SRVM,tm:TORM?1:0,ra:RAST};
+  netAll({t:'lob',ps:LOBPS,g:menuGame,fm:LOBG.fm,sv:SRVM,tm:TORM?1:0,ra:RAST,code:lobby.code,qm:lobby.qm?1:0});renderLobby();looksKey=''}
 const fmtTxt=fm=>fm[0]===1?'1 set a '+fm[1]:'3 sets a '+fm[1];
 function renderLobby(){if(!lobby)return;const me=LOBPS.find(p=>p.id===MYHID),pl=LOBG.g==='playa',mx=NOF(LOBG.g),F=FORMS[FL(LOBG.g)[0]];
   $('rTitle').textContent=lobby.qm?'Partida rápida':'Partida personalizada';
-  $('rMode').textContent=(GCFG[LOBG.g]||GCFG.sala).n+(LOBG.tm?'':' · '+fmtTxt(LOBG.fm))+(LOBG.sv==='real'?' · rotación real':'')+(LOBG.tm?' · 🏆 Torneo vs CPU':'');
+  $('rMode').textContent=(GCFG[LOBG.g]||GCFG.sala).n+(LOBG.tm?'':' · '+fmtTxt(LOBG.fm))+(LOBG.sv==='real'?' · rotación real':'')+(LOBG.tm?' · 🏆 Torneo vs CPU':'')+(LOBG.ra==='pro'?' · 🎯 Recepción Pro':'');
   $('rCode').textContent=lobby.qm?'—':(lobby.code||'····');$('rCopy').style.visibility=$('rShare').style.visibility=lobby.qm?'hidden':'visible';
   $('rCount').textContent=LOBPS.length+'/'+mx*2;
   $('rList').innerHTML=[0,1].map(t=>{const ps=LOBPS.filter(p=>p.t===t),capF=(ps.find(q=>q.cap)||{}).f;
@@ -136,7 +136,7 @@ function guestData(d){if(!d||!d.t)return;lastRx=performance.now();
   if(d.t==='note'){nstat(d.m);return}
   if(d.t==='pong'){pingMs=Math.round(performance.now()-d.ts);if(st==='menu'||mode!=='guest')renderLobby();return}
   if(d.t==='hi'){MYHID=d.hid;LT=d.team;return}
-  if(d.t==='lob'){LOBPS=d.ps;LOBG={g:d.g||'sala',fm:d.fm||[3,15],sv:d.sv,tm:d.tm};const me=d.ps.find(p=>p.id===MYHID);if(me)LT=me.t;if(d.g&&d.g!==menuGame){fromHost=true;pickGame(d.g);fromHost=false}if(lobby&&d.code&&!lobby.qm)lobby.code=d.code;renderLobby();return}
+  if(d.t==='lob'){LOBPS=d.ps;LOBG={g:d.g||'sala',fm:d.fm||[3,15],sv:d.sv,tm:d.tm,ra:d.ra};const me=d.ps.find(p=>p.id===MYHID);if(me)LT=me.t;if(d.g&&d.g!==menuGame){fromHost=true;pickGame(d.g);fromHost=false}if(lobby&&d.code&&!lobby.qm)lobby.code=d.code;renderLobby();return}
   if(d.t==='lk'){gLooks=d.d;looksKey='';return}
   if(d.t==='s'){if(d.n<=gSnapN)return;gSnapN=d.n;{const cf=d.cf||[],fa=d.fa||[];ALL.forEach(p=>{p.cfull=cf.includes(p.idx);p.farm=fa.includes(p.idx)})}if(d.bl!=null)setBall(d.bl);if(d.wx&&(d.wx[0]!==WXK||d.wx[1]!==WIND)){const ch=d.wx[0]!==WXK;WXK=d.wx[0];WIND=d.wx[1];if(ch)applyArena();updWindUI();$('windI').style.display=WXK==='viento'?'block':'none'}if(d.gm&&d.gm!==GAME)setGame(d.gm);if(d.ar&&d.ar!==ARN[arenaKey(GAME)]){ARN[arenaKey(GAME)]=d.ar;applyArena()}if(d.bf!=null&&!!d.bf!==BFLIP){BFLIP=!!d.bf;applyArena()}gS.c=d.c;gBufPush(d.c);gS.st=d.st;gS.sc=d.sc;gS.ss=d.ss||[0,0];gS.sn=d.sn||1;gS.mn=d.mn||1;gS.v=d.v;if(d.v)LT=d.v.tm;
     if(d.bt){const b=d.bt,same=GB.on&&Math.abs(GB.from.x-b[0])<.01&&Math.abs(GB.from.z-b[2])<.01&&Math.abs(GB.T-b[7])<.01,tt=b[8]+(pingMs||60)/2000;
@@ -162,8 +162,8 @@ $('mk').addEventListener('click',()=>{if(!netOK())return;scr('create')});
 $('mkGo').addEventListener('click',()=>{if(!netOK())return;initAudio();hostSetup(newCode(),false)});
 $('mkBack').addEventListener('click',()=>scr('online'));
 // sala normal: se crea al instante con los ajustes de siempre
-$('mkN').addEventListener('click',()=>{if(!netOK())return;initAudio();const c=s=>{const b=document.querySelector(s);if(b)b.click()};c('#modes [data-g=sala]');c('#opts2 [data-m="3-15"]');c('#opts3 [data-sv=turnos]');c('#owx [data-wx=sol]');c('#otype [data-ty="0"]');hostSetup(newCode(),false)});
-$('mkRst').addEventListener('click',()=>{const c=s=>{const b=document.querySelector(s);if(b)b.click()};c('#modes [data-g=sala]');c('#opts2 [data-m="3-15"]');c('#opts3 [data-sv=turnos]');c('#owx [data-wx=sol]');c('#otype [data-ty="0"]');nstat('Valores restablecidos')});
+$('mkN').addEventListener('click',()=>{if(!netOK())return;initAudio();const c=s=>{const b=document.querySelector(s);if(b)b.click()};c('#modes [data-g=sala]');c('#opts2 [data-m="3-15"]');c('#opts3 [data-sv=turnos]');c('#owx [data-wx=sol]');c('#otype [data-ty="0"]');c('#oast [data-ra=normal]');hostSetup(newCode(),false)});
+$('mkRst').addEventListener('click',()=>{const c=s=>{const b=document.querySelector(s);if(b)b.click()};c('#modes [data-g=sala]');c('#opts2 [data-m="3-15"]');c('#opts3 [data-sv=turnos]');c('#owx [data-wx=sol]');c('#otype [data-ty="0"]');c('#oast [data-ra=normal]');nstat('Valores restablecidos')});
 $('jn').addEventListener('click',()=>{if(!netOK())return;const code=$('code').value.trim().toUpperCase();if(code.length<4){nstat('Escribe el código de la sala.');return}
   initAudio();showLobby('guest',code,false);lastCode=code;nstat('Conectando…');guestJoin('vly3d-'+code,'la sala '+code)});
 // partida rápida: salas públicas conocidas vly3d-qm-0..7; te unes a una que espere o abres la tuya
@@ -175,3 +175,7 @@ function quickTry(i){if(i>=8){leaveLobby();panel('netp');nstat('No hay partidas 
 }
 // link compartido: ?sala=CODIGO
 if(Q.get('sala')){scr('online');$('code').value=Q.get('sala').toUpperCase().slice(0,6);(function w(k){if(window.Peer)$('jn').click();else if(k<20)setTimeout(()=>w(k+1),500)})(0)}
+
+// ayuda de recepción de la sala (la elige quien la crea; los invitados ven lo que manda el anfitrión)
+let RAST='normal';
+document.querySelectorAll('#oast [data-ra]').forEach(b=>b.addEventListener('click',()=>{RAST=b.dataset.ra;document.querySelectorAll('#oast [data-ra]').forEach(x=>x.classList.toggle('sel',x===b));if(lobby&&lobby.role==='host')lobbyChanged()}));
