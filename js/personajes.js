@@ -5,7 +5,7 @@ const BSTY=['Sin barba','Barba completa','Bigote','Chivo','Barba de 3 días','Pa
 const ACC_FACE=[6,7,23,25,32,33,38,39],ACC_BODY=[5,19,20,21,34,35,36],ACC_GONE=[37],ACC_HEAD=ASTY.map((_,i)=>i).filter(i=>i&&!ACC_FACE.includes(i)&&!ACC_BODY.includes(i));
 // un accesorio guardado en el espacio equivocado (versiones viejas) se pasa a su espacio
 function normAcc(L){if(ACC_GONE.includes(L.acc))L.acc=0;if(ACC_GONE.includes(L.accB))L.accB=0;if(ACC_GONE.includes(L.accF))L.accF=0;const a=L.acc||0;if(ACC_FACE.includes(a)){if(!L.accF){L.accF=a;L.accFC=L.accFC||L.accC}L.acc=0}else if(ACC_BODY.includes(a)){if(!L.accB){L.accB=a;L.accBC=L.accBC||L.accC}L.acc=0}return L}
-const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro','No me ves','67','A dormir','Carcajada','Corona'];
+const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro','No me ves','67','A dormir','Carcajada','Corona','Trono'];
 const TOPS=['Camiseta','Sin mangas','Manga larga','Buzo con capucha','Chaqueta reflectiva'],BOTS=['Short','Pantalón','Falda','Bermuda','Licra','Short con franja'],KNEE=['Sin rodilleras','Rodilleras','Rodilleras largas'],SOCK=['Medias cortas','Medias largas','Medias con franja'];
 const LDEF={accF:0,accB:0,accFC:'#1b1b1b',accBC:'#e0413a',beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0,knee:0,kneeC:'#1b1b1b',sock:0,sockC:'#f4f4f4'};
 // sombreado tipo caricatura (3 tonos) y contorno negro
@@ -193,7 +193,26 @@ function celCrown(p,d,t){p.celSprT=performance.now();p.celKind='crown';
       const gm=M(i%2?'gemB':'gem');gm.position.set(Math.sin(a+.52)*.26,0,Math.cos(a+.52)*.26);c.add(gm)}
     c.traverse(o=>{if(o.isMesh)o.onBeforeRender=()=>{c.visible=performance.now()-p.celSprT<120&&p.celKind==='crown'}});p.g.add(c);p.cCrown=c}
   const c=p.cCrown;c.visible=true;c.position.set(0,1.66+(1-d)*(1-d)*1.6,0);c.rotation.set(-.12,(1-d)*4,d>=1?Math.sin(t*3)*.06:0)}
-function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10)p.celKind='';const g=p.g,bx=g.position.x,bz=g.position.z,s=Math.sin;let y=0,rx=0,rz=0,ry=face,L=[-.4,.75,.1],R=[.4,.75,.1];
+// trono dorado con cojín rojo y un libro abierto que le pasa las hojas
+function celThrone(p,t){p.celSprT=performance.now();p.celKind='throne';
+  if(!p.cThr){const gold=new THREE.MeshLambertMaterial({color:0xf2b632,emissive:0x4a2e00}),red=new THREE.MeshLambertMaterial({color:0xb3182c,emissive:0x2a0006}),
+      cov=new THREE.MeshLambertMaterial({color:0x6b3fa0}),pag=new THREE.MeshLambertMaterial({color:0xfff6e0,side:THREE.DoubleSide});
+    const B=(w,h,d,m,x,y,z,par)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(par||th).add(o);return o};
+    const th=new THREE.Group(),sy=SHL+.02;
+    B(.78,.1,.62,gold,0,sy-.05,-.06);B(.7,.05,.54,red,0,sy+.02,-.06);// asiento y cojín
+    B(.78,sy-.1,.56,gold,0,(sy-.1)/2,-.06);// base
+    B(.8,1.35,.1,gold,0,sy+.62,-.4);B(.62,1.1,.04,red,0,sy+.58,-.34);// respaldo
+    [-1,1].forEach(sx=>{B(.1,.32,.6,gold,sx*.42,sy+.16,-.06);const k=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),gold);k.position.set(sx*.42,sy+.36,.22);th.add(k);
+      const c=new THREE.Mesh(new THREE.ConeGeometry(.07,.2,6),gold);c.position.set(sx*.32,sy+1.4,-.4);th.add(c)});
+    const top=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),gold);top.position.set(0,sy+1.38,-.4);th.add(top);
+    const gem=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshLambertMaterial({color:0x2fd6a0,emissive:0x003020}));gem.position.set(0,sy+1.12,-.33);th.add(gem);
+    // libro abierto
+    const bk=new THREE.Group();bk.position.set(0,.84,.46);bk.rotation.x=-.8;bk.scale.setScalar(1.45);th.add(bk);
+    [-1,1].forEach(sx=>{const cv=B(.2,.27,.02,cov,sx*.1,0,-.012,bk);cv.rotation.y=sx*-.12;const pg=B(.18,.25,.02,pag,sx*.095,0,.004,bk);pg.rotation.y=sx*-.12});
+    const fl=new THREE.Group();bk.add(fl);const lf=new THREE.Mesh(new THREE.PlaneGeometry(.18,.25),pag);lf.position.x=.09;fl.add(lf);fl.position.z=.018;p.cFlip=fl;
+    th.traverse(o=>{if(o.isMesh)o.onBeforeRender=()=>{th.visible=performance.now()-p.celSprT<120&&p.celKind==='throne'}});p.g.add(th);p.cThr=th}
+  p.cThr.visible=true;const ph=(t%2.2)/2.2;p.cFlip.rotation.y=ph>.75?-Math.PI*Math.min(1,(ph-.75)/.2):0;p.cFlip.visible=ph>.75}
+function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11)p.celKind='';const g=p.g,bx=g.position.x,bz=g.position.z,s=Math.sin;let y=0,rx=0,rz=0,ry=face,L=[-.4,.75,.1],R=[.4,.75,.1];
   if(k===0){y=Math.abs(s(t*7))*.35;L=[-.42,.7+.12*s(t*14),.12];R=[.42,.7+.12*s(t*14),.12]}
   else if(k===1){y=Math.abs(s(t*4.5))*.6;const w=s(t*12)*.1;L=[-.34+w,1.85,.05];R=[.34-w,1.85,.05]}
   else if(k===3){const b=s(t*6);y=Math.abs(b)*.08;rz=b*.22;ry=face+s(t*3)*.45;L=[-.42,.95+.45*b,.2];R=[.42,.95-.45*b,.2]}
@@ -205,12 +224,13 @@ function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10)p.celKind='';const g=p.g,
   else if(k===9){const w=s(t*30)*.05;rx=-.12+s(t*15)*.05;y=Math.abs(s(t*15))*.04;L=[-.2,.55+w,.4];R=[.2,.55-w,.4];p.celFaceU=performance.now()/1000+.15;p.celFace='h';
     const n=performance.now();if(!p.lolT||n-p.lolT>2600){p.lolT=n;try{snd('laugh',.85+(p.idx*37%10)/30)}catch(e){}}}// carcajada con sonido
   else if(k===10){const d=Math.min(1,(t%4)/.8),b=s(t*5);y=d>=1?Math.abs(b)*.05:0;rx=-.06;L=[-.46,.58,-.02];R=d>=1&&(t%4)>1.6?[.3,1.9+.06*b,.08]:[.46,.58,-.02];p.celFaceU=performance.now()/1000+.15;p.celFace='h';celCrown(p,d,t)}// corona: le cae en la cabeza y levanta el puño
+  else if(k===11){L=[-.17,.78,.42];R=[.17,.78,.42];celThrone(p,t)}// trono: sentado leyendo un libro
   if(k!==4)gsc(g,1);
   if(k===2){const ph=(t%1.5)/1.5,j=ph<.7?ph/.7:1,a=j<1?-j*Math.PI*2:0,c=.75;y=j<1?s(j*Math.PI)*1.3:0;
     L=[-.3,j<1?1.0:.75,.25];R=[.3,j<1?1.0:.75,.25];g.rotation.set(0,ry,0);p.b.rotation.set(a,0,0);
     _cv.set(0,c*Math.cos(a),c*Math.sin(a)).applyAxisAngle(_up,ry);g.position.set(bx,y+c-_cv.y,bz);g.position.x-=_cv.x;g.position.z-=_cv.z;g.userData.cx=bx;g.userData.cz=bz}
   else{const cx=g.userData.cx!=null?g.userData.cx:bx,cz=g.userData.cz!=null?g.userData.cz:bz;g.userData.cx=g.userData.cz=null;g.position.set(cx,y,cz);g.rotation.set(0,ry,0);p.b.rotation.set(rx,0,rz)}
-  {const air=g.position.y>.08;air?setLegs(p,-.7,-.45,1.2,.9,true):k===3?setLegs(p,-.25*Math.sin(t*6),.25*Math.sin(t*6),.3,.3):k===4?setLegs(p,-.35,.35,.5,.5):setLegs(p,-.04,-.04,.08,.08)}
+  {const air=g.position.y>.08;k===11?setLegs(p,-1.45,-1.45,1.45,1.45):air?setLegs(p,-.7,-.45,1.2,.9,true):k===3?setLegs(p,-.25*Math.sin(t*6),.25*Math.sin(t*6),.3,.3):k===4?setLegs(p,-.35,.35,.5,.5):setLegs(p,-.04,-.04,.08,.08)}
   p.hl.position.set(...L);p.hr.position.set(...R)}
 function sadPose(p,face){p.g.rotation.set(0,face,0);p.b.rotation.set(.22,0,0);setLegs(p,-.15,-.15,.35,.35);p.g.position.y=0;gsc(p.g,1);p.hl.position.set(-.33,.5,.15);p.hr.position.set(.33,.5,.15)}
 // ---- cara: ojos grandes, cachetes y expresiones ----
