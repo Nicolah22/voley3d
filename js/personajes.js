@@ -227,7 +227,8 @@ function updFaces(){const now=performance.now()/1000,S=mode==='guest'?gS.st:st,s
   if(S!=='menu'){if(sc[0]>scP[0]){ptW=0;ptUntil=now+1.6}else if(sc[1]>scP[1]){ptW=1;ptUntil=now+1.6}}scP=[sc[0],sc[1]];
   ALL.forEach(p=>{if(!p.g.visible)return;let ex='n';
     if(WIN)ex=p.team===WIN.w?'h':'s';else if(now<ptUntil&&S!=='menu')ex=p.team===ptW?'h':'s';else if(p.hitT>0||p.g.position.y>.35||p.dashT>0)ex='f';
-    if(now>p.blinkAt){if(now>p.blinkAt+.13)p.blinkAt=now+rnd(2,5);else if(ex==='n'||ex==='f')ex='b'}
+    if(p.emoU>gt&&p.emo===6)ex='b';else if(p.emoU>gt&&p.emo===7)ex='h';// dormido: ojos cerrados · carcajada: cara feliz
+    else     if(now>p.blinkAt){if(now>p.blinkAt+.13)p.blinkAt=now+rnd(2,5);else if(ex==='n'||ex==='f')ex='b'}
     if(ex!==p.fk){p.fk=ex;drawFace(p,ex)}updArms(p)})}
 const T=[[],[]];
 const PRE=[[{hair:'#6b3b1f',style:0,skin:1,eye:0,eyeC:'#3f7be0',acc:0,accC:'#e0413a',cel:1},{hair:'#1b1b1b',style:4,skin:2,eye:1,eyeC:'#8b5cf6',acc:1,accC:'#ff7ab6',pat:1,cel:3,shoe:2,shoeC:'#ff7ab6'},{hair:'#f2c94c',style:9,skin:0,eye:2,eyeC:'#3fbf7f',acc:3,accC:'#2b2b3a',cel:4,shoe:1,shoeC:'#1b1b1b'},{hair:'#e0413a',style:7,skin:2,eye:0,eyeC:'#6b3b1f',acc:7,accC:'#1b1b1b',cel:5,pat:6},{hair:'#f2c94c',style:19,skin:3,eye:1,eyeC:'#3fbf7f',acc:12,accC:'#3a6df0',cel:3,top:1},{hair:'#8b5cf6',style:15,skin:0,eye:0,eyeC:'#8b5cf6',acc:0,accC:'#ff7ab6',beard:0,cel:0,bot:3}],

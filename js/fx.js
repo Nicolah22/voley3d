@@ -24,13 +24,19 @@ const sayH=(t,h)=>fx('f',t,h?h.id:-1);
 function forMe(c){return c===-1||c===MYHID||c===100+LT}
 
 // ---- emotes: globo con emoji sobre la cabeza + gesto del jugador ----
-const EMO=['🎉','👏','😜','😠','👋','67'],EMOD=[1.8,1.8,1.8,1.8,2.6,2.6],emoTex=EMO.map(e=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+const EMO=['🎉','👏','😜','😠','👋','67','😴','🤣'],EMOD=[1.8,1.8,1.8,1.8,2.6,2.6,3,2],emoTex=EMO.map(e=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   x.fillStyle='#fff';x.strokeStyle='#241a30';x.lineWidth=6;x.beginPath();x.arc(64,58,50,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(52,104);x.lineTo(64,124);x.lineTo(76,104);x.fill();
   x.textAlign='center';x.textBaseline='middle';if(e==='67'){x.font='900 54px sans-serif';x.fillStyle='#ff4d6d';x.fillText('6',46,62);x.fillStyle='#2f6fd6';x.fillText('7',82,62)}else{x.font='62px sans-serif';x.fillText(e,64,62)}const t=new THREE.CanvasTexture(c);return t});
+let _zz=null;const zzTex=()=>{if(_zz)return _zz;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='96px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('💤',64,68);return _zz=new THREE.CanvasTexture(c)};
 const _nt={};function numTex(n,c){if(_nt[n])return _nt[n];const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.font='900 104px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='#fff';x.strokeText(n,64,70);x.fillStyle=c;x.fillText(n,64,70);return _nt[n]=new THREE.CanvasTexture(cv)}
 function emote(p,i){if(!p||!emoTex[i])return;p.emo=i;p.emoU=gt+EMOD[i];fx('emo',p.idx,i)}
 function emoFx(idx,i){const p=ALL[idx];if(!p||!emoTex[i])return;if(mode==='guest'){p.emo=i;p.emoU=gt+EMOD[i]}const dur=EMOD[i]*1000;
   // 67: salen los números en las manos (el 6 en una y el 7 en la otra)
+  // risa: carcajada con sonido (un poco más aguda o grave según el jugador)
+  if(i===7)try{snd('laugh',.85+(idx*37%10)/30)}catch(e){}
+  // dormir: salen 💤 flotando desde la cabeza
+  if(i===6){for(let k=0;k<4;k++)setTimeout(()=>{if(!p.g.parent)return;const z=new THREE.Sprite(new THREE.SpriteMaterial({map:zzTex(),depthTest:false,transparent:true}));z.renderOrder=9;z.position.set(.35,1.75,0);p.g.add(z);const t1=performance.now();
+    const up=()=>{const k2=(performance.now()-t1)/1400;if(k2>=1){p.g.remove(z);return}z.position.set(.35+Math.sin(k2*6)*.15+k2*.3,1.75+k2*1.1,0);const sc=.35+k2*.4;z.scale.set(sc,sc,sc);z.material.opacity=k2>.7?(1-k2)/.3:1;requestAnimationFrame(up)};up()},k*650)}
   if(p.e67)p.e67.forEach(o=>o.parent&&o.parent.remove(o));p.e67=null;if(i===5)p.e67=[['6','#ff4d6d',p.hl],['7','#2f6fd6',p.hr]].map(([n,c,hd])=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:numTex(n,c),depthTest:false,transparent:true}));s.scale.set(.55,.55,.55);s.position.set(0,.42,0);s.renderOrder=9;hd.add(s);setTimeout(()=>{if(s.parent)s.parent.remove(s)},dur);return s});
   if(p.emoS){p.g.remove(p.emoS);clearTimeout(p.emoTO)}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoTex[i],depthTest:false,transparent:true}));
   s.scale.set(1.25,1.25,1.25);s.position.set(0,2.75,0);s.renderOrder=9;p.g.add(s);p.emoS=s;let t0=performance.now();

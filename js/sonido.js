@@ -16,7 +16,15 @@ function sWhistle(t,d){const g=ac.createGain(),f=ac.createBiquadFilter(),lfo=ac.
 function sCrowd(t,v,d,down){// gente gritando: ruido filtrado que sube y baja + aplausos
   const g=sNz(t,d,v,'bandpass',down?1100:700,down?420:1300,.8);g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.25);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   if(!down)for(let i=0;i<Math.round(d*14);i++)sNz(t+.1+Math.random()*d*.8,.05,v*.5,'highpass',1800+Math.random()*1500,0,.7)}
+// carcajada "¡JA JA JA JA!": voz de sierra con formantes de la vocal A, cada sílaba con su "h" de aire y el tono bajando
+function sLaugh(t,pm){const out=ac.createGain();out.gain.value=.9;out.connect(sMaster);
+  const f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter();f1.type=f2.type='bandpass';f1.frequency.value=820;f1.Q.value=5;f2.frequency.value=1250;f2.Q.value=6;f1.connect(out);f2.connect(out);
+  for(let i=0;i<7;i++){const ts=t+i*.155+Math.random()*.02,d=.11,f=(320-i*14)*pm;
+    const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*1.12,ts);o.frequency.exponentialRampToValueAtTime(f*.88,ts+d);
+    g.gain.setValueAtTime(.0001,ts);g.gain.linearRampToValueAtTime(.55-i*.04,ts+.025);g.gain.exponentialRampToValueAtTime(.0001,ts+d);o.connect(g);g.connect(f1);g.connect(f2);o.start(ts);o.stop(ts+d+.05);
+    sNz(ts-.03,.05,.22,'bandpass',1800,0,1.2,out)}}
 function snd(k,a){if(!SND||!ac||!sInit())return;const t=sNow()+.005;try{
+  if(k==='laugh'){sLaugh(t,a||1);return}
   if(k==='rec'){sOsc('sine',150,70,t,.14,.5);sNz(t,.05,.35,'lowpass',900,300)}// recepción: golpe sordo
   else if(k==='set'){sOsc('sine',520,380,t,.08,.28);sNz(t,.03,.22,'bandpass',2200,0,2)}// colocación: toque suave
   else if(k==='tap'){sOsc('sine',260,160,t,.07,.3);sNz(t,.03,.25,'bandpass',1500,0,1)}
