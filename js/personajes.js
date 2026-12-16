@@ -5,7 +5,7 @@ const BSTY=['Sin barba','Barba completa','Bigote','Chivo','Barba de 3 días','Pa
 const ACC_FACE=[6,7,23,25,32,33,38,39],ACC_BODY=[5,19,20,21,34,35,36],ACC_GONE=[37],ACC_HEAD=ASTY.map((_,i)=>i).filter(i=>i&&!ACC_FACE.includes(i)&&!ACC_BODY.includes(i));
 // un accesorio guardado en el espacio equivocado (versiones viejas) se pasa a su espacio
 function normAcc(L){if(ACC_GONE.includes(L.acc))L.acc=0;if(ACC_GONE.includes(L.accB))L.accB=0;if(ACC_GONE.includes(L.accF))L.accF=0;const a=L.acc||0;if(ACC_FACE.includes(a)){if(!L.accF){L.accF=a;L.accFC=L.accFC||L.accC}L.acc=0}else if(ACC_BODY.includes(a)){if(!L.accB){L.accB=a;L.accBC=L.accBC||L.accC}L.acc=0}return L}
-const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro','No me ves','67','A dormir','Carcajada','Corona','Trono','Jackpot','Baile urbano','Expansión oscura','Detener el tiempo','El chasquido'];
+const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro','No me ves','67','A dormir','Carcajada','Corona','Trono','Jackpot','Baile urbano','Expansión oscura','Detener el tiempo','El chasquido','Bastón'];
 const TOPS=['Camiseta','Sin mangas','Manga larga','Buzo con capucha','Chaqueta reflectiva'],BOTS=['Short','Pantalón','Falda','Bermuda','Licra','Short con franja'],KNEE=['Sin rodilleras','Rodilleras','Rodilleras largas'],SOCK=['Medias cortas','Medias largas','Medias con franja'];
 const LDEF={accF:0,accB:0,accFC:'#1b1b1b',accBC:'#e0413a',beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0,knee:0,kneeC:'#1b1b1b',sock:0,sockC:'#f4f4f4'};
 // sombreado tipo caricatura (3 tonos) y contorno negro
@@ -305,7 +305,27 @@ function celSnap(p,ph){p.celSprT=performance.now();p.celKind='snap';const n=perf
     a.needsUpdate=true;D.pt.material.opacity=Math.max(0,1-tt/2);q.g.visible=tt<.35&&Math.random()<.6}
   if(!on&&q.dust){scene.remove(q.dust.pt);q.dust.pt.geometry.dispose();q.dust=null;q.g.visible=true}}
 function snapOff(q){if(q.dust&&performance.now()-q.snapT>1200){scene.remove(q.dust.pt);q.dust.pt.geometry.dispose();q.dust=null;q.g.visible=true}}
-function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12&&k!==14&&k!==15&&k!==16)p.celKind='';const g=p.g,bx=g.position.x,bz=g.position.z,s=Math.sin;let y=0,rx=0,rz=0,ry=face,L=[-.4,.75,.1],R=[.4,.75,.1];
+// bastón negro con cabeza roja de gota y gema brillante; círculo rojo en el piso al salir
+function celStaff(p,ph){p.celSprT=performance.now();p.celKind='staff';
+  if(!p.cStf){const g=new THREE.Group(),blk=new THREE.MeshLambertMaterial({color:0x15151a}),red=new THREE.MeshLambertMaterial({color:0xd7192e,emissive:0x3a0008,side:THREE.DoubleSide}),
+      gem=new THREE.MeshBasicMaterial({color:0xff2a3a});
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.034,1.75,10),blk);pole.position.y=.875;g.add(pole);
+    const foot=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.04,14),blk);foot.position.y=.02;g.add(foot);
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(.06,.045,.08,12),blk);col.position.y=1.78;g.add(col);
+    const sh=new THREE.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.2,.03,.25,.22,.18,.36);sh.quadraticCurveTo(.1,.5,0,.62);sh.quadraticCurveTo(-.1,.5,-.18,.36);sh.bezierCurveTo(-.25,.22,-.2,.03,0,0);
+    const ho=new THREE.Path();ho.moveTo(0,.07);ho.bezierCurveTo(.14,.09,.17,.22,.12,.32);ho.quadraticCurveTo(.06,.42,0,.5);ho.quadraticCurveTo(-.06,.42,-.12,.32);ho.bezierCurveTo(-.17,.22,-.14,.09,0,.07);sh.holes.push(ho);
+    const head=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelThickness:.015,bevelSize:.012,bevelSegments:2,curveSegments:16}),red);head.position.set(0,1.8,-.03);g.add(head);
+    const orb=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),gem);orb.position.set(0,2.06,0);g.add(orb);const halo=new THREE.Mesh(new THREE.SphereGeometry(.15,16,12),new THREE.MeshBasicMaterial({color:0xff3344,transparent:true,opacity:.3,depthWrite:false}));orb.add(halo);
+    const cc=document.createElement('canvas');cc.width=cc.height=128;const x=cc.getContext('2d'),rg=x.createRadialGradient(64,64,4,64,64,64);rg.addColorStop(0,'rgba(255,40,50,.9)');rg.addColorStop(.5,'rgba(160,0,20,.6)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,128,128);
+    x.strokeStyle='rgba(255,80,80,.9)';x.lineWidth=3;x.beginPath();x.arc(64,64,44,0,7);x.stroke();for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.beginPath();x.moveTo(64+Math.cos(a)*30,64+Math.sin(a)*30);x.lineTo(64+Math.cos(a)*58,64+Math.sin(a)*58);x.stroke()}
+    const ring=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cc),transparent:true,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(.39,.02,.3);
+    const all=[g,ring];all.forEach(o=>o.traverse(m=>{if(m.isMesh)m.onBeforeRender=()=>{const on=performance.now()-p.celSprT<400&&p.celKind==='staff';g.visible=on;ring.visible=on&&ring.userData.on}}));p.g.add(g);p.g.add(ring);p.cStf={g,ring,orb,halo}}
+  const S=p.cStf,rise=Math.min(1,ph/1.05),e=1-Math.pow(1-rise,3);S.g.visible=true;
+  S.g.position.set(.39,-1.9*(1-e)-(ph>2.4&&ph<2.7?.1:0),.3);S.g.rotation.set(0,ph<1.15?(1-e)*9:-.15,ph>1.15?-.05:0);
+  S.ring.userData.on=ph<1.6||(ph>2.4&&ph<3.1);S.ring.visible=S.ring.userData.on;const rs=ph<1.6?Math.min(1,ph*3):1+(ph-2.4)*2;S.ring.scale.setScalar(rs);S.ring.material.opacity=ph<1.6?Math.max(0,1.6-ph)/.6:Math.max(0,3.1-ph)/.7;
+  S.halo.scale.setScalar(1+Math.sin(performance.now()/120)*.15);
+  const n=performance.now();if(ph>2.4&&(!p.stT||n-p.stT>4000)){p.stT=n;try{snd('tstop')}catch(e){}}}
+function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12&&k!==14&&k!==15&&k!==16&&k!==17)p.celKind='';const g=p.g,bx=g.position.x,bz=g.position.z,s=Math.sin;let y=0,rx=0,rz=0,ry=face,L=[-.4,.75,.1],R=[.4,.75,.1];
   if(k===0){y=Math.abs(s(t*7))*.35;L=[-.42,.7+.12*s(t*14),.12];R=[.42,.7+.12*s(t*14),.12]}
   else if(k===1){y=Math.abs(s(t*4.5))*.6;const w=s(t*12)*.1;L=[-.34+w,1.85,.05];R=[.34-w,1.85,.05]}
   else if(k===3){const b=s(t*6);y=Math.abs(b)*.08;rz=b*.22;ry=face+s(t*3)*.45;L=[-.42,.95+.45*b,.2];R=[.42,.95-.45*b,.2]}
@@ -333,6 +353,8 @@ function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12&&k!==14&&
     if(ph<.8)p.celLegs=null;celTime(p,ph)}
   else if(k===16){const ph=t%5;// el chasquido: chasquea y los rivales se deshacen en polvo
     R=ph<1.1?[.28,1.35+Math.min(1,ph/.6)*.25,.42]:[.42,.72,.1];L=[-.42,.72,.1];rx=ph>1.1?-.06:0;p.celFaceU=performance.now()/1000+.15;p.celFace=ph>.9?'s':'n';celSnap(p,ph)}
+  else if(k===17){const ph=t%5,gr=ph>1.15;// bastón: sale del suelo girando, lo agarra y golpea el piso
+    R=gr?[.36,ph>2.4&&ph<2.7?.9:1.0,.3]:[.42,.72,.1];L=gr?[-.36,.62,-.02]:[-.42,.72,.1];ry=face+(gr?-.15:0);p.celFaceU=performance.now()/1000+.15;p.celFace=gr?'h':'n';celStaff(p,ph)}
   if(k!==4)gsc(g,1);
   if(k===2){const ph=(t%1.5)/1.5,j=ph<.7?ph/.7:1,a=j<1?-j*Math.PI*2:0,c=.75;y=j<1?s(j*Math.PI)*1.3:0;
     L=[-.3,j<1?1.0:.75,.25];R=[.3,j<1?1.0:.75,.25];g.rotation.set(0,ry,0);p.b.rotation.set(a,0,0);
