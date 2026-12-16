@@ -21,7 +21,7 @@ function hitUp(h){
 }
 function note(h,m){if(h.local)nstat(m);else{const gu=GUESTS.find(x=>x.h===h);if(gu&&gu.c&&gu.c.open)gu.c.send({t:'note',m})}}
 function act(h,k,v){if(!h)return;
-  if(k==='sp'){if((h.spec||0)>=1&&!h.specArm&&(st==='play'||st==='serve')){h.specArm=true;sayH('⚡ Tu próximo remate será METEORO',h);fx('s','sel');if(tut)tutEv('arm')}return}
+  if(k==='sp'){if((h.spec||0)>=1&&!h.specArm&&(st==='play'||st==='serve')){h.specArm=true;sayH(st==='serve'&&server===h.p?'☄️ ¡Saque meteoro listo! Saca y escucha al público':'⚡ Tu próximo remate será METEORO',h);fx('s','sel');if(tut)tutEv('arm')}return}
   if(k==='emo'){const p=h.p;if(p&&gt>(h.emoCd||0)){h.emoCd=gt+1.3;emote(p,v|0)}return}
   if(k==='ask'){if(st==='play'||st==='serve'){h.ask=gt;h.p&&(h.p.askT=1.6);
       sayH('🙋 ¡MÍA! Te la van a pasar',h);fx('s','sel');

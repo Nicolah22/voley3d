@@ -14,7 +14,7 @@ function hintFor(h){if(!h||!h.p)return '';const t=h.team;
 const astPro=()=>!tut&&(mode==='host'?RAST:AST)==='pro';
 function viewFor(h){if(!h||!h.p)return null;const t=h.team;
   const v=viewFor0(h);v.h=hintFor(h);return v}// la pista va después: depende de si ves la X roja
-function viewFor0(h){const t=h.team;const v={h:'',tm:t,cp:isCap(h)?1:0,ci:h.p.idx,f:FORM[t],sl:h.slot,st,sc:[score[0],score[1]],fb:st==='serve'?1:0,sk:h.serveKind,sp:r2(h.spec||0),sa:h.specArm?1:0};
+function viewFor0(h){const t=h.team;const v={h:'',tm:t,cp:isCap(h)?1:0,ci:h.p.idx,f:FORM[t],sl:h.slot,st,sc:[score[0],score[1]],fb:st==='serve'?1:0,sk:h.serveKind,sp:r2(h.spec||0),sa:h.specArm?1:0,ms:SQ&&SQ.met&&SQ.team===t?1:0};
   const hideFl=lastKind==='serve'&&lastSfx==='flot'&&B.t/B.T<.62;
   if(st==='play'&&B.on&&!B.dead&&B.land&&!hideFl){let pt=touches<2&&roles.pt&&roles.pt.x!=null?roles.pt:B.land,ours=t?pt.z<0:pt.z>0;
     // tutorial del flotado: el círculo se corre junto con el quiebre y termina justo donde cae
