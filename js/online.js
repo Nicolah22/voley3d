@@ -10,7 +10,12 @@ function peerOpts(){const ps=Q.get('ps');const o={config:ICE,debug:0};if(ps){con
 function keepAlive(){if(peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAlive()});setInterval(keepAlive,3000);
 function newCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.random()*a.length|0];return s}
-function netOK(){if(!navigator.onLine){nstat('Sin internet: puedes jugar contra la CPU, el torneo, entrenar o el tutorial.');return false}if(!window.Peer){if(window.loadPeer)loadPeer();nstat('Cargando el modo en línea… si no carga, ábrelo desde nicolah22.github.io/voley3d');return false}return true}
+// el modo en línea solo funciona en la página real (o la APK). Dentro de la vista de Claude se bloquea la conexión
+const SITE='https://nicolah22.github.io/voley3d/';
+const netHostOK=()=>/nicolah22\.github\.io$|^localhost$|^127\.0\.0\.1$|^$/.test(location.hostname)||location.protocol==='file:';
+function netOK(){if(!navigator.onLine){nstat('Sin internet: puedes jugar contra la CPU, el torneo, entrenar o el tutorial.');return false}
+  if(!netHostOK()){nstat('Para jugar en línea abre el juego en nicolah22.github.io/voley3d o en la APK: aquí dentro no se puede conectar con tus amigos.');try{window.open(SITE,'_blank')}catch(e){}return false}
+  if(!window.Peer){if(window.loadPeer)loadPeer();nstat('Cargando el modo en línea… espera un segundo y vuelve a tocar.');return false}return true}
 function netAll(m){GUESTS.forEach(gu=>{if(gu.c&&gu.c.open)try{gu.c.send(m)}catch(e){}})}
 const maxPer=()=>NOF(menuGame);
 // ---- sala de espera (pantalla completa) ----
@@ -80,9 +85,9 @@ addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.
 function hostSetup(code,qm,onFail){st='menu';B.on=false;if(peer)try{peer.destroy()}catch(e){}conn=null;GUESTS.length=0;HU.length=0;nextHid=1;MYHID=0;LT=0;
   if(qm)TORM=false;if(TORM&&menuGame==='playa')pickGame('sala');
   const me=mkH(prefTeam===1&&!TORM?1:0,true,0);me.cus=CUS;me.slot=Math.min(menuSlot,NOF(menuGame)-1);me.form=menuForm;me.cid=MYCID;HU.push(me);
-  showLobby('host',qm?null:code,qm);if(TORM)torOnlineInit();
+  showLobby('host',null,qm);if(!qm)nstat('Abriendo la sala…');if(TORM)torOnlineInit();
   peer=new Peer((qm?'vly3d-qm-':'vly3d-')+code,peerOpts());
-  peer.on('open',()=>{lobby.code=code;lobbyChanged()});
+  peer.on('open',()=>{lobby.code=code;lastCode=qm?'':code;if(!qm)nstat('Sala lista: comparte el código con tus amigos');lobbyChanged()});
   peer.on('disconnected',()=>{nstat('Reconectando la sala…');setTimeout(keepAlive,500)});
   peer.on('connection',c=>{const md=c.metadata||{};
     if(md.ch==='u'){const gu=GUESTS.find(x=>x.cid===md.cid);if(gu){gu.u=c;c.on('data',d=>hostData(gu,d))}else c.close();return}
