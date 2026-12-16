@@ -265,7 +265,7 @@ function celDomain(p,ph){p.celSprT=performance.now();p.celKind='dom';DOMACT=perf
     [sp,fl].forEach(o=>{o.userData.dom=1;o.onBeforeRender=()=>{const on=performance.now()-p.celSprT<400&&p.celKind==='dom';sp.visible=fl.visible=on}});p.g.add(sp);p.g.add(fl);p.cDom={sp,fl,key}}
   const D=p.cDom,e=ph<.45?0:Math.min(1,(ph-.45)/1.1),r=(e<.7?Math.pow(e/.7,1.5)*3.2:3.2+Math.pow((e-.7)/.3,2)*80)+.01;D.sp.visible=D.fl.visible=e>0;D.sp.scale.setScalar(r);if(n>1){const ref=us[Math.floor(n/2)];D.sp.rotation.y=ref.g.rotation.y-p.g.rotation.y;const w=new THREE.Vector3();ref.g.getWorldPosition(w);p.g.worldToLocal(w);D.sp.position.set(w.x,0,w.z)}else D.sp.position.set(0,0,0)// porciones del cielo alineadas entre todos (sin huecos)D.fl.scale.setScalar(Math.min(n>1?2.2:7,r*.6));
   // los ojos de todos antes de expandir (cuando son 2 o 3)
-  if(n>1&&us[0]===p&&WIN&&!WIN.eyes){WIN.eyes=1;domEyes(us)}}
+  if(n>1&&us[0]===p&&WIN&&!WIN.eyes){WIN.eyes=1;setTimeout(()=>domEyes(us),90)}/* un instante después: ya están ubicados y mirando a la cámara */}
 // todos los jugadores se dibujan encima de la oscuridad mientras dure cualquier expansión
 function domRaise(p,on){if(on===!!p.domOn)return;p.domOn=on;p.g.traverse(o=>{if(o.userData.dom)return;if(on&&(o.isMesh||o.isSprite)){o.userData.ro0=o.renderOrder;o.renderOrder=60+o.renderOrder}else if(!on&&o.userData.ro0!=null){o.renderOrder=o.userData.ro0;delete o.userData.ro0}})}
 function domOff(p){const act=performance.now()-DOMACT<400;domRaise(p,act&&p.team===DOMTEAM);if(p.tag){const L=act&&p.team!==DOMTEAM?5:0;if(p.tag.layers.mask!==(1<<L))p.tag.layers.set(L)}}// solo el equipo que celebra se ve; los rivales quedan en la oscuridad
@@ -277,11 +277,11 @@ function domScene(){const on=performance.now()-DOMACT<400;if(on===DOMSC)return;D
   else{DOMHID.forEach(o=>o.layers.set(0));DOMHID=[]}}
 // franjas con los ojos de cada uno (render de cerca de cada cara) que entran deslizándose
 let eyeRT=null,eyeCam=null;
-function domEyes(us){try{if(!eyeRT){eyeRT=new THREE.WebGLRenderTarget(640,160);eyeCam=new THREE.PerspectiveCamera(16,4,.05,20)}
-  const cv=document.createElement('canvas');cv.width=640;cv.height=160;const cx=cv.getContext('2d'),px=new Uint8Array(640*160*4),urls=[];
-  us.forEach(p=>{drawFace(p,'f');p.fk='f';const hp=new THREE.Vector3();p.g.updateMatrixWorld(true);p.g.localToWorld(hp.set(0,1.2,0));const fw=new THREE.Vector3(0,1.2,1.6);p.g.localToWorld(fw);
-    eyeCam.position.copy(fw);eyeCam.lookAt(hp.x,hp.y+.02,hp.z);eyeCam.updateMatrixWorld();renderer.setRenderTarget(eyeRT);renderer.clear();renderer.render(scene,eyeCam);renderer.readRenderTargetPixels(eyeRT,0,0,640,160,px);renderer.setRenderTarget(null);
-    const im=cx.createImageData(640,160);for(let y=0;y<160;y++)im.data.set(px.subarray((159-y)*2560,(160-y)*2560),y*2560);cx.putImageData(im,0,0);urls.push(cv.toDataURL('image/jpeg',.85))});
+function domEyes(us){try{if(!eyeRT){eyeRT=new THREE.WebGLRenderTarget(640,192);eyeCam=new THREE.PerspectiveCamera(19,640/192,.05,20)}
+  const cv=document.createElement('canvas');cv.width=640;cv.height=192;const cx=cv.getContext('2d'),px=new Uint8Array(640*192*4),urls=[];
+  us.forEach(p=>{drawFace(p,'f');p.fk='f';const hid=[p.hl,p.hr,...(p.arms||[])].filter(o=>o&&o.visible);hid.forEach(o=>o.visible=false);const hp=new THREE.Vector3();p.g.updateMatrixWorld(true);p.g.localToWorld(hp.set(0,1.15,0));const fw=new THREE.Vector3(0,1.16,1.75);p.g.localToWorld(fw);/* a la altura de los ojos, con un poco más de aire */
+    eyeCam.position.copy(fw);eyeCam.lookAt(hp.x,hp.y+.02,hp.z);eyeCam.updateMatrixWorld();renderer.setRenderTarget(eyeRT);renderer.clear();renderer.render(scene,eyeCam);renderer.readRenderTargetPixels(eyeRT,0,0,640,192,px);renderer.setRenderTarget(null);hid.forEach(o=>o.visible=true);
+    const im=cx.createImageData(640,192);for(let y=0;y<192;y++)im.data.set(px.subarray((191-y)*2560,(192-y)*2560),y*2560);cx.putImageData(im,0,0);urls.push(cv.toDataURL('image/jpeg',.85))});
   let el=document.getElementById('eyesFx');if(el)el.remove();el=document.createElement('div');el.id='eyesFx';
   el.innerHTML=urls.map((u,k)=>`<i style="background-image:url(${u});animation-delay:${k*.12}s" class="${k%2?'r':'l'}"></i>`).join('');document.body.appendChild(el);
   try{snd('tstop')}catch(e){}setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},1500)}catch(e){}}

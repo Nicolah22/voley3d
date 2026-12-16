@@ -546,6 +546,6 @@ body.kb canvas{cursor:crosshair}
 /* expansión en grupo: franjas con los ojos de cada jugador */
 #eyesFx{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;justify-content:center;gap:1.2vh;pointer-events:none;transition:opacity .35s}
 #eyesFx.out{opacity:0}
-#eyesFx i{display:block;height:min(22vh,24vw);background-size:cover;background-position:center;border-top:3px solid #111;border-bottom:3px solid #111;transform:translateX(-110%);animation:eyeIn .35s cubic-bezier(.2,.9,.3,1.2) forwards}
+#eyesFx i{display:block;height:min(25vh,30vw);background-size:cover;background-position:center 45%;border-top:3px solid #111;border-bottom:3px solid #111;transform:translateX(-110%);animation:eyeIn .35s cubic-bezier(.2,.9,.3,1.2) forwards}
 #eyesFx i.r{transform:translateX(110%)}
 @keyframes eyeIn{to{transform:translateX(0)}}
