@@ -244,7 +244,7 @@ function celJack(p,ph){p.celSprT=performance.now();p.celKind='jack';
   J.coins.forEach(c=>{const [vx,vy,vz,d]=c.userData.v,tt=w-d;c.visible=win&&tt>0;if(c.visible){c.position.set(vx*tt,.6+vy*tt-2.6*tt*tt,vz*tt);c.rotation.set(tt*9,0,tt*6)}});
   const n=performance.now();if(win&&(!p.jkT||n-p.jkT>3800)){p.jkT=n;try{snd('jackpot')}catch(e){}}}
 // expansión oscura: una esfera negra sale del jugador y se traga todo; queda él solo sobre un piso oscuro con cielo rojo
-let DOMT={},DOMACT=0;
+let DOMT={},DOMACT=0,DOMTEAM=-1;
 const DOMC=[['#8a0f12','rgba(160,25,30,.85)','rgba(60,180,200,.55)'],['#123f9a','rgba(40,110,230,.85)','rgba(120,200,255,.55)'],['#6a12a0','rgba(170,60,230,.85)','rgba(230,150,255,.5)']];
 function domTex(ci){if(DOMT[ci])return DOMT[ci];const C=DOMC[ci];const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);
   gr.addColorStop(0,'#000');gr.addColorStop(.32,'#0a0005');gr.addColorStop(.46,C[0]);gr.addColorStop(.5,'#120208');gr.addColorStop(.56,'#000');gr.addColorStop(1,'#000');x.fillStyle=gr;x.fillRect(0,0,4,256);
@@ -255,7 +255,7 @@ function domTex(ci){if(DOMT[ci])return DOMT[ci];const C=DOMC[ci];const c=documen
 // quiénes del equipo ganador tienen la expansión (en la pantalla de victoria); en la vista previa es uno solo
 function domUsers(p){return (typeof WIN!=='undefined'&&WIN&&mode!=='menu')?T[p.team].filter(q=>!q.out&&q.look&&q.look.cel===14):[p]}
 // expansión oscura: esfera que sale del jugador y se traga todo; si son varios, cada uno con su color y el cielo repartido
-function celDomain(p,ph){p.celSprT=performance.now();p.celKind='dom';DOMACT=performance.now();
+function celDomain(p,ph){p.celSprT=performance.now();p.celKind='dom';DOMACT=performance.now();DOMTEAM=p.team;
   const us=domUsers(p),n=Math.max(1,us.length),i=Math.max(0,us.indexOf(p)),key=n+':'+i;
   if(p.cDom&&p.cDom.key!==key){p.g.remove(p.cDom.sp);p.g.remove(p.cDom.fl);p.cDom=null}
   if(!p.cDom){const tx=domTex(i%3),pl=n===1?Math.PI*2:Math.PI/n,ps=n===1?0:Math.PI*2-pl*(i+1);// varios: cada color en una porción de la mitad de atrás (la que se ve)
@@ -268,7 +268,7 @@ function celDomain(p,ph){p.celSprT=performance.now();p.celKind='dom';DOMACT=perf
   if(n>1&&us[0]===p&&WIN&&!WIN.eyes){WIN.eyes=1;domEyes(us)}}
 // todos los jugadores se dibujan encima de la oscuridad mientras dure cualquier expansión
 function domRaise(p,on){if(on===!!p.domOn)return;p.domOn=on;p.g.traverse(o=>{if(o.userData.dom)return;if(on&&(o.isMesh||o.isSprite)){o.userData.ro0=o.renderOrder;o.renderOrder=60+o.renderOrder}else if(!on&&o.userData.ro0!=null){o.renderOrder=o.userData.ro0;delete o.userData.ro0}})}
-function domOff(p){domRaise(p,performance.now()-DOMACT<400)}
+function domOff(p){const act=performance.now()-DOMACT<400;domRaise(p,act&&p.team===DOMTEAM);if(p.tag){const L=act&&p.team!==DOMTEAM?5:0;if(p.tag.layers.mask!==(1<<L))p.tag.layers.set(L)}}// solo el equipo que celebra se ve; los rivales quedan en la oscuridad
 // lo transparente del escenario (calcomanías, reflejos, brillos) se dibuja aparte y se colaría sobre la oscuridad: se esconde mientras dure
 let DOMSC=false,DOMHID=[];
 function domScene(){const on=performance.now()-DOMACT<400;if(on===DOMSC)return;DOMSC=on;
@@ -325,7 +325,9 @@ function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12&&k!==14&&
     else if(ph<3.4){const a=s(ph*P*5);LG=[-.75*a,.75*a,.55+.3*Math.max(0,a),.55+.3*Math.max(0,-a)];y=Math.abs(a)*.08;rx=-.05;L=[-.4,.9-.35*a,.2+.2*a];R=[.4,.9+.35*a,.2-.2*a]}
     else{const d=Math.min(1,(ph-3.4)/.25);LG=[-1.45*d,.35*d,1.55*d,2.0*d];rx=.1*d;L=[-.3,.75,.4];R=[.3,.9+d*1.0,.15]}
     p.celLegs=LG}
-  else if(k===14){const us=domUsers(p),ph=us.length>1&&WIN?Math.max(0,t-1.6):t%5;rx=ph<.5?ph*.25:.12;L=[-.035,1.12,.56];R=[.035,1.12,.56];p.celFaceU=performance.now()/1000+.15;p.celFace=ph>.4?'b':'n';celDomain(p,ph)}// expansión oscura
+  else if(k===14){const us=domUsers(p),ph=us.length>1&&WIN?Math.max(0,t-1.6):t%5,hi=Math.max(0,us.indexOf(p))%3;rx=ph<.5?ph*.25:.12;
+    // cada uno con su propio gesto de manos: palmas juntas, brazos cruzados en X, mano tapando un ojo
+    if(hi===0){L=[-.035,1.12,.56];R=[.035,1.12,.56]}else if(hi===1){L=[.17,.98,.52];R=[-.17,1.04,.56]}else{L=[-.42,.72,.12];R=[.13,1.22,.56]}p.celFaceU=performance.now()/1000+.15;p.celFace=ph>.4?'b':'n';celDomain(p,ph)}// expansión oscura
   else if(k===15){const ph=t%5;// detener el tiempo: chasquea, la pantalla se invierte y queda congelada; solo él camina
     if(ph<.8){R=[.28,1.35+Math.min(1,ph/.6)*.25,.42];L=[-.42,.72,.1]}else{const w=s(ph*5);R=[.42,.72+.08*w,.1];L=[-.42,.72-.08*w,.1];y=Math.abs(w)*.03;p.celLegs=[-.45*w,.45*w,.25,.25];rx=-.04}
     if(ph<.8)p.celLegs=null;celTime(p,ph)}
