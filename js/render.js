@@ -29,7 +29,7 @@ function render(dt){
     wp.forEach((p,i)=>{const x=(i-(n-1)/2)*1.5/CS;p.g.position.x=x;p.g.position.z=zc;celebrate(p,p.look.cel||0,t+i*.37,Math.atan2(camP.x-x,camP.z-zc))});
     lp.forEach(p=>{p.g.position.set(p.pos.x,0,p.pos.z);sadPose(p,p.team?0:Math.PI)});camApply(1);renderer.render(scene,cam);return}
   // celebración en grupo al ganar el set: el equipo se junta en ronda, salta y choca las manos
-  if(SCEL){const t=performance.now()/1000-SCEL.t0;if(t>2.1||S==='over')SCEL=null;else{const wp=T[SCEL.w].filter(p=>!p.out),n=wp.length,cz=(SCEL.w?-1:1)*4.4/CS,R=(n>2?.85:.55)/CS,k=Math.min(1,t*3);
+  if(SCEL){const t=performance.now()/1000-SCEL.t0,dur=T[SCEL.w].some(p=>p.look&&p.look.cel===14)?3.4:2.1;if(t>dur||S==='over')SCEL=null;else{const wp=T[SCEL.w].filter(p=>!p.out),n=wp.length,cz=(SCEL.w?-1:1)*4.4/CS,R=(n>2?.85:.55)/CS,k=Math.min(1,t*3);
     wp.forEach((p,i)=>{const a=i/n*Math.PI*2+.4,x=Math.sin(a)*R,z=cz+Math.cos(a)*R,g=p.g;g.position.x+=(x-g.position.x)*k;g.position.z+=(z-g.position.z)*k;
       celebrate(p,t>1.1?1:0,t*1.2+i*.18,Math.atan2(-Math.sin(a),-Math.cos(a)));if(t>.25&&t<1.1){p.hl.position.set(-.18,1.55,.42);p.hr.position.set(.18,1.55,.42);updArms(p)}})}}
   if(S==='replay'){const b=ball.position,slow=!!(typeof repSpeed==='function'&&rep&&rep.best===1&&(rep.slowOn=rep.slowOn?repSpeed()<.6:repSpeed()<.3));// en la cámara lenta la cámara se acerca a la jugada

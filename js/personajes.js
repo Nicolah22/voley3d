@@ -5,7 +5,7 @@ const BSTY=['Sin barba','Barba completa','Bigote','Chivo','Barba de 3 días','Pa
 const ACC_FACE=[6,7,23,25,32,33,38,39],ACC_BODY=[5,19,20,21,34,35,36],ACC_GONE=[37],ACC_HEAD=ASTY.map((_,i)=>i).filter(i=>i&&!ACC_FACE.includes(i)&&!ACC_BODY.includes(i));
 // un accesorio guardado en el espacio equivocado (versiones viejas) se pasa a su espacio
 function normAcc(L){if(ACC_GONE.includes(L.acc))L.acc=0;if(ACC_GONE.includes(L.accB))L.accB=0;if(ACC_GONE.includes(L.accF))L.accF=0;const a=L.acc||0;if(ACC_FACE.includes(a)){if(!L.accF){L.accF=a;L.accFC=L.accFC||L.accC}L.acc=0}else if(ACC_BODY.includes(a)){if(!L.accB){L.accB=a;L.accBC=L.accBC||L.accC}L.acc=0}return L}
-const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro','No me ves','67','A dormir','Carcajada','Corona','Trono','Jackpot','Baile urbano'];
+const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro','No me ves','67','A dormir','Carcajada','Corona','Trono','Jackpot','Baile urbano','Expansión oscura'];
 const TOPS=['Camiseta','Sin mangas','Manga larga','Buzo con capucha','Chaqueta reflectiva'],BOTS=['Short','Pantalón','Falda','Bermuda','Licra','Short con franja'],KNEE=['Sin rodilleras','Rodilleras','Rodilleras largas'],SOCK=['Medias cortas','Medias largas','Medias con franja'];
 const LDEF={accF:0,accB:0,accFC:'#1b1b1b',accBC:'#e0413a',beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0,knee:0,kneeC:'#1b1b1b',sock:0,sockC:'#f4f4f4'};
 // sombreado tipo caricatura (3 tonos) y contorno negro
@@ -243,7 +243,23 @@ function celJack(p,ph){p.celSprT=performance.now();p.celKind='jack';
   const win=ph>1.7,w=ph-1.7;J.sign.visible=win;if(win){const sc=1+Math.max(0,.25-w)*2+Math.sin(w*10)*.04;J.sign.scale.set(1.3*sc,.37*sc,1)}
   J.coins.forEach(c=>{const [vx,vy,vz,d]=c.userData.v,tt=w-d;c.visible=win&&tt>0;if(c.visible){c.position.set(vx*tt,.6+vy*tt-2.6*tt*tt,vz*tt);c.rotation.set(tt*9,0,tt*6)}});
   const n=performance.now();if(win&&(!p.jkT||n-p.jkT>3800)){p.jkT=n;try{snd('jackpot')}catch(e){}}}
-function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12)p.celKind='';const g=p.g,bx=g.position.x,bz=g.position.z,s=Math.sin;let y=0,rx=0,rz=0,ry=face,L=[-.4,.75,.1],R=[.4,.75,.1];
+// expansión oscura: una esfera negra sale del jugador y se traga todo; queda él solo sobre un piso oscuro con cielo rojo
+let DOMT=null;
+function celDomain(p,ph){p.celSprT=performance.now();p.celKind='dom';
+  if(!DOMT){const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);
+      gr.addColorStop(0,'#000');gr.addColorStop(.32,'#1a0000');gr.addColorStop(.46,'#8a0f12');gr.addColorStop(.5,'#2a0204');gr.addColorStop(.56,'#000');gr.addColorStop(1,'#000');x.fillStyle=gr;x.fillRect(0,0,4,256);
+      const f=document.createElement('canvas');f.width=f.height=256;const y=f.getContext('2d'),rg=y.createRadialGradient(128,128,4,128,128,128);
+      rg.addColorStop(0,'rgba(60,180,200,.55)');rg.addColorStop(.18,'rgba(10,40,55,.9)');rg.addColorStop(.7,'rgba(2,8,14,1)');rg.addColorStop(1,'rgba(0,0,0,1)');y.fillStyle=rg;y.fillRect(0,0,256,256);
+      y.strokeStyle='rgba(120,20,25,.8)';y.lineWidth=3;[40,70,100].forEach(r=>{y.beginPath();y.arc(128,128,r,0,7);y.stroke()});
+      DOMT={sky:new THREE.CanvasTexture(c),flr:new THREE.CanvasTexture(f)}}
+  if(!p.cDom){const sp=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshBasicMaterial({map:DOMT.sky,side:THREE.DoubleSide,depthTest:false,depthWrite:false,fog:false}));sp.renderOrder=50;sp.frustumCulled=false;
+    const fl=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({map:DOMT.flr,depthTest:false,depthWrite:false,fog:false}));fl.rotation.x=-Math.PI/2;fl.position.y=.01;fl.renderOrder=51;fl.frustumCulled=false;
+    [sp,fl].forEach(o=>{o.onBeforeRender=()=>{const on=performance.now()-p.celSprT<120&&p.celKind==='dom';sp.visible=fl.visible=on}});p.g.add(sp);p.g.add(fl);p.cDom={sp,fl}}
+  const D=p.cDom,e=ph<.45?0:Math.min(1,(ph-.45)/1.1),r=(e<.7?Math.pow(e/.7,1.5)*3.2:3.2+Math.pow((e-.7)/.3,2)*80)+.01;D.sp.visible=D.fl.visible=e>0;D.sp.scale.setScalar(r);D.fl.scale.setScalar(Math.min(7,r*.6));
+  // el jugador (y los que celebran con él) se dibuja encima de la oscuridad
+  if(!p.domOn){p.domOn=true;p.g.traverse(o=>{if(o!==D.sp&&o!==D.fl&&(o.isMesh||o.isSprite)){o.userData.ro0=o.renderOrder;o.renderOrder=60+o.renderOrder}})}}
+function domOff(p){if(!p.domOn||performance.now()-p.celSprT<150)return;p.domOn=false;p.g.traverse(o=>{if(o.userData.ro0!=null){o.renderOrder=o.userData.ro0;delete o.userData.ro0}})}
+function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12&&k!==14)p.celKind='';const g=p.g,bx=g.position.x,bz=g.position.z,s=Math.sin;let y=0,rx=0,rz=0,ry=face,L=[-.4,.75,.1],R=[.4,.75,.1];
   if(k===0){y=Math.abs(s(t*7))*.35;L=[-.42,.7+.12*s(t*14),.12];R=[.42,.7+.12*s(t*14),.12]}
   else if(k===1){y=Math.abs(s(t*4.5))*.6;const w=s(t*12)*.1;L=[-.34+w,1.85,.05];R=[.34-w,1.85,.05]}
   else if(k===3){const b=s(t*6);y=Math.abs(b)*.08;rz=b*.22;ry=face+s(t*3)*.45;L=[-.42,.95+.45*b,.2];R=[.42,.95-.45*b,.2]}
@@ -263,6 +279,7 @@ function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12)p.celKind
     else if(ph<3.4){const a=s(ph*P*5);LG=[-.75*a,.75*a,.55+.3*Math.max(0,a),.55+.3*Math.max(0,-a)];y=Math.abs(a)*.08;rx=-.05;L=[-.4,.9-.35*a,.2+.2*a];R=[.4,.9+.35*a,.2-.2*a]}
     else{const d=Math.min(1,(ph-3.4)/.25);LG=[-1.45*d,.35*d,1.55*d,2.0*d];rx=.1*d;L=[-.3,.75,.4];R=[.3,.9+d*1.0,.15]}
     p.celLegs=LG}
+  else if(k===14){const ph=t%5;rx=ph<.5?ph*.25:.12;L=[-.035,1.12,.56];R=[.035,1.12,.56];p.celFaceU=performance.now()/1000+.15;p.celFace=ph>.4?'b':'n';celDomain(p,ph)}// expansión oscura
   if(k!==4)gsc(g,1);
   if(k===2){const ph=(t%1.5)/1.5,j=ph<.7?ph/.7:1,a=j<1?-j*Math.PI*2:0,c=.75;y=j<1?s(j*Math.PI)*1.3:0;
     L=[-.3,j<1?1.0:.75,.25];R=[.3,j<1?1.0:.75,.25];g.rotation.set(0,ry,0);p.b.rotation.set(a,0,0);
@@ -305,7 +322,7 @@ function drawFace(p,ex){const c=p.faceC.getContext('2d'),L=p.look,W=FW,H=FH,ol='
 let ptW=-1,ptUntil=0,scP=[0,0],WIN=null;
 function updFaces(){const now=performance.now()/1000,S=mode==='guest'?gS.st:st,sc=mode==='guest'?gS.sc:score;
   if(S!=='menu'){if(sc[0]>scP[0]){ptW=0;ptUntil=now+1.6}else if(sc[1]>scP[1]){ptW=1;ptUntil=now+1.6}}scP=[sc[0],sc[1]];
-  ALL.forEach(p=>{if(!p.g.visible)return;let ex='n';
+  ALL.forEach(p=>{domOff(p);if(!p.g.visible)return;let ex='n';
     if(WIN)ex=p.team===WIN.w?'h':'s';else if(now<ptUntil&&S!=='menu')ex=p.team===ptW?'h':'s';else if(p.hitT>0||p.g.position.y>.35||p.dashT>0)ex='f';
     if(p.celFaceU>now)ex=p.celFace;else if(p.emoU>gt&&p.emo===6)ex='b';else if(p.emoU>gt&&p.emo===7)ex='h';// dormido: ojos cerrados · carcajada: cara feliz
     else     if(now>p.blinkAt){if(now>p.blinkAt+.13)p.blinkAt=now+rnd(2,5);else if(ex==='n'||ex==='f')ex='b'}
