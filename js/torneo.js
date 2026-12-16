@@ -16,8 +16,8 @@ const colDist=(a,b)=>{const A=new THREE.Color(a),B=new THREE.Color(b);return Mat
 const teamFor=(id,extra)=>{const T=TEAMS[id%TEAMS.length];return {...T,col:colDist(T.col,COMP.col)<.55?T.alt:T.col,id,...(extra||{})}};
 const pickTeams=n=>{const ids=TEAMS.map((_,i)=>i);for(let i=ids.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[ids[i],ids[k]]=[ids[k],ids[i]]}return ids.slice(0,n)};
 // selector de color de tu equipo (se pinta arriba en Torneo y Liga)
-function colorPickHTML(){return `<div class="mycol"><span>Color de tu equipo</span><div>${MYCOLS.map(c=>`<button data-mc="${c}" class="${c===COMP.col?'sel':''}" style="--c:${c}" aria-label="color"></button>`).join('')}</div></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mc]');if(!b)return;COMP.col=b.dataset.mc;compSave();looksKey='';try{if(SCR==='tour')tourUI();else if(SCR==='league')ligaUI()}catch(x){}});
+function colorPickHTML(){return `<div class="mycol${COMP.pick?'':' new'}"><span>${COMP.pick?'Color de tu equipo':'👉 Elige el color de tu equipo'}</span><div>${MYCOLS.map(c=>`<button data-mc="${c}" class="${c===COMP.col?'sel':''}" style="--c:${c}" aria-label="color"></button>`).join('')}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mc]');if(!b)return;COMP.col=b.dataset.mc;COMP.pick=1;compSave();looksKey='';try{if(SCR==='tour')tourUI();else if(SCR==='league')ligaUI()}catch(x){}});
 const RMETA=[{n:'Cuartos de final',dif:'facil',arena:'pabellon',fmt:{n:1,pts:15}},{n:'Semifinal',dif:'normal',arena:'pabellon',fmt:{n:1,pts:15}},{n:'Gran final',dif:'dificil',arena:'pabellon',fmt:{n:3,pts:11}}];
 const TROUNDS={get length(){return 3},map(f){return [0,1,2].map(i=>f(this[i],i))}};
 [0,1,2].forEach(i=>Object.defineProperty(TROUNDS,i,{get(){if(!TOR.riv||TOR.riv.length<3){TOR.riv=pickTeams(3);try{torSave()}catch(e){}}return {...RMETA[i],...teamFor(TOR.riv[i])}}}));

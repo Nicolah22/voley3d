@@ -540,3 +540,5 @@ body.kb canvas{cursor:crosshair}
 .mycol button{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:var(--c);padding:0;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .mycol button.sel{border:3px solid #fff;transform:scale(1.18);box-shadow:0 0 0 2px #ffd23f}
 @media (max-height:520px){.mycol button{width:22px;height:22px}.mycol{padding:4px 8px;margin-bottom:5px}}
+.mycol.new{animation:mcP 1.2s ease-in-out infinite;outline:2px solid #ffd23f}
+@keyframes mcP{50%{box-shadow:0 0 0 6px rgba(255,210,63,.35)}}
