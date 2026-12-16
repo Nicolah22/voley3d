@@ -1,11 +1,11 @@
 // ================= PERSONAJES (estilo chibi) =================
 const SKIN=['#ffe6d2','#f8cba6','#e2a77a','#b97a4e','#7a4a2c'];
-const HSTY=['Corto','Pinchos','Cola','Esponjado','Largo','Coletas','Moño','Lobo','Rastas','Lados rapados','Mohicano','Raya al lado','Calvo','Cresta alta','Trenzas','Bob','Chongos','Melena','Rapado','Súper puntas','Coleta alta','Flequillo recto','Ondas','Media cola','Trenza larga','Tupé','Mullet','Pompones','Coleta baja','Ondas hacia atrás','Cresta rapada'],ESTY=['Redondos','Brillantes','Serios','Puntitos','Felices','Estrellas','Gato','Corazones','Rasgados','Dormilones'],ASTY=['Nada','Lazo','Gorra','Audífonos','Orejitas','Corbatín','Gafas de sol','Lentes','Diadema','Sombrero','Corona','Gorro de lana','Cinta deportiva','Cuernitos','Halo','Flor','Antenitas','Gorro de fiesta','Visera','Bufanda','Muñequeras','Capa','Gorro de osito','Venda en los ojos','Banda ninja','Parche','Máscara de zorro','Gafas en la frente','Bandana','Gorro de pescador','Boina','Pinza de pelo','Gafas redondas','Tapabocas','Collar','Mochila','Alitas','Implante de espalda','Monóculo','Máscara dorada'];
+const HSTY=['Corto','Pinchos','Cola','Esponjado','Largo','Coletas','Moño','Lobo','Rastas','Lados rapados','Mohicano','Raya al lado','Calvo','Cresta alta','Trenzas','Bob','Chongos','Melena','Rapado','Súper puntas','Coleta alta','Flequillo recto','Ondas','Media cola','Trenza larga','Tupé','Mullet','Pompones','Coleta baja','Ondas hacia atrás','Cresta rapada'],ESTY=['Redondos','Brillantes','Serios','Puntitos','Felices','Estrellas','Gato','Corazones','Rasgados','Dormilones'],ASTY=['Nada','Lazo','Gorra','Audífonos','Orejitas','Corbatín','Gafas de sol','Lentes','Diadema','Sombrero','Corona','Gorro de lana','Cinta deportiva','Cuernitos','Halo','Flor','Antenitas','Gorro de fiesta','Visera','Bufanda','Muñequeras','Capa','Gorro de osito','Venda en los ojos','Banda ninja','Parche','Máscara de zorro','Gafas en la frente','Bandana','Gorro de pescador','Boina','Pinza de pelo','Gafas redondas','Tapabocas','Collar','Mochila','Alitas','Implante de espalda','Monóculo','Máscara dorada','Rueda dorada'];
 const BSTY=['Sin barba','Barba completa','Bigote','Chivo','Barba de 3 días','Patillas largas'];
 const ACC_FACE=[6,7,23,25,32,33,38,39],ACC_BODY=[5,19,20,21,34,35,36],ACC_GONE=[37],ACC_HEAD=ASTY.map((_,i)=>i).filter(i=>i&&!ACC_FACE.includes(i)&&!ACC_BODY.includes(i));
 // un accesorio guardado en el espacio equivocado (versiones viejas) se pasa a su espacio
 function normAcc(L){if(ACC_GONE.includes(L.acc))L.acc=0;if(ACC_GONE.includes(L.accB))L.accB=0;if(ACC_GONE.includes(L.accF))L.accF=0;const a=L.acc||0;if(ACC_FACE.includes(a)){if(!L.accF){L.accF=a;L.accFC=L.accFC||L.accC}L.acc=0}else if(ACC_BODY.includes(a)){if(!L.accB){L.accB=a;L.accBC=L.accBC||L.accC}L.acc=0}return L}
-const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro','No me ves','67','A dormir','Carcajada','Corona','Trono'];
+const JPAT=['Lisa','Rayas','Franjas','Mitad','Banda','Degradado','Puntos','Cuadros','Zigzag','Estrellas','Llamas'],FSTY=['Tenis','Botas','Medias largas','Sandalias'],CEL=['Saltitos','Brazos arriba','Voltereta','Baile','Fuerza','Giro','No me ves','67','A dormir','Carcajada','Corona','Trono','Jackpot'];
 const TOPS=['Camiseta','Sin mangas','Manga larga','Buzo con capucha','Chaqueta reflectiva'],BOTS=['Short','Pantalón','Falda','Bermuda','Licra','Short con franja'],KNEE=['Sin rodilleras','Rodilleras','Rodilleras largas'],SOCK=['Medias cortas','Medias largas','Medias con franja'];
 const LDEF={accF:0,accB:0,accFC:'#1b1b1b',accBC:'#e0413a',beard:0,top:0,bot:0,pat:0,patC:'#ffffff',shC:'#2b2b3a',shoeC:'#f4f4f4',shoe:0,cel:0,knee:0,kneeC:'#1b1b1b',sock:0,sockC:'#f4f4f4'};
 // sombreado tipo caricatura (3 tonos) y contorno negro
@@ -101,6 +101,12 @@ function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
    add(new THREE.BoxGeometry(.1,.14,.05),am,0,.95,-.2,.04,q);[-1,1].forEach(k=>add(new THREE.BoxGeometry(.06,.24,.04),am,k*.12,.6,-.2,.03,q,0,[0,0,k*.35]))}
   {const q=ag[38];add(new THREE.TorusGeometry(.13,.024,6,24),am,.17,1.13,.535,0,q);add(new THREE.CircleGeometry(.12,20),new THREE.MeshBasicMaterial({color:0xcfeeff,transparent:true,opacity:.25}),.17,1.13,.53,0,q);
    for(let j=1;j<6;j++)add(S(.018,6,4),am,.28+j*.02,1.08-j*.07,.5-j*.03,0,q)}
+  // rueda dorada flotando sobre la cabeza: aro con 8 rayos, centro y 8 esferas alrededor; gira despacio
+  {const q=new THREE.Group();q.position.set(0,1.98,-.05);q.rotation.x=.5;ag[40].add(q);const gm=tmat(0xc8913a);
+    add(new THREE.TorusGeometry(.3,.035,8,32),gm,0,0,0,0,q,0,[Math.PI/2,0,0]);add(S(.075,12,10),gm,0,0,0,.075,q);
+    const spG=new THREE.CylinderGeometry(.018,.018,.42,6),bG=S(.085,12,10);
+    for(let i=0;i<8;i++){const r=new THREE.Group();r.rotation.y=i/8*Math.PI*2;q.add(r);add(spG,gm,.21,0,0,0,r,0,[0,0,Math.PI/2]);add(bG,gm,.5,0,0,.085,r)}
+    q.traverse(o=>{if(o.isMesh)o.onBeforeRender=()=>{q.rotation.y=performance.now()/1000*.5}})}
   {const q=ag[39],gm=tmat(0xd9a520),dg=tmat(0xa8780f),bk=tmat(0x0d0a12);add(new THREE.SphereGeometry(.54,28,18,Math.PI/2-1.2,2.4,Math.PI*.16,Math.PI*.56),gm,0,1.18,.01,.5,q,[1.04,.95,1.03]);
    add(new THREE.ConeGeometry(.17,.22,14),gm,0,.86,.36,.17,q,[1.4,1,.7],[Math.PI+.45,0,0]);
    // ojos angulosos (rectángulos inclinados), sin líneas en la boca ni en el centro
@@ -196,7 +202,7 @@ function celCrown(p,d,t){p.celSprT=performance.now();p.celKind='crown';
 // trono dorado con cojín rojo y un libro abierto que le pasa las hojas
 function celThrone(p,t){p.celSprT=performance.now();p.celKind='throne';
   if(!p.cThr){const gold=new THREE.MeshLambertMaterial({color:0xf2b632,emissive:0x4a2e00}),red=new THREE.MeshLambertMaterial({color:0xb3182c,emissive:0x2a0006}),
-      cov=new THREE.MeshLambertMaterial({color:0x6b3fa0}),pag=new THREE.MeshLambertMaterial({color:0xfff6e0,side:THREE.DoubleSide});
+      cov=new THREE.MeshLambertMaterial({color:0x8b5cf6,emissive:0x2a1060}),pag=new THREE.MeshLambertMaterial({color:0xfff6e0,side:THREE.DoubleSide});
     const B=(w,h,d,m,x,y,z,par)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(par||th).add(o);return o};
     const th=new THREE.Group(),sy=SHL+.02;
     B(.78,.1,.62,gold,0,sy-.05,-.06);B(.7,.05,.54,red,0,sy+.02,-.06);// asiento y cojín
@@ -207,12 +213,37 @@ function celThrone(p,t){p.celSprT=performance.now();p.celKind='throne';
     const top=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),gold);top.position.set(0,sy+1.38,-.4);th.add(top);
     const gem=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshLambertMaterial({color:0x2fd6a0,emissive:0x003020}));gem.position.set(0,sy+1.12,-.33);th.add(gem);
     // libro abierto
-    const bk=new THREE.Group();bk.position.set(0,.84,.46);bk.rotation.x=-.8;bk.scale.setScalar(1.45);th.add(bk);
+    const bk=new THREE.Group();bk.position.set(0,.9,.5);bk.rotation.x=-2.05;bk.scale.setScalar(1.45);th.add(bk);// páginas hacia su cara: lo está leyendo
     [-1,1].forEach(sx=>{const cv=B(.2,.27,.02,cov,sx*.1,0,-.012,bk);cv.rotation.y=sx*-.12;const pg=B(.18,.25,.02,pag,sx*.095,0,.004,bk);pg.rotation.y=sx*-.12});
     const fl=new THREE.Group();bk.add(fl);const lf=new THREE.Mesh(new THREE.PlaneGeometry(.18,.25),pag);lf.position.x=.09;fl.add(lf);fl.position.z=.018;p.cFlip=fl;
     th.traverse(o=>{if(o.isMesh)o.onBeforeRender=()=>{th.visible=performance.now()-p.celSprT<120&&p.celKind==='throne'}});p.g.add(th);p.cThr=th}
   p.cThr.visible=true;const ph=(t%2.2)/2.2;p.cFlip.rotation.y=ph>.75?-Math.PI*Math.min(1,(ph-.75)/.2):0;p.cFlip.visible=ph>.75}
-function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11)p.celKind='';const g=p.g,bx=g.position.x,bz=g.position.z,s=Math.sin;let y=0,rx=0,rz=0,ry=face,L=[-.4,.75,.1],R=[.4,.75,.1];
+// tragamonedas en la cabeza: giran los 3 rodillos, paran en 7-7-7, sale ¡JACKPOT! y saltan monedas (con sonido)
+let JKS=null;
+function celJack(p,ph){p.celSprT=performance.now();p.celKind='jack';
+  if(!JKS){const c=document.createElement('canvas');c.width=64;c.height=320;const x=c.getContext('2d');x.fillStyle='#fffaf0';x.fillRect(0,0,64,320);x.textAlign='center';x.textBaseline='middle';
+    ['7','🍒','🔔','🍋','⭐'].forEach((e,i)=>{if(e==='7'){x.font='900 50px sans-serif';x.fillStyle='#e0413a';x.fillText('7',32,i*64+35)}else{x.font='42px sans-serif';x.fillText(e,32,i*64+34)}});
+    const j=document.createElement('canvas');j.width=256;j.height=72;const y=j.getContext('2d');y.font='900 50px sans-serif';y.textAlign='center';y.textBaseline='middle';y.lineWidth=10;y.strokeStyle='#7a1020';y.strokeText('¡JACKPOT!',128,38);y.fillStyle='#ffd23f';y.fillText('¡JACKPOT!',128,38);
+    JKS={reel:c,txt:new THREE.CanvasTexture(j)}}
+  if(!p.cJk){const g=new THREE.Group(),red=new THREE.MeshLambertMaterial({color:0xd7263d,emissive:0x300008}),gold=new THREE.MeshLambertMaterial({color:0xf2b632,emissive:0x4a2e00}),dark=new THREE.MeshLambertMaterial({color:0x1b1b2a});
+    const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+    B(.78,.5,.36,red,0,.25,0);B(.82,.08,.4,gold,0,.54,0);B(.82,.06,.4,gold,0,0,0);B(.66,.24,.02,dark,0,.27,.18);
+    const top=B(.5,.14,.3,gold,0,.64,0);
+    const reels=[-1,0,1].map(i=>{const t=new THREE.CanvasTexture(JKS.reel);t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,.2);t.offset.y=Math.random();
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(.19,.21),new THREE.MeshBasicMaterial({map:t}));m.position.set(i*.21,.27,.195);g.add(m);return t});
+    const lev=new THREE.Group();lev.position.set(.43,.3,0);g.add(lev);const st=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.35,8),gold);st.position.y=.17;lev.add(st);
+    const kn=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),red);kn.position.y=.36;lev.add(kn);
+    const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:JKS.txt,depthTest:false,transparent:true}));sign.scale.set(1.3,.37,1);sign.position.set(0,.95,0);sign.renderOrder=9;g.add(sign);
+    const coins=[];const cg=new THREE.CylinderGeometry(.07,.07,.025,14);for(let i=0;i<10;i++){const c=new THREE.Mesh(cg,gold);c.userData.v=[(Math.random()-.5)*1.6,1.6+Math.random()*1.2,(Math.random()-.2)*1.2,Math.random()*.25];g.add(c);coins.push(c)}
+    g.position.set(0,1.56,0);g.rotation.x=-.08;g.scale.setScalar(.8);
+    g.traverse(o=>{if(o.isMesh||o.isSprite)o.onBeforeRender=()=>{g.visible=performance.now()-p.celSprT<120&&p.celKind==='jack'}});p.g.add(g);p.cJk={g,reels,lev,sign,coins}}
+  const J=p.cJk;J.g.visible=true;
+  J.reels.forEach((t,i)=>{const stop=.8+i*.35;t.offset.y=ph<stop?(t.offset.y+.13)%1:.8});
+  J.lev.rotation.x=ph<.35?ph/.35*1.1:ph<.6?1.1*(1-(ph-.35)/.25):0;
+  const win=ph>1.7,w=ph-1.7;J.sign.visible=win;if(win){const sc=1+Math.max(0,.25-w)*2+Math.sin(w*10)*.04;J.sign.scale.set(1.3*sc,.37*sc,1)}
+  J.coins.forEach(c=>{const [vx,vy,vz,d]=c.userData.v,tt=w-d;c.visible=win&&tt>0;if(c.visible){c.position.set(vx*tt,.6+vy*tt-2.6*tt*tt,vz*tt);c.rotation.set(tt*9,0,tt*6)}});
+  const n=performance.now();if(win&&(!p.jkT||n-p.jkT>3800)){p.jkT=n;try{snd('jackpot')}catch(e){}}}
+function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12)p.celKind='';const g=p.g,bx=g.position.x,bz=g.position.z,s=Math.sin;let y=0,rx=0,rz=0,ry=face,L=[-.4,.75,.1],R=[.4,.75,.1];
   if(k===0){y=Math.abs(s(t*7))*.35;L=[-.42,.7+.12*s(t*14),.12];R=[.42,.7+.12*s(t*14),.12]}
   else if(k===1){y=Math.abs(s(t*4.5))*.6;const w=s(t*12)*.1;L=[-.34+w,1.85,.05];R=[.34-w,1.85,.05]}
   else if(k===3){const b=s(t*6);y=Math.abs(b)*.08;rz=b*.22;ry=face+s(t*3)*.45;L=[-.42,.95+.45*b,.2];R=[.42,.95-.45*b,.2]}
@@ -225,6 +256,7 @@ function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11)p.celKind='';cons
     const n=performance.now();if(!p.lolT||n-p.lolT>2600){p.lolT=n;try{snd('laugh',.85+(p.idx*37%10)/30)}catch(e){}}}// carcajada con sonido
   else if(k===10){const d=Math.min(1,(t%4)/.8),b=s(t*5);y=d>=1?Math.abs(b)*.05:0;rx=-.06;L=[-.46,.58,-.02];R=d>=1&&(t%4)>1.6?[.3,1.9+.06*b,.08]:[.46,.58,-.02];p.celFaceU=performance.now()/1000+.15;p.celFace='h';celCrown(p,d,t)}// corona: le cae en la cabeza y levanta el puño
   else if(k===11){L=[-.17,.78,.42];R=[.17,.78,.42];celThrone(p,t)}// trono: sentado leyendo un libro
+  else if(k===12){const ph=t%4.2,win=ph>1.7,b=s(t*8);y=win?Math.abs(b)*.12:0;L=win?[-.38,1.8+.08*b,.08]:[-.42,.72,.1];R=win?[.38,1.8-.08*b,.08]:[.42,.72,.1];p.celFaceU=performance.now()/1000+.15;p.celFace=win?'h':'n';celJack(p,ph)}// jackpot en la cabeza
   if(k!==4)gsc(g,1);
   if(k===2){const ph=(t%1.5)/1.5,j=ph<.7?ph/.7:1,a=j<1?-j*Math.PI*2:0,c=.75;y=j<1?s(j*Math.PI)*1.3:0;
     L=[-.3,j<1?1.0:.75,.25];R=[.3,j<1?1.0:.75,.25];g.rotation.set(0,ry,0);p.b.rotation.set(a,0,0);
