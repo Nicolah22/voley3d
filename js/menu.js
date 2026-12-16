@@ -14,7 +14,7 @@ function statsHTML(sd){
   return `<table><thead><tr><th>Jugador</th><th>Pts</th><th>Remates</th><th>Bloq.</th><th>Aces</th><th>Rec. perf.</th><th>Errores</th></tr></thead><tbody>${order.filter(r=>r.t===LT).map(row).join('')}${tot(LT)}${order.filter(r=>r.t!==LT).map(row).join('')}${tot(1-LT)}</tbody></table>`;
 }
 function showOver(won,sc,ss,mn,sd){snd(won?'win':'lose');crowdEv('win');const wc=TOR.champ;if(TOR.active&&(mode==='cpu'||mode==='host'))torResult(won);if(TOR.active&&!wc&&TOR.champ)PROG.st.tw=(PROG.st.tw||0)+1;if(LIGA.active&&mode==='cpu')lgResult(won);try{prMatch(won,sd)}catch(e){console.error(e)}WIN={w:won?LT:1-LT,t0:performance.now()/1000};$('ov').style.display='none';
-  const tk=WIN;setTimeout(()=>{if(WIN===tk)showOver2(won,sc,ss,mn,sd)},4200)}
+  const tk=WIN;const nd=WIN?T[WIN.w].filter(p=>!p.out&&p.look&&p.look.cel===14).length:0;setTimeout(()=>{if(WIN===tk)showOver2(won,sc,ss,mn,sd)},nd>1?6400:nd?5000:4200)}
 function showOver2(won,sc,ss,mn,sd){
   $('ovT').textContent=won?'¡Ganaste!':'Perdiste';
   $('ovP').textContent=mn>1?`Sets ${ss[LT]}–${ss[1-LT]} · último set ${sc[LT]}–${sc[1-LT]}`:`Marcador final ${sc[LT]} – ${sc[1-LT]}`;

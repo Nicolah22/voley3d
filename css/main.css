@@ -542,3 +542,10 @@ body.kb canvas{cursor:crosshair}
 @media (max-height:520px){.mycol button{width:22px;height:22px}.mycol{padding:4px 8px;margin-bottom:5px}}
 .mycol.new{animation:mcP 1.2s ease-in-out infinite;outline:2px solid #ffd23f}
 @keyframes mcP{50%{box-shadow:0 0 0 6px rgba(255,210,63,.35)}}
+
+/* expansión en grupo: franjas con los ojos de cada jugador */
+#eyesFx{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;justify-content:center;gap:1.2vh;pointer-events:none;transition:opacity .35s}
+#eyesFx.out{opacity:0}
+#eyesFx i{display:block;height:min(22vh,24vw);background-size:cover;background-position:center;border-top:3px solid #111;border-bottom:3px solid #111;transform:translateX(-110%);animation:eyeIn .35s cubic-bezier(.2,.9,.3,1.2) forwards}
+#eyesFx i.r{transform:translateX(110%)}
+@keyframes eyeIn{to{transform:translateX(0)}}

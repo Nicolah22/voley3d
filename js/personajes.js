@@ -20,7 +20,7 @@ const TORSO=(()=>{const g=new THREE.SphereGeometry(.25,36,28),P=g.attributes.pos
     const y=Sn(et,e1),sh=1+.09*y;P.setXYZ(i,C(et,e1)*C(om,e2)*.25*sh,y*.25,C(et,e1)*Sn(om,e2)*.25)}
   g.computeVertexNormals();return g})();
 function makeP(team,jersey,def){def=Object.assign({},LDEF,def);
-  const g=new THREE.Group();
+  const g=new THREE.Group();g.userData.isP=1;
   const jC=document.createElement('canvas');jC.width=128;jC.height=64;const jT=new THREE.CanvasTexture(jC);
   const sm=tmat(SKIN[def.skin]),jm=tmat(0xffffff),hm=tmat(def.hair),am=tmat(def.accC),amF=tmat(def.accFC||'#1b1b1b'),amB=tmat(def.accBC||def.accC),dk=tmat(def.shC),wh=tmat(def.shoeC),ink=tmat(0x1a1a2a);jm.map=jT;
   const add=(geo,m,x,y,z,ol,par,sc,rot)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);if(sc)me.scale.set(sc[0],sc[1],sc[2]);if(rot)me.rotation.set(rot[0],rot[1],rot[2]);me.castShadow=true;(par||g).add(me);
@@ -244,21 +244,47 @@ function celJack(p,ph){p.celSprT=performance.now();p.celKind='jack';
   J.coins.forEach(c=>{const [vx,vy,vz,d]=c.userData.v,tt=w-d;c.visible=win&&tt>0;if(c.visible){c.position.set(vx*tt,.6+vy*tt-2.6*tt*tt,vz*tt);c.rotation.set(tt*9,0,tt*6)}});
   const n=performance.now();if(win&&(!p.jkT||n-p.jkT>3800)){p.jkT=n;try{snd('jackpot')}catch(e){}}}
 // expansión oscura: una esfera negra sale del jugador y se traga todo; queda él solo sobre un piso oscuro con cielo rojo
-let DOMT=null;
-function celDomain(p,ph){p.celSprT=performance.now();p.celKind='dom';
-  if(!DOMT){const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);
-      gr.addColorStop(0,'#000');gr.addColorStop(.32,'#1a0000');gr.addColorStop(.46,'#8a0f12');gr.addColorStop(.5,'#2a0204');gr.addColorStop(.56,'#000');gr.addColorStop(1,'#000');x.fillStyle=gr;x.fillRect(0,0,4,256);
-      const f=document.createElement('canvas');f.width=f.height=256;const y=f.getContext('2d'),rg=y.createRadialGradient(128,128,4,128,128,128);
-      rg.addColorStop(0,'rgba(60,180,200,.55)');rg.addColorStop(.18,'rgba(10,40,55,.9)');rg.addColorStop(.7,'rgba(2,8,14,1)');rg.addColorStop(1,'rgba(0,0,0,1)');y.fillStyle=rg;y.fillRect(0,0,256,256);
-      y.strokeStyle='rgba(120,20,25,.8)';y.lineWidth=3;[40,70,100].forEach(r=>{y.beginPath();y.arc(128,128,r,0,7);y.stroke()});
-      DOMT={sky:new THREE.CanvasTexture(c),flr:new THREE.CanvasTexture(f)}}
-  if(!p.cDom){const sp=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshBasicMaterial({map:DOMT.sky,side:THREE.DoubleSide,depthTest:false,depthWrite:false,fog:false}));sp.renderOrder=50;sp.frustumCulled=false;
-    const fl=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({map:DOMT.flr,depthTest:false,depthWrite:false,fog:false}));fl.rotation.x=-Math.PI/2;fl.position.y=.01;fl.renderOrder=51;fl.frustumCulled=false;
-    [sp,fl].forEach(o=>{o.onBeforeRender=()=>{const on=performance.now()-p.celSprT<120&&p.celKind==='dom';sp.visible=fl.visible=on}});p.g.add(sp);p.g.add(fl);p.cDom={sp,fl}}
-  const D=p.cDom,e=ph<.45?0:Math.min(1,(ph-.45)/1.1),r=(e<.7?Math.pow(e/.7,1.5)*3.2:3.2+Math.pow((e-.7)/.3,2)*80)+.01;D.sp.visible=D.fl.visible=e>0;D.sp.scale.setScalar(r);D.fl.scale.setScalar(Math.min(7,r*.6));
-  // el jugador (y los que celebran con él) se dibuja encima de la oscuridad
-  if(!p.domOn){p.domOn=true;p.g.traverse(o=>{if(o!==D.sp&&o!==D.fl&&(o.isMesh||o.isSprite)){o.userData.ro0=o.renderOrder;o.renderOrder=60+o.renderOrder}})}}
-function domOff(p){if(!p.domOn||performance.now()-p.celSprT<150)return;p.domOn=false;p.g.traverse(o=>{if(o.userData.ro0!=null){o.renderOrder=o.userData.ro0;delete o.userData.ro0}})}
+let DOMT={},DOMACT=0;
+const DOMC=[['#8a0f12','rgba(160,25,30,.85)','rgba(60,180,200,.55)'],['#123f9a','rgba(40,110,230,.85)','rgba(120,200,255,.55)'],['#6a12a0','rgba(170,60,230,.85)','rgba(230,150,255,.5)']];
+function domTex(ci){if(DOMT[ci])return DOMT[ci];const C=DOMC[ci];const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'#000');gr.addColorStop(.32,'#0a0005');gr.addColorStop(.46,C[0]);gr.addColorStop(.5,'#120208');gr.addColorStop(.56,'#000');gr.addColorStop(1,'#000');x.fillStyle=gr;x.fillRect(0,0,4,256);
+  const f=document.createElement('canvas');f.width=f.height=256;const y=f.getContext('2d'),rg=y.createRadialGradient(128,128,4,128,128,128);
+  rg.addColorStop(0,C[2]);rg.addColorStop(.18,'rgba(10,30,45,.9)');rg.addColorStop(.7,'rgba(2,6,12,1)');rg.addColorStop(1,'rgba(0,0,0,1)');y.fillStyle=rg;y.fillRect(0,0,256,256);
+  y.strokeStyle=C[1];y.lineWidth=3;[40,70,100].forEach(r=>{y.beginPath();y.arc(128,128,r,0,7);y.stroke()});
+  return DOMT[ci]={sky:new THREE.CanvasTexture(c),flr:new THREE.CanvasTexture(f)}}
+// quiénes del equipo ganador tienen la expansión (en la pantalla de victoria); en la vista previa es uno solo
+function domUsers(p){return (typeof WIN!=='undefined'&&WIN&&mode!=='menu')?T[p.team].filter(q=>!q.out&&q.look&&q.look.cel===14):[p]}
+// expansión oscura: esfera que sale del jugador y se traga todo; si son varios, cada uno con su color y el cielo repartido
+function celDomain(p,ph){p.celSprT=performance.now();p.celKind='dom';DOMACT=performance.now();
+  const us=domUsers(p),n=Math.max(1,us.length),i=Math.max(0,us.indexOf(p)),key=n+':'+i;
+  if(p.cDom&&p.cDom.key!==key){p.g.remove(p.cDom.sp);p.g.remove(p.cDom.fl);p.cDom=null}
+  if(!p.cDom){const tx=domTex(i%3),pl=n===1?Math.PI*2:Math.PI/n,ps=n===1?0:Math.PI*2-pl*(i+1);// varios: cada color en una porción de la mitad de atrás (la que se ve)
+    const sp=new THREE.Mesh(new THREE.SphereGeometry(1,32,20,ps-(n>1?.02:0),pl+(n>1?.04:0)),new THREE.MeshBasicMaterial({map:tx.sky,side:THREE.DoubleSide,depthTest:false,depthWrite:false,fog:false}));sp.renderOrder=50;sp.frustumCulled=false;
+    const fl=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({map:tx.flr,depthTest:false,depthWrite:false,fog:false}));fl.rotation.x=-Math.PI/2;fl.position.y=.01;fl.renderOrder=51;fl.frustumCulled=false;
+    if(n>1&&i===0){const fr=new THREE.Mesh(new THREE.SphereGeometry(.99,24,16,0,Math.PI),new THREE.MeshBasicMaterial({color:0x000000,side:THREE.DoubleSide,depthTest:false,depthWrite:false,fog:false}));fr.renderOrder=50;fr.frustumCulled=false;sp.add(fr);fr.userData.dom=1}
+    [sp,fl].forEach(o=>{o.userData.dom=1;o.onBeforeRender=()=>{const on=performance.now()-p.celSprT<400&&p.celKind==='dom';sp.visible=fl.visible=on}});p.g.add(sp);p.g.add(fl);p.cDom={sp,fl,key}}
+  const D=p.cDom,e=ph<.45?0:Math.min(1,(ph-.45)/1.1),r=(e<.7?Math.pow(e/.7,1.5)*3.2:3.2+Math.pow((e-.7)/.3,2)*80)+.01;D.sp.visible=D.fl.visible=e>0;D.sp.scale.setScalar(r);if(n>1){const ref=us[Math.floor(n/2)];D.sp.rotation.y=ref.g.rotation.y-p.g.rotation.y;const w=new THREE.Vector3();ref.g.getWorldPosition(w);p.g.worldToLocal(w);D.sp.position.set(w.x,0,w.z)}else D.sp.position.set(0,0,0)// porciones del cielo alineadas entre todos (sin huecos)D.fl.scale.setScalar(Math.min(n>1?2.2:7,r*.6));
+  // los ojos de todos antes de expandir (cuando son 2 o 3)
+  if(n>1&&us[0]===p&&WIN&&!WIN.eyes){WIN.eyes=1;domEyes(us)}}
+// todos los jugadores se dibujan encima de la oscuridad mientras dure cualquier expansión
+function domRaise(p,on){if(on===!!p.domOn)return;p.domOn=on;p.g.traverse(o=>{if(o.userData.dom)return;if(on&&(o.isMesh||o.isSprite)){o.userData.ro0=o.renderOrder;o.renderOrder=60+o.renderOrder}else if(!on&&o.userData.ro0!=null){o.renderOrder=o.userData.ro0;delete o.userData.ro0}})}
+function domOff(p){domRaise(p,performance.now()-DOMACT<400)}
+// lo transparente del escenario (calcomanías, reflejos, brillos) se dibuja aparte y se colaría sobre la oscuridad: se esconde mientras dure
+let DOMSC=false,DOMHID=[];
+function domScene(){const on=performance.now()-DOMACT<400;if(on===DOMSC)return;DOMSC=on;
+  if(on){DOMHID=[];scene.traverse(o=>{if(o.userData.dom)return;let q=o,inP=false;while(q){if(q.userData&&q.userData.isP){inP=true;break}q=q.parent}if(inP)return;
+    const m=o.material;if((o.isMesh||o.isSprite||o.isPoints)&&m&&(Array.isArray(m)?m.some(x=>x.transparent):m.transparent)){o.layers.set(5);DOMHID.push(o)}})}
+  else{DOMHID.forEach(o=>o.layers.set(0));DOMHID=[]}}
+// franjas con los ojos de cada uno (render de cerca de cada cara) que entran deslizándose
+let eyeRT=null,eyeCam=null;
+function domEyes(us){try{if(!eyeRT){eyeRT=new THREE.WebGLRenderTarget(640,160);eyeCam=new THREE.PerspectiveCamera(16,4,.05,20)}
+  const cv=document.createElement('canvas');cv.width=640;cv.height=160;const cx=cv.getContext('2d'),px=new Uint8Array(640*160*4),urls=[];
+  us.forEach(p=>{drawFace(p,'f');p.fk='f';const hp=new THREE.Vector3();p.g.updateMatrixWorld(true);p.g.localToWorld(hp.set(0,1.2,0));const fw=new THREE.Vector3(0,1.2,1.6);p.g.localToWorld(fw);
+    eyeCam.position.copy(fw);eyeCam.lookAt(hp.x,hp.y+.02,hp.z);eyeCam.updateMatrixWorld();renderer.setRenderTarget(eyeRT);renderer.clear();renderer.render(scene,eyeCam);renderer.readRenderTargetPixels(eyeRT,0,0,640,160,px);renderer.setRenderTarget(null);
+    const im=cx.createImageData(640,160);for(let y=0;y<160;y++)im.data.set(px.subarray((159-y)*2560,(160-y)*2560),y*2560);cx.putImageData(im,0,0);urls.push(cv.toDataURL('image/jpeg',.85))});
+  let el=document.getElementById('eyesFx');if(el)el.remove();el=document.createElement('div');el.id='eyesFx';
+  el.innerHTML=urls.map((u,k)=>`<i style="background-image:url(${u});animation-delay:${k*.12}s" class="${k%2?'r':'l'}"></i>`).join('');document.body.appendChild(el);
+  try{snd('tstop')}catch(e){}setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},1500)}catch(e){}}
 // detener el tiempo: colores invertidos un instante y luego todo gris y quieto (filtro sobre la imagen del juego)
 let TSTOP=0,TSOWN=null;
 function celTime(p,ph){p.celSprT=performance.now();p.celKind='time';if(WIN&&T[p.team].find(q=>!q.out&&q.look&&q.look.cel===15)!==p)return;TSOWN=p;TSTOP=performance.now();const cv=renderer.domElement;
@@ -299,7 +325,7 @@ function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12&&k!==14&&
     else if(ph<3.4){const a=s(ph*P*5);LG=[-.75*a,.75*a,.55+.3*Math.max(0,a),.55+.3*Math.max(0,-a)];y=Math.abs(a)*.08;rx=-.05;L=[-.4,.9-.35*a,.2+.2*a];R=[.4,.9+.35*a,.2-.2*a]}
     else{const d=Math.min(1,(ph-3.4)/.25);LG=[-1.45*d,.35*d,1.55*d,2.0*d];rx=.1*d;L=[-.3,.75,.4];R=[.3,.9+d*1.0,.15]}
     p.celLegs=LG}
-  else if(k===14){const ph=t%5;rx=ph<.5?ph*.25:.12;L=[-.035,1.12,.56];R=[.035,1.12,.56];p.celFaceU=performance.now()/1000+.15;p.celFace=ph>.4?'b':'n';celDomain(p,ph)}// expansión oscura
+  else if(k===14){const us=domUsers(p),ph=us.length>1&&WIN?Math.max(0,t-1.6):t%5;rx=ph<.5?ph*.25:.12;L=[-.035,1.12,.56];R=[.035,1.12,.56];p.celFaceU=performance.now()/1000+.15;p.celFace=ph>.4?'b':'n';celDomain(p,ph)}// expansión oscura
   else if(k===15){const ph=t%5;// detener el tiempo: chasquea, la pantalla se invierte y queda congelada; solo él camina
     if(ph<.8){R=[.28,1.35+Math.min(1,ph/.6)*.25,.42];L=[-.42,.72,.1]}else{const w=s(ph*5);R=[.42,.72+.08*w,.1];L=[-.42,.72-.08*w,.1];y=Math.abs(w)*.03;p.celLegs=[-.45*w,.45*w,.25,.25];rx=-.04}
     if(ph<.8)p.celLegs=null;celTime(p,ph)}
@@ -347,7 +373,7 @@ function drawFace(p,ex){const c=p.faceC.getContext('2d'),L=p.look,W=FW,H=FH,ol='
 let ptW=-1,ptUntil=0,scP=[0,0],WIN=null;
 function updFaces(){const now=performance.now()/1000,S=mode==='guest'?gS.st:st,sc=mode==='guest'?gS.sc:score;
   if(S!=='menu'){if(sc[0]>scP[0]){ptW=0;ptUntil=now+1.6}else if(sc[1]>scP[1]){ptW=1;ptUntil=now+1.6}}scP=[sc[0],sc[1]];
-  timeOff();ALL.forEach(p=>{domOff(p);snapOff(p);if(!p.g.visible)return;let ex='n';
+  timeOff();domScene();ALL.forEach(p=>{domOff(p);snapOff(p);if(!p.g.visible)return;let ex='n';
     if(WIN)ex=p.team===WIN.w?'h':'s';else if(now<ptUntil&&S!=='menu')ex=p.team===ptW?'h':'s';else if(p.hitT>0||p.g.position.y>.35||p.dashT>0)ex='f';
     if(p.celFaceU>now)ex=p.celFace;else if(p.emoU>gt&&p.emo===6)ex='b';else if(p.emoU>gt&&p.emo===7)ex='h';// dormido: ojos cerrados · carcajada: cara feliz
     else     if(now>p.blinkAt){if(now>p.blinkAt+.13)p.blinkAt=now+rnd(2,5);else if(ex==='n'||ex==='f')ex='b'}
