@@ -218,31 +218,36 @@ function celThrone(p,t){p.celSprT=performance.now();p.celKind='throne';
     const fl=new THREE.Group();bk.add(fl);const lf=new THREE.Mesh(new THREE.PlaneGeometry(.18,.25),pag);lf.position.x=.09;fl.add(lf);fl.position.z=.018;p.cFlip=fl;
     th.traverse(o=>{if(o.isMesh)o.onBeforeRender=()=>{th.visible=performance.now()-p.celSprT<120&&p.celKind==='throne'}});p.g.add(th);p.cThr=th}
   p.cThr.visible=true;const ph=(t%2.2)/2.2;p.cFlip.rotation.y=ph>.75?-Math.PI*Math.min(1,(ph-.75)/.2):0;p.cFlip.visible=ph>.75}
-// tragamonedas en la cabeza: giran los 3 rodillos, paran en 7-7-7, sale ¡JACKPOT! y saltan monedas (con sonido)
+// jackpot holográfico: tres rodillos de neón flotando en el aire giran, paran en 7-7-7 y explota energía celeste
 let JKS=null;
+function jkGlyph(t,red){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';
+  x.font=t==='BAR'?'900 40px sans-serif':'900 86px sans-serif';x.lineWidth=5;x.shadowBlur=18;x.shadowColor=red?'#ff2a3a':'#2ff3ff';x.strokeStyle=red?'#ff5a64':'#7ff7ff';x.strokeText(t,64,68);x.shadowBlur=8;x.strokeText(t,64,68);
+  if(red){x.fillStyle='#ff1f33';x.shadowBlur=14;x.fillText(t,64,68);x.lineWidth=3;x.strokeStyle='#ffd0d4';x.strokeText(t,64,68)}return new THREE.CanvasTexture(c)}
 function celJack(p,ph){p.celSprT=performance.now();p.celKind='jack';
-  if(!JKS){const c=document.createElement('canvas');c.width=64;c.height=320;const x=c.getContext('2d');x.fillStyle='#fffaf0';x.fillRect(0,0,64,320);x.textAlign='center';x.textBaseline='middle';
-    ['7','🍒','🔔','🍋','⭐'].forEach((e,i)=>{if(e==='7'){x.font='900 50px sans-serif';x.fillStyle='#e0413a';x.fillText('7',32,i*64+35)}else{x.font='42px sans-serif';x.fillText(e,32,i*64+34)}});
-    const j=document.createElement('canvas');j.width=256;j.height=72;const y=j.getContext('2d');y.font='900 50px sans-serif';y.textAlign='center';y.textBaseline='middle';y.lineWidth=10;y.strokeStyle='#7a1020';y.strokeText('¡JACKPOT!',128,38);y.fillStyle='#ffd23f';y.fillText('¡JACKPOT!',128,38);
-    JKS={reel:c,txt:new THREE.CanvasTexture(j)}}
-  if(!p.cJk){const g=new THREE.Group(),red=new THREE.MeshLambertMaterial({color:0xd7263d,emissive:0x300008}),gold=new THREE.MeshLambertMaterial({color:0xf2b632,emissive:0x4a2e00}),dark=new THREE.MeshLambertMaterial({color:0x1b1b2a});
-    const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
-    B(.78,.5,.36,red,0,.25,0);B(.82,.08,.4,gold,0,.54,0);B(.82,.06,.4,gold,0,0,0);B(.66,.24,.02,dark,0,.27,.18);
-    const top=B(.5,.14,.3,gold,0,.64,0);
-    const reels=[-1,0,1].map(i=>{const t=new THREE.CanvasTexture(JKS.reel);t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,.2);t.offset.y=Math.random();
-      const m=new THREE.Mesh(new THREE.PlaneGeometry(.19,.21),new THREE.MeshBasicMaterial({map:t}));m.position.set(i*.21,.27,.195);g.add(m);return t});
-    const lev=new THREE.Group();lev.position.set(.43,.3,0);g.add(lev);const st=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.35,8),gold);st.position.y=.17;lev.add(st);
-    const kn=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),red);kn.position.y=.36;lev.add(kn);
-    const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:JKS.txt,depthTest:false,transparent:true}));sign.scale.set(1.3,.37,1);sign.position.set(0,.95,0);sign.renderOrder=9;g.add(sign);
-    const coins=[];const cg=new THREE.CylinderGeometry(.07,.07,.025,14);for(let i=0;i<10;i++){const c=new THREE.Mesh(cg,gold);c.userData.v=[(Math.random()-.5)*1.6,1.6+Math.random()*1.2,(Math.random()-.2)*1.2,Math.random()*.25];g.add(c);coins.push(c)}
-    g.position.set(0,1.56,0);g.rotation.x=-.08;g.scale.setScalar(.8);
-    g.traverse(o=>{if(o.isMesh||o.isSprite)o.onBeforeRender=()=>{g.visible=performance.now()-p.celSprT<120&&p.celKind==='jack'}});p.g.add(g);p.cJk={g,reels,lev,sign,coins}}
-  const J=p.cJk;J.g.visible=true;
-  J.reels.forEach((t,i)=>{const stop=.8+i*.35;t.offset.y=ph<stop?(t.offset.y+.13)%1:.8});
-  J.lev.rotation.x=ph<.35?ph/.35*1.1:ph<.6?1.1*(1-(ph-.35)/.25):0;
-  const win=ph>1.7,w=ph-1.7;J.sign.visible=win;if(win){const sc=1+Math.max(0,.25-w)*2+Math.sin(w*10)*.04;J.sign.scale.set(1.3*sc,.37*sc,1)}
-  J.coins.forEach(c=>{const [vx,vy,vz,d]=c.userData.v,tt=w-d;c.visible=win&&tt>0;if(c.visible){c.position.set(vx*tt,.6+vy*tt-2.6*tt*tt,vz*tt);c.rotation.set(tt*9,0,tt*6)}});
+  if(!JKS){const sp=document.createElement('canvas');sp.width=sp.height=64;const y=sp.getContext('2d'),rg=y.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.35,'rgba(140,250,255,.8)');rg.addColorStop(1,'rgba(40,220,255,0)');y.fillStyle=rg;y.fillRect(0,0,64,64);
+    JKS={g:['7','★','BAR','♦','♣'].map((t,i)=>jkGlyph(t,i===0)),spark:new THREE.CanvasTexture(sp)}}
+  if(!p.cJk){const g=new THREE.Group(),add={transparent:true,blending:THREE.AdditiveBlending,depthWrite:false};
+    const rimM=new THREE.MeshBasicMaterial({color:0x2ff3ff,...add}),shM=new THREE.MeshBasicMaterial({color:0x1aa8c0,opacity:.18,side:THREE.DoubleSide,...add}),redM=new THREE.MeshBasicMaterial({color:0xff2a3a,opacity:.55,...add});
+    const reels=[-1,0,1].map(i=>{const r=new THREE.Group();r.position.x=i*.34;g.add(r);
+      [-1,1].forEach(sx=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.23,.012,8,40),rimM);t.rotation.y=Math.PI/2;t.position.x=sx*.13;r.add(t)});
+      const sh=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.24,28,1,true),shM);sh.rotation.z=Math.PI/2;r.add(sh);
+      const band=new THREE.Mesh(new THREE.TorusGeometry(.215,.006,6,40),redM);band.rotation.y=Math.PI/2;r.add(band);
+      const sp=new THREE.Group();r.add(sp);JKS.g.forEach((tx,k)=>{const a=k/5*Math.PI*2,m=new THREE.Mesh(new THREE.PlaneGeometry(.22,.22),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+        m.position.set(0,Math.sin(a)*.215,Math.cos(a)*.215);m.rotation.x=-a;sp.add(m)});return sp});
+    const sparks=[];for(let k=0;k<34;k++){const s2=new THREE.Sprite(new THREE.SpriteMaterial({map:JKS.spark,...add}));s2.userData.v=[(Math.random()-.5)*2.6,Math.random()*2.2-.2,(Math.random()-.5)*2.6,Math.random()*.25];g.add(s2);sparks.push(s2)}
+    const aura=new THREE.Mesh(new THREE.CylinderGeometry(.55,.75,2.2,24,1,true),new THREE.MeshBasicMaterial({color:0x7ff7ff,opacity:.0,side:THREE.DoubleSide,...add}));aura.position.y=-1.0;g.add(aura);
+    g.position.set(0,2.14,.12);
+    g.traverse(o=>{if(o.isMesh||o.isSprite)o.onBeforeRender=()=>{g.visible=performance.now()-p.celSprT<400&&p.celKind==='jack'}});p.g.add(g);p.cJk={g,reels,sparks,aura}}
+  const J=p.cJk;J.g.visible=true;const app=Math.min(1,ph/.35);J.g.scale.setScalar(.85*(.4+.6*(1-Math.pow(1-app,3))));
+  J.reels.forEach((r,i)=>{const stop=.85+i*.38;if(ph<stop)r.rotation.x=-ph*16-i;else{const d=ph-stop;r.rotation.x=-Math.PI*2*Math.ceil((stop*16+i)/(Math.PI*2))+Math.sin(d*18)*.25*Math.exp(-d*7)}});// para en el 7 con un rebote
+  const win=ph>1.75,w=ph-1.75;J.reels.forEach(r=>{const sc=win?1+Math.max(0,.3-w)*1.2+Math.sin(w*9)*.03:1;r.parent.scale.setScalar(sc)});
+  J.sparks.forEach(s2=>{const [vx,vy,vz,d]=s2.userData.v,tt=w-d;s2.visible=win&&tt>0&&tt<1.6;if(s2.visible){s2.position.set(vx*tt,-1+vy*tt+1.2*tt*tt*.3,vz*tt);const sc=.18*(1-tt/1.6)+.05;s2.scale.set(sc,sc,1)}});
+  J.aura.material.opacity=win?Math.max(0,.2-w*.06)*(.8+Math.sin(w*20)*.2):0;J.aura.scale.set(1+(win?Math.min(.4,w*.5):0),1,1+(win?Math.min(.4,w*.5):0));
+  if(win&&w<.08&&!p.jkF){p.jkF=1;jkFlash()}if(!win)p.jkF=0;
   const n=performance.now();if(win&&(!p.jkT||n-p.jkT>3800)){p.jkT=n;try{snd('jackpot')}catch(e){}}}
+// destello celeste en toda la pantalla al salir el 777
+function jkFlash(){let el=$('jkFx');if(!el){el=document.createElement('div');el.id='jkFx';document.body.appendChild(el)}el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
+
 // expansión oscura: una esfera negra sale del jugador y se traga todo; queda él solo sobre un piso oscuro con cielo rojo
 let DOMT={},DOMACT=0,DOMTEAM=-1;
 const DOMC=[['#8a0f12','rgba(160,25,30,.85)','rgba(60,180,200,.55)'],['#123f9a','rgba(40,110,230,.85)','rgba(120,200,255,.55)'],['#6a12a0','rgba(170,60,230,.85)','rgba(230,150,255,.5)']];
@@ -338,7 +343,7 @@ function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12&&k!==14&&
     const n=performance.now();if(!p.lolT||n-p.lolT>2600){p.lolT=n;try{snd('laugh',.85+(p.idx*37%10)/30)}catch(e){}}}// carcajada con sonido
   else if(k===10){const d=Math.min(1,(t%4)/.8),b=s(t*5);y=d>=1?Math.abs(b)*.05:0;rx=-.06;L=[-.46,.58,-.02];R=d>=1&&(t%4)>1.6?[.3,1.9+.06*b,.08]:[.46,.58,-.02];p.celFaceU=performance.now()/1000+.15;p.celFace='h';celCrown(p,d,t)}// corona: le cae en la cabeza y levanta el puño
   else if(k===11){L=[-.17,.78,.42];R=[.17,.78,.42];celThrone(p,t)}// trono: sentado leyendo un libro
-  else if(k===12){const ph=t%4.2,win=ph>1.7,b=s(t*8);y=win?Math.abs(b)*.12:0;L=win?[-.38,1.8+.08*b,.08]:[-.42,.72,.1];R=win?[.38,1.8-.08*b,.08]:[.42,.72,.1];p.celFaceU=performance.now()/1000+.15;p.celFace=win?'h':'n';celJack(p,ph)}// jackpot en la cabeza
+  else if(k===12){const ph=t%4.2,win=ph>1.7,b=s(t*8);y=win?Math.abs(b)*.12:0;L=win?[-.55,1.55+.08*b,.08]:[-.42,.72,.1];R=win?[.55,1.55-.08*b,.08]:[.42,.72,.1];p.celFaceU=performance.now()/1000+.15;p.celFace=win?'h':'n';celJack(p,ph)}// jackpot en la cabeza
   else if(k===13){const ph=t%4.4,P=Math.PI;let LG;// baile urbano: patadas, rebote en cuclillas, running man y bajada a la rodilla
     if(ph<1.2){const a=s(ph*P*4);LG=[-1.2*Math.max(0,a),-1.2*Math.max(0,-a),.2,.2];y=Math.abs(a)*.08;ry=face+s(ph*P*2)*.65;L=[-.42,.85+.3*a,.25];R=[.42,.85-.3*a,.25]}
     else if(ph<2.4){const b=Math.abs(s(ph*P*4)),a=s(ph*P*2);LG=[-.8-b*.25,-.8-b*.25,1.4+b*.4,1.4+b*.4];ry=face+a*.55;rx=.12;L=[-.2,1.0,.45+Math.max(0,a)*.25];R=[.2,1.0,.45+Math.max(0,-a)*.25]}
