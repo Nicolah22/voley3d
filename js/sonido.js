@@ -38,6 +38,7 @@ function sChant(t,d,v){const out=ac.createGain(),F=v==='o'?[[450,5,1],[800,6,.7]
 function snd(k,a){if(!SND||!ac||!sInit())return;const t=sNow()+.005;try{
   if(k==='ooo'){sChant(t,a||3,'o');return}// el público: "ooooooo…" que va subiendo
   if(k==='ole'){sChant(t,.55,'e');sCrowd(t+.12,.35,1.8,false);return}// "¡LE!" de todo el público
+  if(k==='tick'){sOsc('square',900,760,t,.025,.035);return}// letra de diálogo
   if(k==='snap'){sNz(t,.035,.9,'highpass',2500,0,1);sOsc('sine',1800,900,t,.03,.25);return}// chasquido de dedos
   if(k==='tstop'){sOsc('sawtooth',90,40,t+.05,.9,.18);sOsc('sine',220,55,t+.05,1.1,.3);sNz(t+.05,.8,.25,'lowpass',1200,150,1);for(let i=0;i<6;i++)sOsc('square',1200,0,t+1.3+i*.5,.02,.08);return}// el tiempo se detiene: golpe grave y tic-tac
   if(k==='jackpot'){[523,659,784,1047,1319].forEach((f,i)=>sOsc('square',f,0,t+i*.08,.14,.12));for(let i=0;i<14;i++)sOsc('triangle',1800+Math.random()*1600,0,t+.42+i*.06,.09,.09);return}// ¡jackpot!: arpegio y monedas tintineando

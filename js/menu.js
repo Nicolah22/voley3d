@@ -13,7 +13,7 @@ function statsHTML(sd){
   const order=[...sd.filter(r=>r.t===LT),...sd.filter(r=>r.t!==LT)];
   return `<table><thead><tr><th>Jugador</th><th>Pts</th><th>Remates</th><th>Bloq.</th><th>Aces</th><th>Rec. perf.</th><th>Errores</th></tr></thead><tbody>${order.filter(r=>r.t===LT).map(row).join('')}${tot(LT)}${order.filter(r=>r.t!==LT).map(row).join('')}${tot(1-LT)}</tbody></table>`;
 }
-function showOver(won,sc,ss,mn,sd){snd(won?'win':'lose');crowdEv('win');const wc=TOR.champ;if(TOR.active&&(mode==='cpu'||mode==='host'))torResult(won);if(TOR.active&&!wc&&TOR.champ)PROG.st.tw=(PROG.st.tw||0)+1;if(LIGA.active&&mode==='cpu')lgResult(won);try{prMatch(won,sd)}catch(e){console.error(e)}WIN={w:won?LT:1-LT,t0:performance.now()/1000};$('ov').style.display='none';
+function showOver(won,sc,ss,mn,sd){snd(won?'win':'lose');crowdEv('win');try{comWin(won?LT:1-LT)}catch(e){}if(STORY.active&&mode==='cpu')stResult(won);const wc=TOR.champ;if(TOR.active&&(mode==='cpu'||mode==='host'))torResult(won);if(TOR.active&&!wc&&TOR.champ)PROG.st.tw=(PROG.st.tw||0)+1;if(LIGA.active&&mode==='cpu')lgResult(won);try{prMatch(won,sd)}catch(e){console.error(e)}WIN={w:won?LT:1-LT,t0:performance.now()/1000};$('ov').style.display='none';
   const tk=WIN;if(WIN&&won&&CMATE&&mode==='cpu'){const me=LH()&&LH().p,mc=me&&me.look?me.look.cel:null;if(mc!=null)T[WIN.w].forEach(p=>{if(!isH(p)&&p.look)p.look.cel=mc})}
   const nd=WIN?T[WIN.w].filter(p=>!p.out&&p.look&&p.look.cel===14).length:0;setTimeout(()=>{if(WIN===tk)showOver2(won,sc,ss,mn,sd)},nd>1?6400:nd?5000:4200)}
 function showOver2(won,sc,ss,mn,sd){
@@ -21,7 +21,7 @@ function showOver2(won,sc,ss,mn,sd){
   $('ovP').textContent=mn>1?`Sets ${ss[LT]}–${ss[1-LT]} · último set ${sc[LT]}–${sc[1-LT]}`:`Marcador final ${sc[LT]} – ${sc[1-LT]}`;
   if(sd){$('stats').innerHTML=`<p style="margin:0 0 4px;font-weight:800">${$('ovP').textContent}</p>`+statsHTML(sd)}else $('stats').innerHTML='';$('stats').insertAdjacentHTML('afterbegin',prOverHTML());
   $('ov').style.display='grid';scr('over');
-  $('again').style.display=mode==='guest'?'none':'';$('again').textContent=TOR.active||LIGA.active?'CONTINUAR':mode==='host'?'REVANCHA':'OTRA VEZ';$('toroom').style.display=lobby?'':'none';
+  $('again').style.display=mode==='guest'?'none':'';$('again').textContent=TOR.active||LIGA.active||STORY.active?'CONTINUAR':mode==='host'?'REVANCHA':'OTRA VEZ';$('toroom').style.display=lobby?'':'none';
   if(mode==='guest')$('stats').insertAdjacentHTML('beforeend','<p style="margin-top:6px">Esperando la revancha del anfitrión…</p>');
 }
 function initAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
@@ -38,21 +38,21 @@ function startHostMatch(){mode='host';setGame(menuGame);const pl=GAME==='playa',
   GUESTS.forEach(gu=>{if(gu.c&&gu.c.open)gu.c.send({t:'go',g:GAME,wx:[WXK,WIND],a:ARN[arenaKey(GAME)],rv:TOR.active?TROUNDS[TOR.round].rival.toUpperCase():null})})}
 {const _c=startCPU;startCPU=function(){BFLIP=Math.random()<.5;return _c.apply(this,arguments)};const _h=startHostMatch;startHostMatch=function(){BFLIP=Math.random()<.5;return _h.apply(this,arguments)}}// playa: a veces se juega mirando al mar y a veces hacia tierra
 $('go').addEventListener('click',()=>startCPU());
-$('again').addEventListener('click',()=>{if(LIGA.active&&mode==='cpu'){$('ov').style.display='grid';scr('league');return}if(TOR.active&&(mode==='cpu'||mode==='host')){$('ov').style.display='grid';scr('tour');if(mode==='host')netAll({t:'tor',s:torState(),show:1});return}if(mode==='host'){startHostMatch();return}if(mode==='cpu')startCPU()});
+$('again').addEventListener('click',()=>{if(STORY.active&&mode==='cpu'){stAfter();return}if(LIGA.active&&mode==='cpu'){$('ov').style.display='grid';scr('league');return}if(TOR.active&&(mode==='cpu'||mode==='host')){$('ov').style.display='grid';scr('tour');if(mode==='host')netAll({t:'tor',s:torState(),show:1});return}if(mode==='host'){startHostMatch();return}if(mode==='cpu')startCPU()});
 $('tomenu').addEventListener('click',toMenu);
 $('toroom').addEventListener('click',()=>{if(!lobby){toMenu();return}
   if(lobby.role==='host'){mode='menu';st='menu';B.on=false;
     GUESTS.slice().forEach(gu=>{if(!gu.h.active||!gu.c){GUESTS.splice(GUESTS.indexOf(gu),1);const i=HU.indexOf(gu.h);if(i>=0)HU.splice(i,1)}});netAll({t:'room'});lobbyChanged()}
   else{mode='menu';GB.on=false}
   showRoom(true)});
-function toMenu(){torExit();lgExit();if(lobby||mode==='host'||mode==='guest')leaveLobby();if(tut){tutExit(false)}mode='menu';st='menu';HU.length=0;B.on=false;paused=false;$('pm').style.display='none';
+function toMenu(){torExit();lgExit();stExit();if(lobby||mode==='host'||mode==='guest')leaveLobby();if(tut){tutExit(false)}mode='menu';st='menu';HU.length=0;B.on=false;paused=false;$('pm').style.display='none';
   $('ov').style.display='grid';menuPreview();scr('home')}
 
-const SCRP={home:'homeart',help:'ovL',play:'',online:'netp',create:'createp',tutorial:'tutp',custom:'custp',options:'optp',over:'stats',tour:'tourp',train:'trainp',missions:'misp',league:'ligp',career:'carp'};let SCR='home';
+const SCRP={home:'homeart',help:'ovL',play:'',online:'netp',create:'createp',tutorial:'tutp',custom:'custp',options:'optp',over:'stats',tour:'tourp',train:'trainp',missions:'misp',league:'ligp',career:'carp',story:'storyp'};let SCR='home';
 function scr(n){SCR=n;document.body.classList.toggle('mz',n==='modes'||n==='arenas');document.body.classList.toggle('mwide',n==='tutorial'||n==='train');if(n==='modes'||n==='arenas')setTimeout(modesUI,0);document.querySelectorAll('.scr').forEach(e=>e.style.display=e.dataset.s.split(' ').includes(n)?'block':'none');
-  const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart','createp','tourp','trainp','misp','ligp','carp'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
-  if(n==='missions')misUI();if(n==='league')ligaUI();if(n==='career')careerUI();if(n==='home'||n==='missions')prHud();$('pbadge').style.display=n==='home'||n==='missions'?'flex':'none';$('opts').style.display=n==='play'?'flex':'none';if(n==='create'){$('forms').style.display='none'}
-  if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',create:'Configura tu partida',play:(GCFG[menuGame]||GCFG.sala).n+' · '+((ARENAS[arenaKey(menuGame)].find(a=>a[0]===ARN[arenaKey(menuGame)])||[0,''])[1])+' · contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega'}[n]||''}
+  const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart','createp','tourp','trainp','misp','ligp','carp','storyp'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
+  if(n==='missions')misUI();if(n==='league')ligaUI();if(n==='story')storyUI();if(n==='career')careerUI();if(n==='home'||n==='missions')prHud();$('pbadge').style.display=n==='home'||n==='missions'?'flex':'none';$('opts').style.display=n==='play'?'flex':'none';if(n==='create'){$('forms').style.display='none'}
+  if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',create:'Configura tu partida',play:(GCFG[menuGame]||GCFG.sala).n+' · '+((ARENAS[arenaKey(menuGame)].find(a=>a[0]===ARN[arenaKey(menuGame)])||[0,''])[1])+' · contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega',story:'Modo Historia'}[n]||''}
   if(n==='play')$('psum').innerHTML='<b>'+(GCFG[menuGame]||GCFG.sala).n+'</b> · '+((ARENAS[arenaKey(menuGame)].find(a=>a[0]===ARN[arenaKey(menuGame)])||[0,''])[1])+' <span>· formación y posición se eligen dentro del partido</span>';
   if(n==='tour')tourUI();if(n==='train')trainUI();
   if(n==='tutorial')buildLessons();if(n==='custom')custUI();if(n==='options'){optUI();if(typeof ctlUI==='function')ctlUI();rebind=null;keysUI()}
@@ -117,3 +117,7 @@ $('pmQ').addEventListener('click',toMenu);
 
 // Opciones: al abrir una sección se cierran las demás
 document.querySelectorAll('.osec').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.osec').forEach(o=>{if(o!==d)o.open=false})}));
+
+$('stBack').addEventListener('click',()=>{if(mode!=='menu')toMenu();else{stExit();scr('home')}});
+$('stReset').addEventListener('click',()=>{if(!confirmReset())return;STORY.prog=0;STORY.stars={};stSave();storyUI()});
+function confirmReset(){const b=$('stReset');if(b.dataset.ok){delete b.dataset.ok;b.textContent='Reiniciar historia';return true}b.dataset.ok=1;b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{delete b.dataset.ok;b.textContent='Reiniciar historia'},2500);return false}

@@ -80,7 +80,7 @@ function doServe(h){if(SQ)return;
   if(h){kind=h.serveKind;q=Math.abs(h.meterV-.5);
     if(Math.abs(h.meterV-h.fxPos)<.032){eff={fuerte:'top',suave:'flot',globo:'sky'}[kind];q=0}
     else if(kind==='suave'&&q>=.25){eff='flot';q=Math.random()<.5?.2:.5}} // pasito en rojo: flotado, a veces se va
-  else{const D=dif(t);kind=['fuerte','suave','globo'][Math.random()*3|0];q=Math.random()<D.sFail*(pressLv()===2?1.8:pressLv()?1.5:1)?.4:Math.random()*.15;if(Math.random()<D.sFx){eff={fuerte:'top',suave:'flot',globo:'sky'}[kind];q=0}}
+  else{const D=dif(t);kind=D.srvF&&Math.random()<D.srvF?'fuerte':['fuerte','suave','globo'][Math.random()*3|0];q=Math.random()<D.sFail*(pressLv()===2?1.8:pressLv()?1.5:1)?.4:Math.random()*.15;if(Math.random()<D.sFx){eff={fuerte:'top',suave:'flot',globo:'sky'}[kind];q=0}}
   let tx=h?h.sAim.x:rnd(-3.8,3.8),tz=h?h.sAim.z:-sg*rnd(2.5,8.3);
   if(tut&&!h){const me=LH().p,id=tut.L.id;kind=id==='flot'?'suave':id==='wind'?'globo':tut.count<2?'suave':'fuerte';q=.03;eff=id==='flot'?'flot':null;tx=clamp(me.pos.x+rnd(-.7,.7),id==='wind'?-2.4:-4,id==='wind'?2.4:4);tz=clamp(me.pos.z+rnd(-.6,.6),1.5,8.5);if(id==='wind')tx=clamp(tx-WIND*1.1,-3.2,3.2)}
   if(kind==='suave'&&!(tut&&!h))tz=-sg*clamp(Math.abs(tz),1.5,4.2);
@@ -180,7 +180,7 @@ function landed(){
   st='point';pause=hlType?.8:1.7;nextW=w;
 }
 function afterPoint(){const w=nextW;
-  if(score[w]>=setTarget()&&score[w]-score[1-w]>=2){if(!setRepDone&&!tut){setRepDone=true;bestCheck();if(startBest())return}setRepDone=false;bestRep=null;sets[w]++;
+  if(score[w]>=setTarget()&&score[w]-score[1-w]>=2){if(!setRepDone&&!tut){setRepDone=true;bestCheck();if(startBest())return}setRepDone=false;bestRep=null;sets[w]++;if(sets[w]<setsNeed())comSet(w);
     if(sets[w]>=setsNeed()){gameOver(w);return}
     for(let t=0;t<2;t++)if(teamHas(t))say((w===t?'¡Ganaste el set ':'Set para el rival ')+sets[t]+'–'+sets[1-t]+'!',t);
     if(!teamHas(0)&&!teamHas(1))say('Set');
@@ -189,7 +189,7 @@ function afterPoint(){const w=nextW;
   if(mode==='cpu'&&GAME!=='playa'&&!tut&&Math.random()<.4){const o=FL(GAME).filter(x=>x!==FORM[1]),nf=o[Math.random()*o.length|0];setForm(1,nf);say('CPU cambia a '+FORMS[nf].name,0)}
   setupServe(w);
 }
-function resetMatch(){badRun=[0,0];srvIdx=[0,0];srvDone=[false,false];srvPrev=-1;score=[0,0];sets=[0,0];setNo=1;firstSrv=0;bestRep=null;ptInfo=null;setRepDone=false;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=s.m=s.c=0});REC=[]}
+function resetMatch(){setTimeout(comStart,0);badRun=[0,0];srvIdx=[0,0];srvDone=[false,false];srvPrev=-1;score=[0,0];sets=[0,0];setNo=1;firstSrv=0;bestRep=null;ptInfo=null;setRepDone=false;STAT.forEach(s=>{s.k=s.b=s.a=s.rp=s.e=s.m=s.c=0});REC=[]}
 function contacts(){
   if(B.dead||cool>0||touches>=3)return;const side=B.p.z>0?0:1;if(side!==poss)return;
   const desc=B.p.y<B.prev.y,team=T[side];
@@ -269,7 +269,7 @@ function doSet(s){
     if(tq&&!qc)tutEv('rq','none')}
   // CENTRAL EN EL AIRE (rápida de la CPU): a veces se la ponen de verdad, a veces es AMAGUE y va a la punta
   let decoy=false;const tm=roles.tempo;
-  if(!hit&&tm&&tm.team===side&&!isH(s)&&tm.y>.05){const ta=tut&&tut.L.id==='amague'?tut.real:Math.random()<.35;
+  if(!hit&&tm&&tm.team===side&&!isH(s)&&tm.y>.05){const ta=tut&&tut.L.id==='amague'?tut.real:Math.random()<(STQ&&teamHas(side)===false?STQ.real:.35);
     if(ta){tempoSet(s,tm,side);return}
     if(c.length>1&&c.includes(tm)){decoy=true;c.splice(c.indexOf(tm),1)}else{tempoSet(s,tm,side);return}}
   if(decoy&&tut&&tut.L.id==='amague'){hit=c.reduce((a,p)=>Math.abs(p.pos.x)>Math.abs(a.pos.x)?p:a);type='alta'}

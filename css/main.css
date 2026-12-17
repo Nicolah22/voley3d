@@ -549,3 +549,26 @@ body.kb canvas{cursor:crosshair}
 #eyesFx i{display:block;height:min(25vh,30vw);background-size:cover;background-position:center 45%;border-top:3px solid #111;border-bottom:3px solid #111;transform:translateX(-110%);animation:eyeIn .35s cubic-bezier(.2,.9,.3,1.2) forwards}
 #eyesFx i.r{transform:translateX(110%)}
 @keyframes eyeIn{to{transform:translateX(0)}}
+
+/* ---- Modo Historia ---- */
+.mm .mmb.y{grid-column:span 2!important}
+.mmb.h{background:linear-gradient(135deg,#ff6fb5,#8b5cf6);color:#fff;box-shadow:0 5px 0 #5a2aa0}.mmb.h small{color:#fde9ff}
+#storyp{max-height:calc(100dvh - 36px);overflow-y:auto;padding-right:4px}
+#storyp h2{margin:0}.stsub{margin:2px 0 10px;opacity:.85;font-size:14px}
+.stl{display:flex;flex-direction:column;gap:8px}
+.stc{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(14,20,48,.85);border:2px solid rgba(255,255,255,.12);border-radius:16px;padding:9px 12px;color:#fff;cursor:pointer;font:inherit}
+.stc .ste{font-size:30px;width:44px;text-align:center}.stc .stx{flex:1;display:flex;flex-direction:column;line-height:1.2}.stc small{opacity:.75;font-size:12px}.stc b{font-size:18px}.stc em{font-style:normal;font-size:13px;opacity:.85}
+.stc .stg{font-weight:900;font-size:14px;background:#ffd23f;color:#2a1b00;border-radius:999px;padding:6px 12px}
+.stc.done .stg{background:rgba(255,255,255,.15);color:#fff}.stc.cur{border-color:#ffd23f;box-shadow:0 0 0 3px rgba(255,210,63,.25)}.stc.lk{opacity:.5;cursor:default}
+.stend{font-weight:800;color:#ffd23f;margin-top:10px}
+#sdlg{position:fixed;inset:0;z-index:45;display:none;align-items:flex-end;justify-content:center;background:linear-gradient(transparent 30%,rgba(0,0,0,.65));padding:0 3vw 3vh;cursor:pointer}
+#sdlg .sdb{display:flex;gap:14px;align-items:flex-start;width:min(760px,96vw);background:#fffaf0;color:#1b1b2a;border-radius:20px;padding:14px 18px;box-shadow:0 8px 0 rgba(0,0,0,.35);border:3px solid #1b1b2a}
+#sdlg .sdb.in{animation:sdIn .25s cubic-bezier(.2,.9,.3,1.3)}@keyframes sdIn{from{transform:translateY(30px) scale(.96);opacity:0}}
+#sdlg .sdp{font-size:44px;width:64px;height:64px;flex:none;display:grid;place-items:center;background:#ffd23f;border-radius:50%;border:3px solid #1b1b2a}
+#sdlg[data-w=rival] .sdp{background:#ff8a7a}#sdlg[data-w=nar] .sdp{background:#9fd8ff}#sdlg[data-w=andres] .sdp{background:#b7f36b}
+#sdlg .sdt{flex:1}#sdlg b{font-size:16px}#sdlg p{margin:4px 0 6px;font-size:18px;line-height:1.35;min-height:2.6em}#sdlg small{opacity:.55;font-size:12px}
+#sdlg .sdskip{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer}
+@media (max-height:520px){#sdlg p{font-size:15px}#sdlg .sdp{width:50px;height:50px;font-size:32px}}
+/* Historia en el inicio: tercera en la columna derecha, debajo de Tutorial */
+body.hm .mm [data-go=story]{right:var(--sr);width:calc(var(--t)*1.35);top:calc(var(--t0) + 2*(var(--t) + 9px))}
+.stc .stg:empty{display:none}
