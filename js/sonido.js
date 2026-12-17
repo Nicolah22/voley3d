@@ -35,7 +35,7 @@ function sChant(t,d,v){const out=ac.createGain(),F=v==='o'?[[450,5,1],[800,6,.7]
     g.gain.value=(i%2?.09:.035)*(.6+Math.random()*.6);o.connect(g);fs.forEach(b=>g.connect(b));
     const st=t+Math.random()*(v==='o'?.25:.03);o.start(st);vib.start(st);o.stop(t+d+.05);vib.stop(t+d+.05)}
   sNz(t,d,v==='o'?.35:.5,'bandpass',F[0][0]+200,F[1][0],1.5,out)}
-function snd(k,a){if(!SND||!ac||!sInit())return;const t=sNow()+.005;try{
+function snd(k,a){if(!SND||!ac||(typeof CELMUTE!=='undefined'&&CELMUTE)||!sInit())return;const t=sNow()+.005;try{
   if(k==='ooo'){sChant(t,a||3,'o');return}// el público: "ooooooo…" que va subiendo
   if(k==='ole'){sChant(t,.55,'e');sCrowd(t+.12,.35,1.8,false);return}// "¡LE!" de todo el público
   if(k==='tick'){sOsc('square',900,760,t,.025,.035);return}// letra de diálogo

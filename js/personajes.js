@@ -243,7 +243,7 @@ function celJack(p,ph){p.celSprT=performance.now();p.celKind='jack';
   const win=ph>1.75,w=ph-1.75;J.reels.forEach(r=>{const sc=win?1+Math.max(0,.3-w)*1.2+Math.sin(w*9)*.03:1;r.parent.scale.setScalar(sc)});
   J.sparks.forEach(s2=>{const [vx,vy,vz,d]=s2.userData.v,tt=w-d;s2.visible=win&&tt>0&&tt<1.6;if(s2.visible){s2.position.set(vx*tt,-1+vy*tt+1.2*tt*tt*.3,vz*tt);const sc=.18*(1-tt/1.6)+.05;s2.scale.set(sc,sc,1)}});
   J.aura.material.opacity=win?Math.max(0,.2-w*.06)*(.8+Math.sin(w*20)*.2):0;J.aura.scale.set(1+(win?Math.min(.4,w*.5):0),1,1+(win?Math.min(.4,w*.5):0));
-  if(win&&w<.08&&!p.jkF){p.jkF=1;jkFlash()}if(!win)p.jkF=0;
+  if(win&&w<.08&&!p.jkF&&!CELMUTE){p.jkF=1;jkFlash()}if(!win)p.jkF=0;
   const n=performance.now();if(win&&(!p.jkT||n-p.jkT>3800)){p.jkT=n;try{snd('jackpot')}catch(e){}}}
 // destello celeste en toda la pantalla al salir el 777
 function jkFlash(){let el=$('jkFx');if(!el){el=document.createElement('div');el.id='jkFx';document.body.appendChild(el)}el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
@@ -293,7 +293,7 @@ function domEyes(us){try{if(!eyeRT){eyeRT=new THREE.WebGLRenderTarget(640,192);e
 // detener el tiempo: colores invertidos un instante y luego todo gris y quieto (filtro sobre la imagen del juego)
 let TSTOP=0,TSOWN=null;
 function celTime(p,ph){p.celSprT=performance.now();p.celKind='time';if(WIN&&T[p.team].find(q=>!q.out&&q.look&&q.look.cel===15)!==p)return;TSOWN=p;TSTOP=performance.now();const cv=renderer.domElement;
-  const f=ph<.8?'':ph<1.15?'invert(1) hue-rotate(180deg) contrast(1.3)':ph<4.4?'grayscale(1) sepia(.35) contrast(1.15) brightness(.95)':'';if(cv.style.filter!==f)cv.style.filter=f;
+  const f=CELMUTE?'':ph<.8?'':ph<1.15?'invert(1) hue-rotate(180deg) contrast(1.3)':ph<4.4?'grayscale(1) sepia(.35) contrast(1.15) brightness(.95)':'';if(cv.style.filter!==f)cv.style.filter=f;
   const n=performance.now();if(ph>.78&&(!p.tsT||n-p.tsT>4000)){p.tsT=n;try{snd('snap');snd('tstop')}catch(e){}}}
 function timeOff(){if(TSTOP&&performance.now()-TSTOP>600){TSTOP=0;TSOWN=null;renderer.domElement.style.filter=''}}
 // el chasquido: los rivales se vuelven polvo que se lleva el viento, uno tras otro
@@ -330,7 +330,12 @@ function celStaff(p,ph){p.celSprT=performance.now();p.celKind='staff';
   S.ring.userData.on=ph<1.6||(ph>2.4&&ph<3.1);S.ring.visible=S.ring.userData.on;const rs=ph<1.6?Math.min(1,ph*3):1+(ph-2.4)*2;S.ring.scale.setScalar(rs);S.ring.material.opacity=ph<1.6?Math.max(0,1.6-ph)/.6:Math.max(0,3.1-ph)/.7;
   S.halo.scale.setScalar(1+Math.sin(performance.now()/120)*.15);
   const n=performance.now();if(ph>2.4&&(!p.stT||n-p.stT>4000)){p.stT=n;try{snd('tstop')}catch(e){}}}
-function celebrate(p,k,t,face){if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12&&k!==14&&k!==15&&k!==16&&k!==17)p.celKind='';const g=p.g,bx=g.position.x,bz=g.position.z,s=Math.sin;let y=0,rx=0,rz=0,ry=face,L=[-.4,.75,.1],R=[.4,.75,.1];
+// cada celebración apaga los objetos de las demás (si no, en las miniaturas se mezclaban trono, rodillos, 💤, etc.)
+let CELMUTE=false;// true mientras se dibujan miniaturas: sin sonidos ni destellos
+function celHide(p,k){const K={7:'67',8:'zz',10:'crown',11:'thr',12:'jack',14:'dom',17:'staff'}[k];
+  const P={'67':p.c67,zz:p.cZz&&[p.cZz],crown:p.cCrown&&[p.cCrown],thr:p.cThr&&[p.cThr],jack:p.cJk&&[p.cJk.g],dom:p.cDom&&[p.cDom.sp,p.cDom.fl],staff:p.cStf&&[p.cStf.g,p.cStf.ring]};
+  for(const n in P){if(n===K||!P[n])continue;P[n].forEach(o=>{if(!o)return;o.visible=false;if(o.isSprite&&n==='67')o.material.opacity=0})}}
+function celebrate(p,k,t,face){celHide(p,k);if(k!==7&&k!==8&&k!==10&&k!==11&&k!==12&&k!==14&&k!==15&&k!==16&&k!==17)p.celKind='';const g=p.g,bx=g.position.x,bz=g.position.z,s=Math.sin;let y=0,rx=0,rz=0,ry=face,L=[-.4,.75,.1],R=[.4,.75,.1];
   if(k===0){y=Math.abs(s(t*7))*.35;L=[-.42,.7+.12*s(t*14),.12];R=[.42,.7+.12*s(t*14),.12]}
   else if(k===1){y=Math.abs(s(t*4.5))*.6;const w=s(t*12)*.1;L=[-.34+w,1.85,.05];R=[.34-w,1.85,.05]}
   else if(k===3){const b=s(t*6);y=Math.abs(b)*.08;rz=b*.22;ry=face+s(t*3)*.45;L=[-.42,.95+.45*b,.2];R=[.42,.95-.45*b,.2]}
