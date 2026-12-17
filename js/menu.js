@@ -48,11 +48,11 @@ $('toroom').addEventListener('click',()=>{if(!lobby){toMenu();return}
 function toMenu(){torExit();lgExit();stExit();if(lobby||mode==='host'||mode==='guest')leaveLobby();if(tut){tutExit(false)}mode='menu';st='menu';HU.length=0;B.on=false;paused=false;$('pm').style.display='none';
   $('ov').style.display='grid';menuPreview();scr('home')}
 
-const SCRP={home:'homeart',help:'ovL',play:'',online:'netp',create:'createp',tutorial:'tutp',custom:'custp',options:'optp',over:'stats',tour:'tourp',train:'trainp',missions:'misp',league:'ligp',career:'carp',story:'storyp'};let SCR='home';
+const SCRP={home:'homeart',help:'ovL',play:'',online:'netp',create:'createp',tutorial:'tutp',custom:'custp',options:'optp',over:'stats',tour:'tourp',train:'trainp',missions:'misp',league:'ligp',career:'carp',story:'storyp',cls:'clsp'};let SCR='home';
 function scr(n){SCR=n;document.body.classList.toggle('mz',n==='modes'||n==='arenas');document.body.classList.toggle('mwide',n==='tutorial'||n==='train');if(n==='modes'||n==='arenas')setTimeout(modesUI,0);document.querySelectorAll('.scr').forEach(e=>e.style.display=e.dataset.s.split(' ').includes(n)?'block':'none');
-  const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart','createp','tourp','trainp','misp','ligp','carp','storyp'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
-  if(n==='missions')misUI();if(n==='league')ligaUI();if(n==='story')storyUI();if(n==='career')careerUI();if(n==='home'||n==='missions')prHud();$('pbadge').style.display=n==='home'||n==='missions'?'flex':'none';$('opts').style.display=n==='play'?'flex':'none';if(n==='create'){$('forms').style.display='none'}
-  if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',create:'Configura tu partida',play:(GCFG[menuGame]||GCFG.sala).n+' · '+((ARENAS[arenaKey(menuGame)].find(a=>a[0]===ARN[arenaKey(menuGame)])||[0,''])[1])+' · contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega',story:'Modo Historia'}[n]||''}
+  const pn=SCRP[n];['ovL','netp','tutp','custp','stats','optp','homeart','createp','tourp','trainp','misp','ligp','carp','storyp','clsp'].forEach(id=>{$(id).style.display=id===pn?'block':'none'});
+  if(n==='missions')misUI();if(n==='league')ligaUI();if(n==='story')storyUI();if(n==='cls')clsUI();if(n==='play')clsBtnUI();if(n==='career')careerUI();if(n==='home'||n==='missions')prHud();$('pbadge').style.display=n==='home'||n==='missions'?'flex':'none';$('opts').style.display=n==='play'?'flex':'none';if(n==='create'){$('forms').style.display='none'}
+  if(n!=='over'){$('ovT').textContent='Voley 3D';$('ovP').textContent={home:'Arcade de voley para el celular',create:'Configura tu partida',play:(GCFG[menuGame]||GCFG.sala).n+' · '+((ARENAS[arenaKey(menuGame)].find(a=>a[0]===ARN[arenaKey(menuGame)])||[0,''])[1])+' · contra la CPU',online:'Juega con amigos',tutorial:'Elige qué practicar',custom:'Tu jugador',options:'Ajustes',help:'Cómo se juega',story:'Modo Historia',cls:'Tu clase en 6 vs 6'}[n]||''}
   if(n==='play')$('psum').innerHTML='<b>'+(GCFG[menuGame]||GCFG.sala).n+'</b> · '+((ARENAS[arenaKey(menuGame)].find(a=>a[0]===ARN[arenaKey(menuGame)])||[0,''])[1])+' <span>· formación y posición se eligen dentro del partido</span>';
   if(n==='tour')tourUI();if(n==='train')trainUI();
   if(n==='tutorial')buildLessons();if(n==='custom')custUI();if(n==='options'){optUI();if(typeof ctlUI==='function')ctlUI();rebind=null;keysUI()}
@@ -121,3 +121,5 @@ document.querySelectorAll('.osec').forEach(d=>d.addEventListener('toggle',()=>{i
 $('stBack').addEventListener('click',()=>{if(mode!=='menu')toMenu();else{stExit();scr('home')}});
 $('stReset').addEventListener('click',()=>{if(!confirmReset())return;STORY.prog=0;STORY.stars={};stSave();storyUI()});
 function confirmReset(){const b=$('stReset');if(b.dataset.ok){delete b.dataset.ok;b.textContent='Reiniciar historia';return true}b.dataset.ok=1;b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{delete b.dataset.ok;b.textContent='Reiniciar historia'},2500);return false}
+
+$('clsBtn').addEventListener('click',()=>scr('cls'));$('clsBack').addEventListener('click',()=>scr('play'));

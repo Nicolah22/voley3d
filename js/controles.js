@@ -44,8 +44,8 @@ function preHuman(h,dt){
   const p=h.p;if(!p)return;
   if(h.savedT>0){h.savedT-=dt;if(h.savedT<=0)h.savedPow=0}
   if(h.charging)h.chargeT+=dt;
-  if((h.autoJ||h.charging)&&st==='play'&&poss===h.team&&touches===2&&roles.hitter===p&&p.y===0&&!p.dashT&&!p.recT&&B.on&&B.T-B.t<=.4&&(!roles.spot||Math.hypot(p.pos.x-roles.spot.x,p.pos.z-roles.spot.z)<2.6)){p.vy=JV;h.autoJ=false;onHumanJump(h)}
-  if(h.jumpBuf>0){h.jumpBuf-=dt;if(p.y===0&&!p.dashT&&!p.recT&&!(st==='serve'&&server===p)&&(st==='play'||st==='serve')){p.vy=JV;h.jumpBuf=0;onHumanJump(h);if(st==='play'&&poss===h.team&&touches===2&&roles.hitter===p&&!h.attackPow)h.attackPow=0}}
+  if((h.autoJ||h.charging)&&st==='play'&&poss===h.team&&touches===2&&roles.hitter===p&&p.y===0&&!p.dashT&&!p.recT&&B.on&&B.T-B.t<=.4&&(!roles.spot||Math.hypot(p.pos.x-roles.spot.x,p.pos.z-roles.spot.z)<2.6)){p.vy=JV*clsJump(p);h.autoJ=false;onHumanJump(h)}
+  if(h.jumpBuf>0){h.jumpBuf-=dt;if(p.y===0&&!p.dashT&&!p.recT&&!(st==='serve'&&server===p)&&(st==='play'||st==='serve')){p.vy=JV*clsJump(p);h.jumpBuf=0;onHumanJump(h);if(st==='play'&&poss===h.team&&touches===2&&roles.hitter===p&&!h.attackPow)h.attackPow=0}}
   if(h.dashBuf>0){h.dashBuf-=dt;if(st==='play'&&p.y===0&&!p.dashT&&!p.recT&&!p.dashCd){let dx=h.inp.x,dz=h.inp.z;
     if(Math.hypot(dx,dz)<.25){const own=h.team?B.p.z<0:B.p.z>0;if(B.on&&own){dx=B.p.x-p.pos.x;dz=B.p.z-p.pos.z}else{dx=0;dz=h.team?1:-1}}
     startDash(p,dx,dz);h.dashBuf=0}}

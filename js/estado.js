@@ -31,4 +31,4 @@ function clearPeak(f,t,cap=Math.abs(f.z)>2.5?1.8:.55){const s0=f.z/(f.z-t.z);if(
 const hd=p=>Math.hypot(p.pos.x-B.p.x,p.pos.z-B.p.z);
 const hand=p=>V(p.pos.x,p.y+2.0,p.pos.z+(p.team?.25:-.25));
 const nearest=(arr,v)=>arr.reduce((a,p)=>Math.hypot(p.pos.x-v.x,p.pos.z-v.z)<Math.hypot(a.pos.x-v.x,a.pos.z-v.z)?p:a);
-const reach=p=>(p.dashT>0||p.recT>.2?1.45:1.05)/CS;
+const reach=p=>(p.dashT>0||p.recT>.2?1.45*(typeof clsIs==='function'&&clsIs(p,'lib')?1.25:1):1.05)/CS;

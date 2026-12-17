@@ -41,7 +41,7 @@ function updP(p,dt){
   p.dashCd=Math.max(0,p.dashCd-dt);
   if(p.dashT>0){mv.copy(p.dashV);p.dashT=Math.max(0,p.dashT-dt);if(p.dashT===0){p.recT=.45;fx('p',p.pos.x,.05,p.pos.z,5,'s',1.4)}}
   else if(p.recT>0){p.recT=Math.max(0,p.recT-dt);const u=1-p.recT/.45;if(u<.72){const f=.62*Math.pow(1-u/.72,1.6);mv.copy(p.dashV).multiplyScalar(f)}}// al caer sigue deslizándose y frena poco a poco
-  else if(hum){if(!(st==='serve'&&server===p)){mv.set(h.inp.x,0,h.inp.z);const l=mv.length();if(l>1)mv.multiplyScalar(1/l);mv.multiplyScalar(6.2*VK*(p.y>0?.6:1))}}
+  else if(hum){if(!(st==='serve'&&server===p)){mv.set(h.inp.x,0,h.inp.z);const l=mv.length();if(l>1)mv.multiplyScalar(1/l);mv.multiplyScalar(6.2*VK*clsSpd(p)*(p.y>0?.6:1))}}
   else if(p.tgt){
     const live=!tut&&(st==='play'||st==='serve')&&p!==server&&idleOf(p);if(live)p.tgt=liveTarget(p,dt);p.idleNow=live;
     if(p.react>0&&!live)p.react-=dt;
@@ -52,7 +52,7 @@ function updP(p,dt){
   else{p.air=false;(p._gv||(p._gv=V())).copy(mv)}
   p.pos.addScaledVector(mv,dt);
   const XL=Math.min(7,11.4/CS);p.pos.x=clamp(p.pos.x,-XL,XL);p.pos.z=p.team?clamp(p.pos.z,-11,-.35):clamp(p.pos.z,.35,11);
-  if(p.jumpAt&&gt>=p.jumpAt){p.jumpAt=0;if(p.y===0)p.vy=JV}
+  if(p.jumpAt&&gt>=p.jumpAt){p.jumpAt=0;if(p.y===0)p.vy=JV*clsJump(p)}
   if(p.y>0||p.vy>0){p.vy+=GR*dt;p.y+=p.vy*dt;if(p.y<=0){p.y=0;p.vy=0;fx('p',p.pos.x,.05,p.pos.z,3,'s',1)}}
   const sp=mv.length();let face=p.team?0:Math.PI;
   if((st==='play'||st==='serve')&&!(st==='serve'&&server===p)){const bp=B.on?B.p:(server?server.pos:null);if(bp){const fb=Math.atan2(bp.x-p.pos.x,bp.z-p.pos.z);let d=((fb-face+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;face+=clamp(d,-1.15,1.15)}}

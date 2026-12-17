@@ -15,7 +15,7 @@ function gzOf(h,kind){const pl=pressLv(),r=h?h.racha||0:0;return GZ[kind]*(pl===
 function spOf(h,kind){const pl=pressLv();return SP[kind]*(pl===2?1.22:pl?1.14:1)}
 const SE={fuerte:.24,suave:.07,globo:.03},SFX={top:.22,flot:.3,sky:.1},GZ={fuerte:.07,suave:.11,globo:.13},SP={fuerte:1.5,suave:1.0,globo:.85};
 function blockerFor(t,X){if(tut&&tut.L.id==='amague')return null;const c=T[t].filter(p=>!isH(p)&&!(p.fooled>gt));if(!c.length)return null;const fr=c.filter(p=>Math.abs(p.base.z)<3.2);return nearest(fr.length?fr:c,V(X,0,0))}
-function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6*VK,0,dz/l*6.6*VK);p.dashCd=.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
+function startDash(p,dx,dz){const l=Math.hypot(dx,dz)||1;p.dashT=.32;p.dashV.set(dx/l*6.6*VK,0,dz/l*6.6*VK);p.dashCd=clsIs(p,'lib')?.55:.9;fx('s','dash');if(isH(p))fx('v',25,p.hum.id);fx('p',p.pos.x,.1,p.pos.z,6,'s',2)}
 let lastTouchT=0,lastBestNm='',SQ=null,PRESS=0,beatT=0,badRun=[0,0],srvRot=[0,0],SRVM='turnos',srvIdx=[0,0],srvDone=[false,false],srvPrev=-1;try{SRVM=localStorage.getItem('v3d_srvm')||'turnos'}catch(e){}
 // rotación real: todos sacan en orden (IA incluida); el que saca sigue mientras su equipo gane; al recuperar el saque rota al siguiente
 // ---- rotación real de posiciones: al recuperar el saque todo el equipo gira una posición en sentido horario
@@ -42,7 +42,7 @@ function setupServe(team){
     if(pl===2)say(mp?'⚠️ ¡PUNTO DE PARTIDO!':'⚠️ ¡PUNTO DE SET!',-1);else if(pl&&score[0]===score[1])say('😰 '+score[0]+'–'+score[1]+' · ¡Momento de presión!',-1);PRESS=pl;beatT=0}
   pause=sh?0:2.4;setBall(server.hum&&server.hum.cus?server.hum.cus.ball||0:tut?(CUS.ball||0):0);
 }
-function specAdd(p,v){if(!isH(p)||tut)return;const h=p.hum,was=(h.spec||0)>=1;h.spec=Math.min(1,(h.spec||0)+v);if(!was&&h.spec>=1){sayH('⚡ ¡ESPECIAL LISTO! Toca ⚡',h);fx('s','sel')}}
+function specAdd(p,v){if(!isH(p)||tut)return;if(clsIs(p,'rem'))v*=1.3;const h=p.hum,was=(h.spec||0)>=1;h.spec=Math.min(1,(h.spec||0)+v);if(!was&&h.spec>=1){sayH('⚡ ¡ESPECIAL LISTO! Toca ⚡',h);fx('s','sel')}}
 // el balón y el jugador se juntan en el contacto: así en partido y en la repetición se ve que lo toca
 function meetBall(p,pose){if(!B||!B.p||pose==='serve')return;const up=pose==='swing'||pose==='block'||pose==='set',dx0=B.p.x-p.pos.x,dz0=B.p.z-p.pos.z,dl=Math.hypot(dx0,dz0)||1;
   const tx=up?p.pos.x:p.pos.x+dx0/dl*Math.min(.45,dl),tz=up?p.pos.z+(pose==='set'?0:(p.team?.25:-.25)):p.pos.z+dz0/dl*Math.min(.45,dl),ty=p.y+(up?(pose==='set'?1.85:2.0):.75);
@@ -132,10 +132,10 @@ let rallyHum=-1;
 function cross(side,xc,yc){rallyN++;
   if(lastKind==='spike'){
     let bl=null,ch=0;
-    for(const p of T[side]){if(!(p.y>.35&&Math.abs(p.pos.z)<1.6&&p.y+2.25>yc))continue;let tol=.95,c=isH(p)?.82:dif(side).blk;
+    for(const p of T[side]){if(!(p.y>.35&&Math.abs(p.pos.z)<1.6&&p.y+2.25>yc))continue;const bw=clsIs(p,'blo');let tol=bw?1.3:.95,c=isH(p)?(bw?.93:.82):dif(side).blk;
       if(isH(p)){const ix=lx(side,p.hum.inp.x),dir=lx(side,B.to.x-xc);if(Math.abs(ix)>.35){if(Math.sign(ix)===Math.sign(dir)){tol=1.35;c=.95}else{tol=.7;c=.35}}}
       if(Math.abs(p.pos.x-xc)<tol){bl=p;ch=c;break}}
-    if(bl&&B.special)ch*=.35;
+    if(bl&&B.special)ch*=.35;if(bl&&lastP&&clsIs(lastP,'rem')&&lastPow>.75)ch*=.6;// el Rematador rompe más bloqueos
     const bOK=bl&&Math.random()<ch;
     if(bl&&!bOK){const sg=side?-1:1;bl.hitT=.3;bl.lastPose='block';bl.pos.x+=(xc-bl.pos.x)*.5;fx('p',xc,yc,0,8,'w',2.2);fx('s','tap');
       if(Math.random()<.45){launch(V(xc,yc,sg*.25),V(clamp(xc+(xc>=0?1:-1)*rnd(2.2,4),-7,7),R,sg*rnd(9.8,12)),yc+1.2,.95);lastTeam=side;lastP=bl;lastKind='block';poss=side;touches=0;cool=.15;say('¡Toque de bloqueo y afuera!');return}
@@ -218,7 +218,7 @@ function receive(p){
   if(sfx)dev+=.5;
   if(hasT&&!hum)dev*=dif(side).dev||1; // tus compañeros pasan más limpio
   const met=B.special;if(met)dev+=1.3;
-  if(hum){perf=gt-h.recvT<.45;if(perf){dev=.15;STAT[p.idx].rp++;specAdd(p,astPro()?.32:.2);if(!tut)sayH('¡Recepción perfecta! Colocada limpia',h);fx('p',B.p.x,B.p.y,B.p.z,10,'c',3)}
+  if(hum){perf=gt-h.recvT<clsRecv(p);if(perf){dev=.15;STAT[p.idx].rp++;specAdd(p,astPro()?.32:.2);if(!tut)sayH('¡Recepción perfecta! Colocada limpia',h);fx('p',B.p.x,B.p.y,B.p.z,10,'c',3)}
     else{dev+=.9;if((lastKind==='spike'&&lastPow>.6||sfx)&&Math.random()<(met?.65:.3))shank=true}
     if(tut)tutRecv(perf,h.recvT>(B.lt||0),p.dashT>0||p.recT>0)}
   if(WXK==='lluvia'&&!tut){dev+=.35;if(!perf&&Math.random()<.12){shank=true;if(hum)sayH('¡Resbaló con la lluvia!',h)}}
@@ -233,7 +233,7 @@ function tempoSet(s,tm,side){const yA=tm.y+tm.vy*.3+.5*GR*.09;const to=V(tm.pos.
   launch(B.p.clone(),to,Math.max(B.p.y,to.y)+.25,.3);touches=2;lastKind='set';lastSet='rapida';roles.hitter=tm;roles.spot={x:to.x,z:to.z};s.tgt=s.base.clone()}
 function doSet(s){
   const side=s.team,sg=side?-1:1,h=s.hum;touch(s,'set');humansOf(side).forEach(x=>x.mine=false);roles.resp=roles.pt=null;
-  let q=clamp((roles.passQ||0)+(s.dashT>0||s.recT>0?.35:0),0,1);roles.setQ=q;
+  let q=clamp((roles.passQ||0)+(s.dashT>0||s.recT>0?.35:0),0,1);if(clsIs(s,'col'))q*=.3;roles.setQ=q;
   let wild=false;
   if(!isH(s)&&q>.85&&!tut){badRun[side]++;
     if(badRun[side]>3&&Math.random()<.5){wild=true;if(teamHas(side)||teamHas(1-side))say('¡La intenta colocar igual!',-1)}
@@ -329,7 +329,7 @@ function spike(h,pw){
   if(pw<.2){const to=V(clamp(tg.x,-4,4),R,-sg*rnd(1.2,2.6));launch(B.p.clone(),to,Math.max(B.p.y,NET)+.7,.85);lastKind='tip';lastPow=0;say('Finta');fx('p',B.p.x,B.p.y,B.p.z,6,'c',2)}
   else if(h.specArm){h.specArm=false;h.spec=0;const to=V(clamp(tg.x,-4.2,4.2),R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*.55);B.special=true;lastKind='spike';lastPow=1;
     STAT[p.idx].m++;say('☄️ ¡REMATE METEORO!');if(isH(p))fx('v',[50,30,110],p.hum.id);spikeFx(1);const b=B.p;fx('r',b.x,b.y,b.z,'o',0,2.6);fx('p',b.x,b.y,b.z,26,'o',6);fx('k',.6);fx('s','meteor');fx('met',r2(b.x),r2(b.y),r2(b.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z),p.idx);if(isH(p))fx('v',[60,30,90],h.id)}
-  else{const to=V(tg.x,R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*(1.25-.5*pw));lastKind='spike';lastPow=pw;
+  else{const to=V(tg.x,R,tg.z);launch(B.p.clone(),to,clearPeak(B.p,to),(.5+Math.abs(tg.z)*.035)*(1.25-.5*pw)*clsPow(p));lastKind='spike';lastPow=pw;
     say(pw>.75?'⚡ ¡REMATE CARGADO!':pw<.35?'Remate suave':'¡REMATE!');spikeFx(pw);
     if(pw>.75){STAT[p.idx].c++;B.strong=true;p.powT=.42;hitStop=.07;fx('pw',r2(B.p.x),r2(B.p.y),r2(B.p.z),r2(B.land?B.land.x:to.x),r2(B.land?B.land.z:to.z),p.idx)}}
   touches=3;sendOver(t);if(tut)tutEv('spike',{pw,tip:pw<.2,met:!!B.special});

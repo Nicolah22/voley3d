@@ -572,3 +572,16 @@ body.kb canvas{cursor:crosshair}
 /* Historia en el inicio: tercera en la columna derecha, debajo de Tutorial */
 body.hm .mm [data-go=story]{right:var(--sr);width:calc(var(--t)*1.35);top:calc(var(--t0) + 2*(var(--t) + 9px))}
 .stc .stg:empty{display:none}
+
+/* ---- Clases 6 vs 6 ---- */
+.clsb{margin:0 0 8px;font-size:14px!important;background:linear-gradient(90deg,#ff8c2a,#ffd23f)!important;color:#2a1b00!important;border:0!important}
+#clsp{max-height:calc(100dvh - 36px);overflow-y:auto;padding-right:4px}#clsp h2{margin:0}
+.clg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+.clc{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(14,20,48,.85);border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:8px 4px;color:#fff;font:inherit;cursor:pointer}
+.clc span{font-size:28px}.clc b{font-size:13px}.clc.sel{border-color:#ffd23f;background:rgba(255,210,63,.18);box-shadow:0 0 0 3px rgba(255,210,63,.25)}
+.clh{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px;margin-bottom:8px}.clh p{margin:3px 0 0;font-size:13.5px;opacity:.9}
+.clpts{margin:4px 0 8px;font-size:14px}.clpts b{color:#ffd23f;font-size:18px}.clpts small{opacity:.7}
+.cls{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.clr{display:grid;grid-template-columns:110px 1fr 34px 34px;align-items:center;gap:6px;font-weight:800;font-size:14px}
+.clbar{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.clbar i{height:14px;border-radius:4px;background:rgba(255,255,255,.14)}.clbar i.b{background:#4dabf7}.clbar i.u{background:#ffd23f}
+.clr button{height:32px;border-radius:10px;border:0;background:#2f6fd6;color:#fff;font-size:20px;font-weight:900;cursor:pointer}.clr button:disabled{opacity:.3;cursor:default}
