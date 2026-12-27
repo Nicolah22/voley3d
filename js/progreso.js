@@ -93,8 +93,8 @@ $('bkCopy').addEventListener('click',async()=>{const c=bkMake(),t=$('bkTxt');t.s
   if(!ok){try{await navigator.clipboard.writeText(c);ok=true}catch(e){try{t.select();ok=document.execCommand('copy')}catch(_){}}}
   prToast(ok?'✅ Código copiado: guárdalo en WhatsApp o notas':'Copia el código de la caja de abajo')});
 // ---- modo creador: escribe el código secreto en la caja de respaldo y toca Restaurar ----
-const CRH=4146991465,crHash=c=>{let h=2166136261;for(const ch of c.trim().toUpperCase()){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
-$('bkPaste').addEventListener('click',e=>{const t=$('bkTxt');if(t.style.display==='block'&&crHash(t.value)===CRH){e.stopImmediatePropagation();PROG.creator=!PROG.creator;progSave();t.value='';
+const CRH=[4146991465,2791394868],crHash=c=>{let h=2166136261;for(const ch of c.trim().toUpperCase()){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
+$('bkPaste').addEventListener('click',e=>{const t=$('bkTxt');if(t.style.display==='block'&&CRH.includes(crHash(t.value))){e.stopImmediatePropagation();PROG.creator=!PROG.creator;progSave();t.value='';
   prToast(PROG.creator?'👑 Modo creador: todo desbloqueado':'Modo creador desactivado');prHud();if(typeof custUI==='function')try{custUI()}catch(_){}}},true);
 $('bkPaste').addEventListener('click',async()=>{const t=$('bkTxt');if(t.style.display!=='block'||!t.value.includes('V3D1:')){t.style.display='block';t.value='';
     try{const c=await navigator.clipboard.readText();if(c&&c.includes('V3D1:'))t.value=c}catch(e){}if(!t.value){t.focus();prToast('Pega tu código en la caja y toca Restaurar otra vez');return}}
